@@ -1,0 +1,1097 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Picture Frame Molding Wall Calculator — 45° Miter Blueprint';
+const pageDescription =
+  'Free picture frame molding & wainscoting box calculator. Plan single or two-tier trim walls with double-box frames, exact 45° miter cuts, and molding lists.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'TapeMark Picture Frame Molding Wall Calculator',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Web Browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the ideal spacing between picture frame molding boxes?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Finish carpenters typically space picture frame boxes 3 to 5 inches apart (with 4 inches being the classic standard) and keep the same 4-inch rail margin above the baseboard, around the chair rail, and below crown molding for balanced sightlines.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I measure 45-degree miter cuts for picture frame molding?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Always measure picture frame molding from outside long point to outside long point. Our cut list outputs exact outside long-point lengths for every horizontal rail and vertical stile so you can batch-cut matching pieces on a miter saw with a stop block.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How high should a chair rail sit on a two-tier wainscoting wall?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'On standard 8-foot ceilings, a chair rail usually sits between 32 and 36 inches from the floor (roughly one-third of ceiling height). For 9- to 10-foot ceilings, raising the chair rail to 36–40 inches keeps the lower boxes grounded and proportionate.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What molding width works best for accent wall trim boxes?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Standard decorative panel molding ranges from 1 1/8" to 1 5/8" wide (1 1/2" is the most versatile size for bedrooms and dining rooms). If you add a Parisian double-box inset frame, pair a 1 1/2" outer molding with a slightly slimmer inner molding or 2 1/2" inset gap.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tools/picture-frame-molding-calculator/"
+  jsonLd={jsonLd}
+>
+  <!-- Print-Only Title Block (div, never duplicate h1!) -->
+  <div class="print-only print-header">
+    <div>
+      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        TapeMark DIY · Architectural Shop Plan &amp; 45° Miter Cut List
+      </div>
+      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Picture Frame Molding Wall Blueprint</div>
+    </div>
+    <div class="mono" style="text-align: right; font-size: 11px; color: #475569;">
+      <div id="pf-print-summary">Wall: 12&prime; 0&Prime; × 8&prime; 0&Prime;</div>
+      <div id="pf-print-date">Generated locally</div>
+    </div>
+  </div>
+
+  <!-- Screen Hero Header -->
+  <div class="no-print tool-header">
+    <div>
+      <nav class="breadcrumb mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <span>Picture Frame Molding Calculator</span>
+      </nav>
+      <h1>Picture Frame Molding Wall Calculator</h1>
+      <p id="pf-subtitle" class="tool-subtitle">
+        Design single-row or two-tier wainscoting trim boxes with optional double-box inset frames, exact 45° long-point miter cuts, and separated molding shopping lists.
+      </p>
+    </div>
+
+    <div class="header-tools">
+      <div class="segmented" role="group" aria-label="Unit system">
+        <button id="pf-unit-imp" type="button" class="seg-btn active" aria-pressed="true">US (ft / in)</button>
+        <button id="pf-unit-met" type="button" class="seg-btn" aria-pressed="false">Metric (cm)</button>
+      </div>
+      <button id="pf-btn-print" type="button" class="btn btn-primary">Print US Letter Plan</button>
+    </div>
+  </div>
+
+  <!-- Quick Room Presets -->
+  <div class="no-print preset-bar">
+    <span class="mono preset-label">Presets:</span>
+    <button type="button" class="chip" data-pf-preset="dining-two">12&prime; Dining Room (Two-Tier)</button>
+    <button type="button" class="chip" data-pf-preset="paris-double">10&prime; Parisian Double-Box</button>
+    <button type="button" class="chip" data-pf-preset="bedroom-single">14&prime; Tall Single-Tier Accent</button>
+  </div>
+
+  <!-- Mobile Sticky Summary Jump Bar -->
+  <div id="pf-mobile-jump" class="no-print mobile-jump-bar">
+    <div class="mobile-jump-stats mono">
+      <strong id="pf-mob-1">—</strong>
+      <span>·</span>
+      <strong id="pf-mob-2">—</strong>
+    </div>
+    <a href="#pf-blueprint-section" class="btn btn-primary mobile-jump-btn">Blueprint ↓</a>
+  </div>
+
+  <!-- Workspace Grid -->
+  <div class="workspace-grid">
+    <!-- Left Controls -->
+    <aside class="no-print controls-col">
+      <!-- 1. Wall Dimensions & Tier Style -->
+      <section class="card card-pad control-card">
+        <h2>1. Wall Size &amp; Molding Style</h2>
+
+        <div class="field">
+          <span>Layout Style</span>
+          <div class="toggle-pair" role="group" aria-label="Layout tier style">
+            <button id="pf-tier-two" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Two-Tier Wainscot</strong>
+              <small>Upper + lower w/ chair rail</small>
+            </button>
+            <button id="pf-tier-single" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Single-Tier Boxes</strong>
+              <small>Full-height tall frames</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Imperial ft + in wall inputs -->
+        <div id="pf-imp-wall" class="stack-sm">
+          <div class="field">
+            <div class="range-label">
+              <span>Wall Width</span>
+              <span id="pf-w-total" class="mono muted-xs">= 144&Prime;</span>
+            </div>
+            <div class="field-grid-2">
+              <div class="input-wrap">
+                <input id="pf-w-ft" type="number" step="1" min="0" max="40" value="12" aria-label="Wall width feet" class="mono" />
+                <span class="unit-suffix mono">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input id="pf-w-in" type="number" step="0.125" min="0" max="480" value="0" aria-label="Wall width inches" class="mono" />
+                <span class="unit-suffix mono">in</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="range-label">
+              <span>Wall Height</span>
+              <span id="pf-h-total" class="mono muted-xs">= 96&Prime;</span>
+            </div>
+            <div class="field-grid-2">
+              <div class="input-wrap">
+                <input id="pf-h-ft" type="number" step="1" min="0" max="20" value="8" aria-label="Wall height feet" class="mono" />
+                <span class="unit-suffix mono">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input id="pf-h-in" type="number" step="0.125" min="0" max="240" value="0" aria-label="Wall height inches" class="mono" />
+                <span class="unit-suffix mono">in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric cm wall inputs -->
+        <div id="pf-met-wall" class="field-grid-2 hidden">
+          <label class="field">
+            <span>Wall Width</span>
+            <div class="input-wrap">
+              <input id="pf-w-cm" type="number" step="0.5" min="90" max="1220" value="360" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Wall Height</span>
+            <div class="input-wrap">
+              <input id="pf-h-cm" type="number" step="0.5" min="120" max="610" value="240" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="divider-top field-grid-2">
+          <label class="field">
+            <span>Baseboard</span>
+            <div class="input-wrap">
+              <input id="pf-base" type="number" step="0.25" min="0" max="12" value="4.5" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Crown / Top Gap</span>
+            <div class="input-wrap">
+              <input id="pf-crown" type="number" step="0.25" min="0" max="12" value="3.5" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="pf-chair-controls" class="field-grid-2">
+          <label class="field">
+            <span>Chair Rail Height</span>
+            <div class="input-wrap">
+              <input id="pf-chair-h" type="number" step="0.5" min="18" max="60" value="34" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Chair Rail Width</span>
+            <div class="input-wrap">
+              <input id="pf-chair-w" type="number" step="0.25" min="1" max="6" value="3" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. Box Columns, Spacing & Double Frame -->
+      <section class="card card-pad control-card">
+        <h2>2. Box Grid &amp; Frame Spacing</h2>
+
+        <div class="field">
+          <div class="range-label">
+            <span>Box Columns Across Wall</span>
+            <strong id="pf-cols-readout" class="mono">4 columns</strong>
+          </div>
+          <input id="pf-cols" type="range" min="2" max="7" step="1" value="4" aria-label="Box columns across wall" />
+        </div>
+
+        <div class="field-grid-2">
+          <label class="field">
+            <span>Outer Wall Margin</span>
+            <div class="input-wrap">
+              <input id="pf-margin" type="number" step="0.25" min="1" max="18" value="4.5" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Gap Between Boxes</span>
+            <div class="input-wrap">
+              <input id="pf-gap" type="number" step="0.25" min="1" max="14" value="4" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field-grid-2">
+          <label class="field">
+            <span>Vertical Rail Margin</span>
+            <div class="input-wrap">
+              <input id="pf-rail-margin" type="number" step="0.25" min="1.5" max="12" value="4" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Molding Face Width</span>
+            <div class="input-wrap">
+              <input id="pf-mold-w" type="number" step="0.125" min="0.5" max="3.5" value="1.5" class="mono" />
+              <span class="unit-suffix pf-unit mono">in</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="divider-top stack-sm">
+          <label class="checkbox-row">
+            <input id="pf-double-toggle" type="checkbox" />
+            <span>Add inner shadow frame (Parisian double-box)</span>
+          </label>
+          <div id="pf-inset-row" class="field hidden">
+            <div class="range-label">
+              <span>Inner Inset Gap</span>
+              <strong id="pf-inset-readout" class="mono">2 1/2&Prime;</strong>
+            </div>
+            <input id="pf-inset" type="range" min="1.25" max="5" step="0.25" value="2.5" aria-label="Inner inset frame gap" />
+          </div>
+        </div>
+
+        <div class="field divider-top">
+          <div class="range-label">
+            <span>Cut-Waste Buffer</span>
+            <div class="segmented small" role="group" aria-label="Cut waste percentage">
+              <button type="button" class="seg-btn pf-waste-btn" data-waste="0" aria-pressed="false">0%</button>
+              <button type="button" class="seg-btn pf-waste-btn active" data-waste="10" aria-pressed="true">10%</button>
+              <button type="button" class="seg-btn pf-waste-btn" data-waste="15" aria-pressed="false">15%</button>
+              <button type="button" class="seg-btn pf-waste-btn" data-waste="20" aria-pressed="false">20%</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Blueprint & Cut List Outputs -->
+    <section id="pf-blueprint-section" class="output-col">
+      <h2 class="sr-only">Calculated Picture Frame Molding Blueprint and Miter Cut List</h2>
+
+      <div id="pf-warnings" class="validation-banner hidden" role="alert">
+        <strong>Layout Notice</strong>
+        <ul id="pf-warnings-list"></ul>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid print-break-avoid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Outer Box Width</span>
+          <strong id="pf-kpi-width" class="kpi-val mono">—</strong>
+          <span id="pf-kpi-cols" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="pf-kpi-h-lbl" class="kpi-label">Upper / Lower Height</span>
+          <strong id="pf-kpi-height" class="kpi-val mono">—</strong>
+          <span id="pf-kpi-h-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="pf-kpi-lin-lbl" class="kpi-label">Panel Molding (+10%)</span>
+          <strong id="pf-kpi-lin" class="kpi-val mono">—</strong>
+          <span id="pf-kpi-pieces" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Best Molding Buy</span>
+          <strong id="pf-kpi-stock" class="kpi-val mono">—</strong>
+          <span id="pf-kpi-stock-sub" class="kpi-sub">—</span>
+        </div>
+      </div>
+
+      <!-- Scaled SVG Blueprint -->
+      <div class="card blueprint-card print-break-avoid">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Scaled Picture Frame Wall Elevation</strong>
+          <span id="pf-svg-caption" class="mono muted-xs">Outside long-point box dimensions</span>
+        </div>
+        <div class="blueprint-stage">
+          <div id="pf-svg-container" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Output Tables Card -->
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <div class="segmented" role="tablist" aria-label="Picture frame output tabs">
+            <button id="pf-tab-cuts" type="button" role="tab" aria-selected="true" aria-controls="pf-panel-cuts" class="seg-btn active">45° Miter Cut &amp; Stock List</button>
+            <button id="pf-tab-marks" type="button" role="tab" aria-selected="false" aria-controls="pf-panel-marks" class="seg-btn">Wall Marking Marks</button>
+          </div>
+          <button id="pf-btn-copy" type="button" class="btn">Copy Miter Cut List</button>
+        </div>
+
+        <div id="pf-panel-cuts" class="table-panel" role="tabpanel" aria-labelledby="pf-tab-cuts">
+          <div class="panel-head">
+            <h3>45° Miter Cut List (Outside Long-Point Lengths)</h3>
+            <span class="muted-xs">Cut opposing 45° miters on both ends of every piece</span>
+          </div>
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all columns →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Frame Component</th>
+                  <th>Qty</th>
+                  <th>Long-Point Length</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="pf-cuts-tbody" class="mono"></tbody>
+            </table>
+          </div>
+
+          <div class="stock-section">
+            <div class="panel-head">
+              <h3>Molding Shopping List — Separated by Profile</h3>
+              <span id="pf-waste-note" class="mono muted-xs">Includes 10% cut waste + 1/8&Prime; saw kerf</span>
+            </div>
+            <div id="pf-stock-comparison" class="stock-groups-stack"></div>
+
+            <div class="supplies-box no-print">
+              <h3>Essential Tools &amp; Supplies for Picture Frame Molding</h3>
+              <ul class="supplies-list">
+                <li><strong>10&Prime; or 12&Prime; Compound Miter Saw</strong> (fine-tooth 80T finish blade)</li>
+                <li><strong>18-Gauge Brad Nailer</strong> &amp; 1-1/4&Prime; brads (<span id="pf-nails-est">~120</span> est.)</li>
+                <li><strong>Cross-Line Laser Level</strong> (keeps horizontal box tops dead straight)</li>
+                <li><strong>Wood Glue</strong> (glue every 45° miter corner before nailing)</li>
+                <li><strong>Paintable Silicone Caulk</strong> (<span id="pf-caulk-est">1</span> tube est.) &amp; spackle</li>
+                <li><strong>4&Prime; Scrap Spacer Block</strong> (verify uniform gaps between frames)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="pf-panel-marks" class="table-panel hidden" role="tabpanel" aria-labelledby="pf-tab-marks">
+          <div class="panel-head">
+            <h3>Cumulative Wall Layout Marks (Hook Tape at 0 Left Corner)</h3>
+            <span id="pf-marks-hint" class="muted-xs">Mark outer box left &amp; right edges in one pull</span>
+          </div>
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all columns →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Column</th>
+                  <th>Box Left Edge</th>
+                  <th>Box Centerline</th>
+                  <th>Box Right Edge</th>
+                  <th>Vertical Heights (from Floor)</th>
+                </tr>
+              </thead>
+              <tbody id="pf-marks-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="print-only print-mirror print-break-avoid">
+          <h3>45° Miter Cut List &amp; Store Molding Buy</h3>
+          <div id="pf-print-mirror" class="mono"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native US DIY Guide & Visible FAQs (100% matching JSON-LD FAQPage) -->
+  <article class="prose no-print" style="margin-top: 2.5rem;">
+    <h2>How to Install Picture Frame Molding Like a Finish Carpenter</h2>
+    <p>
+      Clean mitered trim boxes come down to two habits: <strong>batch-cutting with a miter-saw stop block</strong> so every top rail is identical to the 1/32&Prime;, and <strong>pre-assembling each box flat on the floor with wood glue and painter&rsquo;s tape</strong> before lifting it to the wall. Pre-glued frames keep every 45° corner tight even when drywall waves slightly behind them.
+    </p>
+
+    <h2>Frequently Asked Questions</h2>
+
+    <h3>What is the ideal spacing between picture frame molding boxes?</h3>
+    <p>
+      Finish carpenters typically space picture frame boxes <strong>3 to 5 inches apart</strong> (with <strong>4 inches</strong> being the classic standard) and keep the same 4-inch rail margin above the baseboard, around the chair rail, and below crown molding for balanced sightlines.
+    </p>
+
+    <h3>How do I measure 45-degree miter cuts for picture frame molding?</h3>
+    <p>
+      Always measure picture frame molding from <strong>outside long point to outside long point</strong>. Our cut list outputs exact outside long-point lengths for every horizontal rail and vertical stile so you can batch-cut matching pieces on a miter saw with a stop block.
+    </p>
+
+    <h3>How high should a chair rail sit on a two-tier wainscoting wall?</h3>
+    <p>
+      On standard 8-foot ceilings, a chair rail usually sits between <strong>32 and 36 inches from the floor</strong> (roughly one-third of ceiling height). For 9- to 10-foot ceilings, raising the chair rail to 36–40 inches keeps the lower boxes grounded and proportionate.
+    </p>
+
+    <h3>What molding width works best for accent wall trim boxes?</h3>
+    <p>
+      Standard decorative panel molding ranges from <strong>1 1/8&Prime; to 1 5/8&Prime; wide</strong> (1 1/2&Prime; is the most versatile size for bedrooms and dining rooms). If you add a Parisian double-box inset frame, pair a 1 1/2&Prime; outer molding with a slightly slimmer inner molding or 2 1/2&Prime; inset gap.
+    </p>
+
+    <p style="margin-top: 1.5rem;">
+      Explore our other wall planners: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<script>
+  import {
+    IN_TO_CM,
+    formatDimension,
+    formatDimensionCompact,
+    formatFeetInches,
+    formatLinearTotal,
+    formatSixteenth,
+    type UnitSystem,
+  } from '../../lib/imperial';
+  import {
+    calculatePictureFrameMolding,
+    type PictureFrameInput,
+    type PictureFrameResult,
+    type PictureFrameTierStyle,
+  } from '../../lib/pictureFrame';
+
+  const state: PictureFrameInput = {
+    wallWidthIn: 144,
+    wallHeightIn: 96,
+    tierStyle: 'two-tier',
+    columns: 4,
+    outerMarginIn: 4.5,
+    stileGapIn: 4,
+    railMarginIn: 4,
+    baseboardIn: 4.5,
+    crownIn: 3.5,
+    chairRailHeightIn: 34,
+    chairRailWidthIn: 3,
+    moldingWidthIn: 1.5,
+    doubleBox: false,
+    innerInsetIn: 2.5,
+    wastePct: 10,
+    unit: 'imperial',
+  };
+
+  let latest: PictureFrameResult | null = null;
+
+  function renderPictureFrameSVG(res: PictureFrameResult): string {
+    const padL = 68;
+    const padR = 40;
+    const padT = 50;
+    const padB = 56;
+    const scale = Math.min(680 / res.wallWidthIn, 310 / res.wallHeightIn);
+    const drawW = res.wallWidthIn * scale;
+    const drawH = res.wallHeightIn * scale;
+    const innerW = Math.max(500, drawW);
+    const x0 = padL + (innerW - drawW) / 2;
+    const y0 = padT;
+    const yFloor = y0 + drawH;
+    const svgW = innerW + padL + padR;
+    const svgH = drawH + padT + padB;
+
+    let svg = `<svg class="blueprint-svg" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled picture frame molding wall elevation blueprint">`;
+    // Wall canvas
+    svg += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="#fbf9f5" stroke="#1c242b" stroke-width="1.5" rx="2"/>`;
+
+    // Crown & Baseboard
+    if (res.crownIn > 0) {
+      const ch = res.crownIn * scale;
+      svg += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${drawW.toFixed(1)}" height="${ch.toFixed(1)}" fill="#e8f0f7" stroke="#1f4e79" stroke-width="1"/>`;
+    }
+    if (res.baseboardIn > 0) {
+      const bh = res.baseboardIn * scale;
+      svg += `<rect x="${x0.toFixed(1)}" y="${(yFloor - bh).toFixed(1)}" width="${drawW.toFixed(1)}" height="${bh.toFixed(1)}" fill="#e8f0f7" stroke="#1f4e79" stroke-width="1"/>`;
+    }
+
+    // Horizontal Chair Rail (Two-Tier)
+    if (res.tierStyle === 'two-tier' && res.chairRailWidthIn > 0) {
+      const crH = res.chairRailWidthIn * scale;
+      const crY = yFloor - (res.chairRailHeightIn + res.chairRailWidthIn) * scale;
+      svg += `<rect x="${x0.toFixed(1)}" y="${crY.toFixed(1)}" width="${drawW.toFixed(1)}" height="${crH.toFixed(1)}" fill="#dbeafe" stroke="#1f4e79" stroke-width="1.2"/>`;
+    }
+
+    // Molding Boxes (outer + optional inner shadow frame with 45° miter corner ticks!)
+    const mwPx = Math.max(2.2, res.moldingWidthIn * scale);
+    for (const box of res.boxes) {
+      const bx = x0 + box.leftIn * scale;
+      const by = yFloor - box.topIn * scale;
+      const bw = box.widthIn * scale;
+      const bh = box.heightIn * scale;
+      const strokeCol = box.isInner ? '#a34d2b' : '#1f4e79';
+      const fillCol = box.isInner ? 'none' : '#ffffff';
+
+      // Outer box perimeter
+      svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${box.isInner ? 1.2 : 1.5}"/>`;
+      // Inner molding face line
+      if (bw > mwPx * 2.5 && bh > mwPx * 2.5) {
+        svg += `<rect x="${(bx + mwPx).toFixed(1)}" y="${(by + mwPx).toFixed(1)}" width="${(bw - 2 * mwPx).toFixed(1)}" height="${(bh - 2 * mwPx).toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="0.75" opacity="0.65"/>`;
+        // Crisp 45° miter corner lines
+        svg += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + mwPx).toFixed(1)}" y2="${(by + mwPx).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.7"/>`;
+        svg += `<line x1="${(bx + bw).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + bw - mwPx).toFixed(1)}" y2="${(by + mwPx).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.7"/>`;
+        svg += `<line x1="${bx.toFixed(1)}" y1="${(by + bh).toFixed(1)}" x2="${(bx + mwPx).toFixed(1)}" y2="${(by + bh - mwPx).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.7"/>`;
+        svg += `<line x1="${(bx + bw).toFixed(1)}" y1="${(by + bh).toFixed(1)}" x2="${(bx + bw - mwPx).toFixed(1)}" y2="${(by + bh - mwPx).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.7"/>`;
+      }
+
+      // Dimension callout inside Column #1 boxes
+      if (box.col === 1 && !box.isInner && bw >= 54 && bh >= 32) {
+        const lbl = `${formatDimensionCompact(box.widthIn, state.unit)} × ${formatDimensionCompact(box.heightIn, state.unit)}`;
+        const pw = Math.min(bw - 8, Math.max(54, lbl.length * 6.4 + 10));
+        const px = bx + bw / 2 - pw / 2;
+        const py = by + bh / 2 - 9;
+        svg += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="18" rx="3" fill="#ffffff" stroke="#a34d2b" stroke-width="0.8"/>`;
+        svg += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(py + 12.5).toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">${lbl}</text>`;
+      }
+    }
+
+    // Column left-edge cumulative tape marks along bottom
+    for (const col of res.columnEdges) {
+      const lx = x0 + col.leftIn * scale;
+      svg += `<line x1="${lx.toFixed(1)}" y1="${yFloor.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${(yFloor + 9).toFixed(1)}" stroke="#1f4e79" stroke-width="1.1"/>`;
+      svg += `<text x="${lx.toFixed(1)}" y="${(yFloor + 21).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="10.5" font-family="monospace" font-weight="700">${formatDimensionCompact(col.leftIn, state.unit)}</text>`;
+    }
+
+    // Wall Width Dimension
+    const dimY = y0 - 18;
+    svg += `<line x1="${x0.toFixed(1)}" y1="${dimY}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY}" stroke="#1c242b" stroke-width="1"/>`;
+    svg += `<line x1="${x0.toFixed(1)}" y1="${dimY - 5}" x2="${x0.toFixed(1)}" y2="${dimY + 5}" stroke="#1c242b" stroke-width="1"/>`;
+    svg += `<line x1="${(x0 + drawW).toFixed(1)}" y1="${dimY - 5}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY + 5}" stroke="#1c242b" stroke-width="1"/>`;
+    const wLbl =
+      state.unit === 'imperial'
+        ? `Wall Width: ${formatFeetInches(res.wallWidthIn)} (${formatSixteenth(res.wallWidthIn)})`
+        : `Wall Width: ${(res.wallWidthIn * IN_TO_CM).toFixed(1)} cm`;
+    svg += `<text x="${(x0 + drawW / 2).toFixed(1)}" y="${dimY - 6}" text-anchor="middle" fill="#1c242b" font-size="12" font-family="monospace" font-weight="600">${wLbl}</text>`;
+
+    // Wall Height Dimension
+    const hx = x0 - 20;
+    svg += `<line x1="${hx.toFixed(1)}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${yFloor}" stroke="#1c242b" stroke-width="1"/>`;
+    const hLbl =
+      state.unit === 'imperial'
+        ? formatFeetInches(res.wallHeightIn)
+        : `${(res.wallHeightIn * IN_TO_CM).toFixed(1)} cm`;
+    svg += `<text x="${(hx - 8).toFixed(1)}" y="${(y0 + drawH / 2).toFixed(1)}" text-anchor="middle" fill="#1c242b" font-size="12" font-family="monospace" transform="rotate(-90 ${(hx - 8).toFixed(1)} ${(y0 + drawH / 2).toFixed(1)})">${hLbl}</text>`;
+
+    // Bottom Spec Caption
+    svg += `<text x="${(svgW / 2).toFixed(1)}" y="${(yFloor + 42).toFixed(1)}" text-anchor="middle" fill="#58636e" font-size="11" font-family="sans-serif">${res.columns} Columns · Box Width: ${formatDimension(res.boxWidthIn, state.unit)} · Outer Margin: ${formatDimension(res.outerMarginIn, state.unit)} · Gap: ${formatDimension(res.stileGapIn, state.unit)}</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function syncInputs() {
+    const isImp = state.unit === 'imperial';
+    document.getElementById('pf-imp-wall')!.classList.toggle('hidden', !isImp);
+    document.getElementById('pf-met-wall')!.classList.toggle('hidden', isImp);
+
+    if (isImp) {
+      const wFt = Math.floor(state.wallWidthIn / 12);
+      const hFt = Math.floor(state.wallHeightIn / 12);
+      (document.getElementById('pf-w-ft') as HTMLInputElement).value = String(wFt);
+      (document.getElementById('pf-w-in') as HTMLInputElement).value = String(Number((state.wallWidthIn - wFt * 12).toFixed(3)));
+      (document.getElementById('pf-h-ft') as HTMLInputElement).value = String(hFt);
+      (document.getElementById('pf-h-in') as HTMLInputElement).value = String(Number((state.wallHeightIn - hFt * 12).toFixed(3)));
+    } else {
+      (document.getElementById('pf-w-cm') as HTMLInputElement).value = String(Number((state.wallWidthIn * IN_TO_CM).toFixed(1)));
+      (document.getElementById('pf-h-cm') as HTMLInputElement).value = String(Number((state.wallHeightIn * IN_TO_CM).toFixed(1)));
+    }
+
+    const toDisp = (v: number) =>
+      isImp ? String(Number(v.toFixed(3))) : String((Math.round(v * IN_TO_CM * 10) / 10).toFixed(1));
+
+    const mapInputs: Array<[string, number, string, string]> = [
+      ['pf-base', state.baseboardIn, '0', isImp ? '12' : '30.5'],
+      ['pf-crown', state.crownIn, '0', isImp ? '12' : '30.5'],
+      ['pf-chair-h', state.chairRailHeightIn, isImp ? '18' : '45', isImp ? '60' : '152'],
+      ['pf-chair-w', state.chairRailWidthIn, isImp ? '1' : '2.5', isImp ? '6' : '15.2'],
+      ['pf-margin', state.outerMarginIn, isImp ? '1' : '2.5', isImp ? '18' : '45.7'],
+      ['pf-gap', state.stileGapIn, isImp ? '1' : '2.5', isImp ? '14' : '35.5'],
+      ['pf-rail-margin', state.railMarginIn, isImp ? '1.5' : '3.8', isImp ? '12' : '30.5'],
+      ['pf-mold-w', state.moldingWidthIn, isImp ? '0.5' : '1.3', isImp ? '3.5' : '8.9'],
+    ];
+    for (const [id, val, mn, mx] of mapInputs) {
+      const el = document.getElementById(id) as HTMLInputElement;
+      el.value = toDisp(val);
+      el.min = mn;
+      el.max = mx;
+    }
+
+    (document.getElementById('pf-cols') as HTMLInputElement).value = String(state.columns);
+    (document.getElementById('pf-inset') as HTMLInputElement).value = String(state.innerInsetIn);
+    (document.getElementById('pf-double-toggle') as HTMLInputElement).checked = state.doubleBox;
+    document.getElementById('pf-inset-row')!.classList.toggle('hidden', !state.doubleBox);
+    document.getElementById('pf-chair-controls')!.classList.toggle('hidden', state.tierStyle !== 'two-tier');
+
+    document.querySelectorAll('.pf-unit').forEach((el) => {
+      el.textContent = isImp ? 'in' : 'cm';
+    });
+    document.getElementById('pf-btn-print')!.textContent = isImp ? 'Print US Letter Plan' : 'Print A4 / Shop Plan';
+    document.getElementById('pf-marks-hint')!.textContent = isImp
+      ? 'Hook tape at 0" left corner once'
+      : 'Hook tape at 0 cm left corner once';
+
+    const presetLabels: Record<string, [string, string]> = {
+      'dining-two': ["12' Dining Room (Two-Tier)", '3.6m Dining Room (Two-Tier)'],
+      'paris-double': ["10' Parisian Double-Box", '3.0m Parisian Double-Box'],
+      'bedroom-single': ["14' Tall Single-Tier Accent", '4.2m Tall Single-Tier Accent'],
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-pf-preset]').forEach((btn) => {
+      const pair = presetLabels[btn.dataset.pfPreset || ''];
+      if (pair) btn.textContent = isImp ? pair[0] : pair[1];
+    });
+  }
+
+  function updateAll() {
+    const res = calculatePictureFrameMolding(state);
+    latest = res;
+
+    document.getElementById('pf-w-total')!.textContent = `= ${formatSixteenth(res.wallWidthIn)}`;
+    document.getElementById('pf-h-total')!.textContent = `= ${formatSixteenth(res.wallHeightIn)}`;
+    document.getElementById('pf-cols-readout')!.textContent = `${res.columns} columns`;
+    document.getElementById('pf-inset-readout')!.textContent = formatDimension(state.innerInsetIn, state.unit);
+
+    const warnBox = document.getElementById('pf-warnings')!;
+    if (res.warnings.length > 0) {
+      warnBox.classList.remove('hidden');
+      document.getElementById('pf-warnings-list')!.innerHTML = res.warnings.map((w) => `<li>${w}</li>`).join('');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+
+    // KPIs
+    const boxWStr = formatDimension(res.boxWidthIn, state.unit);
+    document.getElementById('pf-kpi-width')!.textContent = boxWStr;
+    document.getElementById('pf-kpi-cols')!.textContent = `${res.columns} columns · ${res.boxes.length} frames`;
+
+    if (res.tierStyle === 'two-tier') {
+      document.getElementById('pf-kpi-h-lbl')!.textContent = 'Upper / Lower Height';
+      document.getElementById('pf-kpi-height')!.textContent = formatDimension(res.upperHeightIn, state.unit);
+      document.getElementById('pf-kpi-h-sub')!.textContent = `Lower box: ${formatDimension(res.lowerHeightIn, state.unit)}`;
+    } else {
+      document.getElementById('pf-kpi-h-lbl')!.textContent = 'Outer Box Height';
+      document.getElementById('pf-kpi-height')!.textContent = formatDimension(res.upperHeightIn, state.unit);
+      document.getElementById('pf-kpi-h-sub')!.textContent = res.doubleBox ? 'Double-box inset active' : 'Single full-height tier';
+    }
+
+    document.getElementById('pf-kpi-lin-lbl')!.textContent = `Panel Molding (+${state.wastePct}%)`;
+    document.getElementById('pf-kpi-lin')!.textContent = formatLinearTotal(res.totalMoldingWithWasteIn, state.unit);
+    document.getElementById('pf-kpi-pieces')!.textContent = `${res.totalMiterPieces} mitered cuts`;
+
+    if (res.bestMoldingStock.feasible) {
+      document.getElementById('pf-kpi-stock')!.textContent = `${res.bestMoldingStock.boardsWithWaste} × ${res.bestMoldingStock.shortLabel}`;
+      document.getElementById('pf-kpi-stock-sub')!.textContent = `~${res.bestMoldingStock.wastePct.toFixed(0)}% scrap`;
+    } else {
+      document.getElementById('pf-kpi-stock')!.textContent = state.unit === 'imperial' ? '>16ft' : '>4.8m';
+      document.getElementById('pf-kpi-stock-sub')!.textContent = 'Exceeds stock length';
+    }
+
+    document.getElementById('pf-mob-1')!.textContent = `Box ${boxWStr}`;
+    document.getElementById('pf-mob-2')!.textContent = `${res.totalMiterPieces} cuts`;
+    document.getElementById('pf-nails-est')!.textContent = `~${res.bradNailsEst}`;
+    document.getElementById('pf-caulk-est')!.textContent = String(res.caulkTubesEst);
+
+    document.getElementById('pf-svg-container')!.innerHTML = renderPictureFrameSVG(res);
+
+    // 45° Miter Cut Table
+    document.getElementById('pf-cuts-tbody')!.innerHTML = res.miterCuts
+      .map(
+        (c) => `<tr>
+          <td class="sans-cell">${c.label}</td>
+          <td class="nowrap">${c.qty} pcs</td>
+          <td class="mark-highlight nowrap">${formatDimension(c.lengthIn, state.unit)}</td>
+          <td class="nowrap">${formatLinearTotal(c.subtotalIn, state.unit)}</td>
+        </tr>`,
+      )
+      .join('');
+
+    // Separated Stock Shopping List (Panel Molding + Chair Rail)
+    document.getElementById('pf-waste-note')!.textContent =
+      state.unit === 'imperial'
+        ? `Includes ${state.wastePct}% cut waste + 1/8" saw kerf`
+        : `Includes ${state.wastePct}% cut waste + 3 mm saw kerf`;
+
+    const groupsHtml = [
+      `
+      <div class="stock-sku-block">
+        <div class="stock-sku-header">
+          <span class="stock-sku-title">Decorative Panel Molding (${res.totalMiterPieces} mitered pieces)</span>
+          <span class="stock-sku-profile mono">${formatDimension(res.moldingWidthIn, state.unit)} wide profile</span>
+        </div>
+        <div class="stock-grid">
+          ${res.moldingStockOptions
+            .map((opt) => {
+              const isBest = opt.feasible && opt.shortLabel === res.bestMoldingStock.shortLabel;
+              return `<div class="stock-card ${isBest ? 'best' : ''}">
+                <div class="stock-head"><strong>${opt.label}</strong>${isBest ? '<span class="best-badge">Best Buy</span>' : ''}</div>
+                ${
+                  opt.feasible
+                    ? `<div class="stock-qty mono">Buy ${opt.boardsWithWaste} ${opt.boardsWithWaste === 1 ? 'stick' : 'sticks'}</div>
+                       <div class="stock-meta">${opt.totalStockUnits} ${opt.unitLabel} total · ~${opt.wastePct.toFixed(0)}% scrap</div>`
+                    : `<div class="stock-err">${opt.note}</div>`
+                }
+              </div>`;
+            })
+            .join('')}
+        </div>
+      </div>`,
+    ];
+
+    if (res.chairRailStockOptions && res.bestChairRailStock) {
+      groupsHtml.push(`
+        <div class="stock-sku-block">
+          <div class="stock-sku-header">
+            <span class="stock-sku-title">Horizontal Chair Rail (${formatDimension(res.wallWidthIn, state.unit)} wall run)</span>
+            <span class="stock-sku-profile mono">${formatDimension(res.chairRailWidthIn, state.unit)} chair rail</span>
+          </div>
+          <div class="stock-grid">
+            ${res.chairRailStockOptions
+              .map((opt) => {
+                const isBest = opt.feasible && opt.shortLabel === res.bestChairRailStock!.shortLabel;
+                const spliceBadge = opt.feasible
+                  ? opt.requiresSplice
+                    ? '<span class="splice-badge">Requires scarf splice</span>'
+                    : '<span class="no-splice-badge">Single piece · no splice</span>'
+                  : '';
+                return `<div class="stock-card ${isBest ? 'best' : ''}">
+                  <div class="stock-head"><strong>${opt.label}</strong>${isBest ? '<span class="best-badge">Best Buy</span>' : ''}</div>
+                  ${
+                    opt.feasible
+                      ? `<div class="stock-qty mono">Buy ${opt.boardsWithWaste} ${opt.boardsWithWaste === 1 ? 'board' : 'boards'}</div>
+                         <div class="stock-meta">${opt.totalStockUnits} ${opt.unitLabel} total · ~${opt.wastePct.toFixed(0)}% scrap</div>
+                         ${spliceBadge}`
+                      : `<div class="stock-err">${opt.note}</div>`
+                  }
+                </div>`;
+              })
+              .join('')}
+          </div>
+        </div>`);
+    }
+    document.getElementById('pf-stock-comparison')!.innerHTML = groupsHtml.join('');
+
+    // Cumulative Wall Marking Coordinates Table
+    const upperBox = res.boxes.find((b) => b.tier === 'upper' && !b.isInner);
+    const lowerBox = res.boxes.find((b) => b.tier === 'lower' && !b.isInner);
+    const vertDesc = lowerBox && upperBox
+      ? `Lower: ${formatDimension(lowerBox.bottomIn, state.unit)}–${formatDimension(lowerBox.topIn, state.unit)} · Upper: ${formatDimension(upperBox.bottomIn, state.unit)}–${formatDimension(upperBox.topIn, state.unit)}`
+      : upperBox
+        ? `${formatDimension(upperBox.bottomIn, state.unit)} to ${formatDimension(upperBox.topIn, state.unit)} from floor`
+        : '—';
+
+    document.getElementById('pf-marks-tbody')!.innerHTML = res.columnEdges
+      .map(
+        (c) => `<tr>
+          <td class="nowrap"><strong>Col #${c.col}</strong></td>
+          <td class="mark-highlight nowrap">${formatDimension(c.leftIn, state.unit)}</td>
+          <td class="nowrap">${formatDimension(c.centerIn, state.unit)}</td>
+          <td class="nowrap">${formatDimension(c.rightIn, state.unit)}</td>
+          <td>${vertDesc}</td>
+        </tr>`,
+      )
+      .join('');
+
+    // Print Summary
+    document.getElementById('pf-print-summary')!.textContent =
+      `Wall: ${formatDimension(res.wallWidthIn, state.unit)} × ${formatDimension(res.wallHeightIn, state.unit)} | ${res.columns} Cols | Box Width: ${boxWStr}`;
+    document.getElementById('pf-print-date')!.textContent = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+    document.getElementById('pf-print-mirror')!.innerHTML =
+      res.miterCuts.map((c) => `<div>• ${c.label}: ${c.qty} pcs @ ${formatDimension(c.lengthIn, state.unit)} (${formatLinearTotal(c.subtotalIn, state.unit)})</div>`).join('') +
+      `<div style="margin-top:8px;padding-top:6px;border-top:1px solid #cbd5e1;"><strong>Recommended Store Buy (+${state.wastePct}% waste):</strong>` +
+      `<div>• Panel Molding: ${res.bestMoldingStock.feasible ? `Buy ${res.bestMoldingStock.boardsWithWaste} × ${res.bestMoldingStock.label}` : 'Exceeds stock'}</div>` +
+      (res.bestChairRailStock ? `<div>• Chair Rail: Buy ${res.bestChairRailStock.boardsWithWaste} × ${res.bestChairRailStock.label}</div>` : '') +
+      `</div>`;
+  }
+
+  // Event Bindings
+  function setTier(t: PictureFrameTierStyle) {
+    state.tierStyle = t;
+    document.getElementById('pf-tier-two')!.classList.toggle('active', t === 'two-tier');
+    document.getElementById('pf-tier-two')!.setAttribute('aria-pressed', String(t === 'two-tier'));
+    document.getElementById('pf-tier-single')!.classList.toggle('active', t === 'single-tier');
+    document.getElementById('pf-tier-single')!.setAttribute('aria-pressed', String(t === 'single-tier'));
+    document.getElementById('pf-chair-controls')!.classList.toggle('hidden', t !== 'two-tier');
+    updateAll();
+  }
+  document.getElementById('pf-tier-two')!.addEventListener('click', () => setTier('two-tier'));
+  document.getElementById('pf-tier-single')!.addEventListener('click', () => setTier('single-tier'));
+
+  function setUnit(u: UnitSystem) {
+    state.unit = u;
+    document.getElementById('pf-unit-imp')!.classList.toggle('active', u === 'imperial');
+    document.getElementById('pf-unit-imp')!.setAttribute('aria-pressed', String(u === 'imperial'));
+    document.getElementById('pf-unit-met')!.classList.toggle('active', u === 'metric');
+    document.getElementById('pf-unit-met')!.setAttribute('aria-pressed', String(u === 'metric'));
+    syncInputs();
+    updateAll();
+  }
+  document.getElementById('pf-unit-imp')!.addEventListener('click', () => setUnit('imperial'));
+  document.getElementById('pf-unit-met')!.addEventListener('click', () => setUnit('metric'));
+
+  const readImp = () => {
+    state.wallWidthIn =
+      (parseFloat((document.getElementById('pf-w-ft') as HTMLInputElement).value) || 0) * 12 +
+      (parseFloat((document.getElementById('pf-w-in') as HTMLInputElement).value) || 0);
+    state.wallHeightIn =
+      (parseFloat((document.getElementById('pf-h-ft') as HTMLInputElement).value) || 0) * 12 +
+      (parseFloat((document.getElementById('pf-h-in') as HTMLInputElement).value) || 0);
+    updateAll();
+  };
+  ['pf-w-ft', 'pf-w-in', 'pf-h-ft', 'pf-h-in'].forEach((id) =>
+    document.getElementById(id)!.addEventListener('input', readImp),
+  );
+  document.getElementById('pf-w-cm')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.wallWidthIn = v / IN_TO_CM; updateAll(); }
+  });
+  document.getElementById('pf-h-cm')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.wallHeightIn = v / IN_TO_CM; updateAll(); }
+  });
+
+  const numBinds: Array<[string, keyof PictureFrameInput]> = [
+    ['pf-base', 'baseboardIn'],
+    ['pf-crown', 'crownIn'],
+    ['pf-chair-h', 'chairRailHeightIn'],
+    ['pf-chair-w', 'chairRailWidthIn'],
+    ['pf-margin', 'outerMarginIn'],
+    ['pf-gap', 'stileGapIn'],
+    ['pf-rail-margin', 'railMarginIn'],
+    ['pf-mold-w', 'moldingWidthIn'],
+  ];
+  for (const [id, key] of numBinds) {
+    document.getElementById(id)!.addEventListener('input', (e) => {
+      const v = parseFloat((e.target as HTMLInputElement).value);
+      if (Number.isFinite(v)) {
+        (state as Record<string, unknown>)[key] = state.unit === 'imperial' ? v : v / IN_TO_CM;
+        updateAll();
+      }
+    });
+  }
+
+  document.getElementById('pf-cols')!.addEventListener('input', (e) => {
+    state.columns = parseInt((e.target as HTMLInputElement).value, 10);
+    updateAll();
+  });
+  document.getElementById('pf-double-toggle')!.addEventListener('change', (e) => {
+    state.doubleBox = (e.target as HTMLInputElement).checked;
+    document.getElementById('pf-inset-row')!.classList.toggle('hidden', !state.doubleBox);
+    updateAll();
+  });
+  document.getElementById('pf-inset')!.addEventListener('input', (e) => {
+    state.innerInsetIn = parseFloat((e.target as HTMLInputElement).value);
+    updateAll();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.pf-waste-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.wastePct = parseInt(btn.dataset.waste!, 10);
+      document.querySelectorAll('.pf-waste-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      updateAll();
+    });
+  });
+
+  function selectPfTab(tab: 'cuts' | 'marks') {
+    const isCuts = tab === 'cuts';
+    document.getElementById('pf-tab-cuts')!.classList.toggle('active', isCuts);
+    document.getElementById('pf-tab-cuts')!.setAttribute('aria-selected', String(isCuts));
+    document.getElementById('pf-tab-marks')!.classList.toggle('active', !isCuts);
+    document.getElementById('pf-tab-marks')!.setAttribute('aria-selected', String(!isCuts));
+    document.getElementById('pf-panel-cuts')!.classList.toggle('hidden', !isCuts);
+    document.getElementById('pf-panel-marks')!.classList.toggle('hidden', isCuts);
+  }
+  document.getElementById('pf-tab-cuts')!.addEventListener('click', () => selectPfTab('cuts'));
+  document.getElementById('pf-tab-marks')!.addEventListener('click', () => selectPfTab('marks'));
+  [document.getElementById('pf-tab-cuts')!, document.getElementById('pf-tab-marks')!].forEach((el) => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = el.id === 'pf-tab-cuts' ? 'marks' : 'cuts';
+        selectPfTab(next);
+        document.getElementById(next === 'cuts' ? 'pf-tab-cuts' : 'pf-tab-marks')!.focus();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-pf-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.pfPreset;
+      const isM = state.unit === 'metric';
+      if (p === 'dining-two') {
+        state.wallWidthIn = isM ? 360 / IN_TO_CM : 144;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.columns = 4; state.outerMarginIn = 4.5; state.stileGapIn = 4; state.railMarginIn = 4;
+        state.chairRailHeightIn = isM ? 85 / IN_TO_CM : 34; state.chairRailWidthIn = 3; state.doubleBox = false;
+        setTier('two-tier');
+      } else if (p === 'paris-double') {
+        state.wallWidthIn = isM ? 300 / IN_TO_CM : 120;
+        state.wallHeightIn = isM ? 270 / IN_TO_CM : 108;
+        state.columns = 3; state.outerMarginIn = 5; state.stileGapIn = 4; state.railMarginIn = 4.5;
+        state.chairRailHeightIn = isM ? 90 / IN_TO_CM : 36; state.chairRailWidthIn = 3; state.doubleBox = true; state.innerInsetIn = 2.5;
+        setTier('two-tier');
+      } else if (p === 'bedroom-single') {
+        state.wallWidthIn = isM ? 420 / IN_TO_CM : 168;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.columns = 5; state.outerMarginIn = 5; state.stileGapIn = 4; state.railMarginIn = 5;
+        state.doubleBox = false;
+        setTier('single-tier');
+      }
+      syncInputs();
+      updateAll();
+    });
+  });
+
+  document.getElementById('pf-btn-print')!.addEventListener('click', () => {
+    let ps = document.getElementById('dynamic-print-page');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
+    ps.textContent = state.unit === 'metric' ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: letter portrait; margin: 0.45in; }';
+    window.print();
+  });
+
+  document.getElementById('pf-btn-copy')!.addEventListener('click', () => {
+    if (!latest) return;
+    const lines = [
+      'TapeMark DIY — Picture Frame Molding 45° Miter Cut List',
+      `Wall: ${formatDimension(latest.wallWidthIn, state.unit)} W × ${formatDimension(latest.wallHeightIn, state.unit)} H | ${latest.columns} Columns`,
+      ...latest.miterCuts.map((c) => `- ${c.label}: ${c.qty} pcs @ ${formatDimension(c.lengthIn, state.unit)} (${formatLinearTotal(c.subtotalIn, state.unit)})`),
+      `Best Panel Molding Buy (+${state.wastePct}%): ${latest.bestMoldingStock.boardsWithWaste} × ${latest.bestMoldingStock.label}`,
+    ];
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      const btn = document.getElementById('pf-btn-copy')!;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Miter Cut List'; }, 1500);
+    });
+  });
+
+  const pfBp = document.getElementById('pf-blueprint-section');
+  const pfMob = document.getElementById('pf-mobile-jump');
+  if (pfBp && pfMob && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        pfMob.style.opacity = entries[0].isIntersecting ? '0' : '1';
+        pfMob.style.pointerEvents = entries[0].isIntersecting ? 'none' : 'auto';
+      },
+      { threshold: 0.12 },
+    ).observe(pfBp);
+  }
+
+  syncInputs();
+  updateAll();
+</script>
+
+<style>
+  .hidden { display: none !important; }
+  .stack-sm { display: flex; flex-direction: column; gap: 0.75rem; }
+  .print-header { display: none; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #1c242b; }
+  @media print { .print-header { display: flex !important; } }
+  .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
+  .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tool-header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .tool-subtitle { margin: 0.35rem 0 0; max-width: 660px; font-size: 0.92rem; color: var(--ink-muted); }
+  .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+  .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .segmented.small .seg-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
+  .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-height: 36px; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; font-family: inherit; cursor: pointer; }
+  .chip:hover { border-color: var(--blueprint); background: var(--blueprint-soft); }
+  .mobile-jump-bar { display: none; }
+  .workspace-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
+  .controls-col, .output-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .output-col { scroll-margin-top: 88px; }
+  .control-card { display: flex; flex-direction: column; gap: 0.9rem; }
+  .control-card h2 { margin: 0; font-size: 0.96rem; letter-spacing: -0.01em; }
+  .muted-xs { font-size: 0.76rem; color: var(--ink-muted); }
+  .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .divider-top { padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--ink-muted); }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; padding: 0.48rem 2rem 0.48rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 0.9rem; }
+  .unit-suffix { position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; color: var(--ink-muted); pointer-events: none; }
+  .toggle-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .toggle-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .toggle-card small { font-weight: 400; font-size: 0.72rem; }
+  .toggle-card.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .checkbox-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 500; color: var(--ink); cursor: pointer; }
+  .checkbox-row input { width: 16px; height: 16px; accent-color: var(--blueprint); }
+  .range-label { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+  input[type='range'] { width: 100%; accent-color: var(--blueprint); }
+  .validation-banner { padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-ink); font-size: 0.82rem; }
+  .validation-banner ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .kpi-card { padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 2px; }
+  .kpi-label { font-size: 0.74rem; color: var(--ink-muted); }
+  .kpi-val { font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
+  .kpi-sub { font-size: 0.73rem; color: var(--ink-muted); }
+  .blueprint-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .blueprint-stage { padding: 0.85rem; background: var(--surface-alt); overflow-x: auto; }
+  .blueprint-wrap { width: 100%; }
+  .table-panel { padding: 1rem 1.15rem 1.25rem; }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .table-panel h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+  .table-scroll { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+  .data-table th { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border-strong); color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
+  .data-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border); }
+  .stock-section { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .stock-groups-stack { display: flex; flex-direction: column; gap: 0.9rem; }
+  .print-mirror { padding: 0.85rem 1.25rem; border-top: 1px solid #cbd5e1; font-size: 0.78rem; }
+  @media (max-width: 960px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mobile-jump-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: sticky;
+      top: 84px;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.18s ease;
+    }
+    .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+    .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  }
+  @media print {
+    .workspace-grid { display: block !important; }
+    .blueprint-stage { background: #ffffff !important; padding: 0.4rem !important; }
+  }
+</style>

@@ -1,0 +1,1186 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Wood Slat & Acoustic Panel Wall Calculator | TapeMark DIY';
+const pageDescription =
+  'Free wood slat wall & acoustic panel calculator. Compare loose 1x2 slats vs 24"x96" felt panels with live 55"–85" TV overlay, 1/16" spacing, and cut lists.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'TapeMark Wood Slat & Acoustic Panel Wall Calculator',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Web Browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the standard spacing between DIY vertical wood slats?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Most modern wood slat accent walls use 1×2 slats (1 1/2" actual width) paired with a 1/2" to 3/4" gap painted matte black behind them. Choosing a 3/4" gap lets you turn a scrap 1×2 board on edge as an instant spacer while nailing.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Should I build loose 1×2 slats or buy 24"×96" acoustic felt slat panels?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Loose 1×2 slats cost less in raw materials and reach 10–12 foot ceilings in single seamless strips, but require sanding, staining, and painting the wall matte black beforehand. Manufactured 24"×96" acoustic panels install in an afternoon and genuinely reduce echo, though walls taller than 8 feet require a horizontal butt seam.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How high should a TV be mounted on a wood slat media wall?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A comfortable living room viewing height puts the vertical center of the screen at 42 to 46 inches from the floor (roughly seated eye level). Toggle our live 55"–85" TV overlay above to inspect clearance before fastening panels.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How many screws and tubes of adhesive do I need for acoustic slat panels?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Plan roughly 15 black 1-5/8" drywall screws driven through the black acoustic felt backing per 24"×96" panel (5 rows of 3 screws), or roughly 1 tube of heavy-duty construction adhesive per 25–30 square feet of wall area.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tools/wood-slat-wall-calculator/"
+  jsonLd={jsonLd}
+>
+  <!-- Print-Only Title Block (div, never duplicate h1!) -->
+  <div class="print-only print-header">
+    <div>
+      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        TapeMark DIY · Slat Wall Blueprint &amp; Material List
+      </div>
+      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Wood Slat &amp; Acoustic Panel Wall Plan</div>
+    </div>
+    <div class="mono" style="text-align: right; font-size: 11px; color: #475569;">
+      <div id="slat-print-summary">Wall: 10&prime; 0&Prime; × 8&prime; 0&Prime;</div>
+      <div id="slat-print-date">Generated locally</div>
+    </div>
+  </div>
+
+  <!-- Screen Hero Header -->
+  <div class="no-print tool-header">
+    <div>
+      <nav class="breadcrumb mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <span>Wood Slat Wall Calculator</span>
+      </nav>
+      <h1>Wood Slat &amp; Acoustic Panel Wall Calculator</h1>
+      <p id="slat-subtitle" class="tool-subtitle">
+        Plan loose 1×2 DIY wood slats or 24&Prime;×96&Prime; acoustic slat panels, preview your 55&Prime;–85&Prime; wall-mounted TV, and calculate exact lumber, panel trims, screws, and adhesive.
+      </p>
+    </div>
+
+    <div class="header-tools">
+      <div class="segmented" role="group" aria-label="Unit system">
+        <button id="slat-unit-imp" type="button" class="seg-btn active" aria-pressed="true">US (ft / in)</button>
+        <button id="slat-unit-met" type="button" class="seg-btn" aria-pressed="false">Metric (cm)</button>
+      </div>
+      <button id="slat-btn-print" type="button" class="btn btn-primary">Print US Letter Plan</button>
+    </div>
+  </div>
+
+  <!-- Quick Presets -->
+  <div class="no-print preset-bar">
+    <span class="mono preset-label">Presets:</span>
+    <button type="button" class="chip" data-slat-preset="media-loose">10&prime; Media Wall (1×2 Slats + 65&Prime; TV)</button>
+    <button type="button" class="chip" data-slat-preset="acoustic-living">11&prime; Acoustic Panels (24&Prime;×96&Prime; + 75&Prime; TV)</button>
+    <button type="button" class="chip" data-slat-preset="headboard">8&prime; Bedroom Headboard Slats</button>
+  </div>
+
+  <!-- Mobile Sticky Live Summary Bar -->
+  <div id="slat-mobile-jump" class="no-print mobile-jump-bar">
+    <div class="mobile-jump-stats mono">
+      <strong id="smob-1">—</strong>
+      <span>·</span>
+      <strong id="smob-2">—</strong>
+    </div>
+    <a href="#slat-blueprint-section" class="btn btn-primary mobile-jump-btn">Blueprint ↓</a>
+  </div>
+
+  <!-- Main 2-Column Workspace -->
+  <div class="workspace-grid">
+    <!-- Left Controls -->
+    <aside class="no-print controls-col">
+      <!-- 1. Build System & Wall Size -->
+      <section class="card card-pad control-card">
+        <h2>1. Slat System &amp; Wall Size</h2>
+
+        <div class="field">
+          <span>Build Method</span>
+          <div class="toggle-pair" role="group" aria-label="Build method">
+            <button id="mode-loose" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Loose Wood Slats</strong>
+              <small id="mode-loose-sub">DIY 1×2 / custom trim</small>
+            </button>
+            <button id="mode-panels" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Acoustic Panels</strong>
+              <small id="mode-panels-sub">24&Prime;×96&Prime; felt panels</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Imperial ft + in wall size -->
+        <div id="slat-imp-wall" class="stack-sm">
+          <div class="field">
+            <div class="range-label">
+              <span>Wall Width</span>
+              <span id="slat-w-total" class="mono muted-xs">= 120&Prime;</span>
+            </div>
+            <div class="field-grid-2">
+              <div class="input-wrap">
+                <input id="slat-w-ft" type="number" step="1" min="0" max="40" value="10" aria-label="Wall width feet" class="mono" />
+                <span class="unit-suffix mono">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input id="slat-w-in" type="number" step="0.125" min="0" max="480" value="0" aria-label="Wall width inches" class="mono" />
+                <span class="unit-suffix mono">in</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="range-label">
+              <span>Wall Height</span>
+              <span id="slat-h-total" class="mono muted-xs">= 96&Prime;</span>
+            </div>
+            <div class="field-grid-2">
+              <div class="input-wrap">
+                <input id="slat-h-ft" type="number" step="1" min="0" max="20" value="8" aria-label="Wall height feet" class="mono" />
+                <span class="unit-suffix mono">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input id="slat-h-in" type="number" step="0.125" min="0" max="240" value="0" aria-label="Wall height inches" class="mono" />
+                <span class="unit-suffix mono">in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric cm wall size -->
+        <div id="slat-met-wall" class="field-grid-2 hidden">
+          <label class="field">
+            <span>Wall Width</span>
+            <div class="input-wrap">
+              <input id="slat-w-cm" type="number" step="0.5" min="60" max="1220" value="300" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Wall Height</span>
+            <div class="input-wrap">
+              <input id="slat-h-cm" type="number" step="0.5" min="60" max="610" value="240" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2A. Loose Slat Controls -->
+      <section id="ctrl-loose-slats" class="card card-pad control-card">
+        <h2>2. Slat Width &amp; Gap Spacing</h2>
+
+        <div class="field">
+          <span>Slat Face Width</span>
+          <div class="batten-grid" role="group" aria-label="Slat face width presets">
+            <button type="button" class="slat-w-btn" data-sw="1.0" aria-pressed="false">Slim<small class="mono sw-sub">1&Prime;</small></button>
+            <button type="button" class="slat-w-btn active" data-sw="1.5" aria-pressed="true">1×2<small class="mono sw-sub">1.5&Prime;</small></button>
+            <button type="button" class="slat-w-btn" data-sw="2.5" aria-pressed="false">1×3<small class="mono sw-sub">2.5&Prime;</small></button>
+            <div class="input-wrap">
+              <input id="slat-width" type="number" step="0.125" min="0.5" max="6" value="1.5" aria-label="Custom slat width" class="mono custom-batten-input" />
+              <span class="unit-suffix slat-unit mono">in</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="range-label">
+            <span>Target Gap Between Slats</span>
+            <strong id="slat-gap-readout" class="mono">3/4&Prime;</strong>
+          </div>
+          <input id="slat-gap" type="range" min="0.25" max="3" step="0.125" value="0.75" aria-label="Target gap between wood slats" />
+          <p id="slat-gap-tip" class="helper-hint">Pro tip: A 3/4&Prime; gap lets you use a scrap 1×2 turned sideways as an instant spacer.</p>
+        </div>
+
+        <div class="field">
+          <span>Corner Alignment</span>
+          <div class="toggle-pair" role="group" aria-label="Corner alignment">
+            <button id="slat-edge-flush" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Flush Ends</strong>
+              <small>Slats touch corners</small>
+            </button>
+            <button id="slat-edge-float" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Floating Ends</strong>
+              <small>Equal corner gaps</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. Manufactured Acoustic Panel Controls -->
+      <section id="ctrl-acoustic-panels" class="card card-pad control-card hidden">
+        <h2>2. Acoustic Panel Size</h2>
+
+        <div class="field-grid-2">
+          <label class="field">
+            <span>Panel Width</span>
+            <div class="input-wrap">
+              <input id="panel-w" type="number" step="0.5" min="6" max="48" value="24" class="mono" />
+              <span class="unit-suffix slat-unit mono">in</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Panel Height</span>
+            <div class="input-wrap">
+              <input id="panel-h" type="number" step="0.5" min="24" max="120" value="96" class="mono" />
+              <span class="unit-suffix slat-unit mono">in</span>
+            </div>
+          </label>
+        </div>
+        <p class="helper-hint">Standard US acoustic panels (WoodUpp, AkuPanel, Home Depot) measure 24&Prime; × 96&Prime; (EU: 60 × 240 cm).</p>
+      </section>
+
+      <!-- 3. TV Overlay & Waste -->
+      <section class="card card-pad control-card">
+        <h2>3. TV Overlay &amp; Waste Buffer</h2>
+
+        <label class="checkbox-row">
+          <input id="slat-tv-toggle" type="checkbox" checked />
+          <span>Show centered wall-mounted TV preview</span>
+        </label>
+
+        <div id="slat-tv-controls" class="stack-sm">
+          <div class="field">
+            <span>TV Screen Size (Diagonal)</span>
+            <div class="tv-grid" role="group" aria-label="TV screen size">
+              <button type="button" class="chip tv-btn" data-tv="55" aria-pressed="false">55&Prime;</button>
+              <button type="button" class="chip tv-btn active-chip" data-tv="65" aria-pressed="true">65&Prime;</button>
+              <button type="button" class="chip tv-btn" data-tv="75" aria-pressed="false">75&Prime;</button>
+              <button type="button" class="chip tv-btn" data-tv="85" aria-pressed="false">85&Prime;</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="range-label">
+              <span>TV Center Height from Floor</span>
+              <strong id="tv-height-readout" class="mono">44&Prime;</strong>
+            </div>
+            <input id="tv-height" type="range" min="32" max="66" step="1" value="44" aria-label="TV center height from floor" />
+            <p id="tv-clearance-hint" class="helper-hint mono">Bottom of TV sits ~28 1/16&Prime; above floor</p>
+          </div>
+        </div>
+
+        <div class="field divider-top">
+          <div class="range-label">
+            <span>Cut-Waste Buffer</span>
+            <div class="segmented small" role="group" aria-label="Cut waste buffer">
+              <button type="button" class="seg-btn slat-waste-btn" data-waste="0" aria-pressed="false">0%</button>
+              <button type="button" class="seg-btn slat-waste-btn active" data-waste="10" aria-pressed="true">10%</button>
+              <button type="button" class="seg-btn slat-waste-btn" data-waste="15" aria-pressed="false">15%</button>
+              <button type="button" class="seg-btn slat-waste-btn" data-waste="20" aria-pressed="false">20%</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Blueprint & Material Outputs -->
+    <section id="slat-blueprint-section" class="output-col">
+      <h2 class="sr-only">Calculated Wood Slat Blueprint and Shopping List</h2>
+
+      <!-- Warnings -->
+      <div id="slat-warnings" class="validation-banner hidden" role="alert">
+        <strong>Layout Notice</strong>
+        <ul id="slat-warnings-list"></ul>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid print-break-avoid">
+        <div class="card kpi-card">
+          <span id="skpi-1-lbl" class="kpi-label">Total Slats</span>
+          <strong id="skpi-1-val" class="kpi-val mono">—</strong>
+          <span id="skpi-1-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="skpi-2-lbl" class="kpi-label">Exact Gap</span>
+          <strong id="skpi-2-val" class="kpi-val mono">—</strong>
+          <span id="skpi-2-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="skpi-3-lbl" class="kpi-label">Recommended Buy</span>
+          <strong id="skpi-3-val" class="kpi-val mono">—</strong>
+          <span id="skpi-3-sub" class="kpi-sub">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="skpi-4-lbl" class="kpi-label">Fasteners &amp; Adhesive</span>
+          <strong id="skpi-4-val" class="kpi-val mono">—</strong>
+          <span id="skpi-4-sub" class="kpi-sub">—</span>
+        </div>
+      </div>
+
+      <!-- Scaled Architectural SVG Preview -->
+      <div class="card blueprint-card print-break-avoid">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Scaled Media &amp; Slat Wall Elevation</strong>
+          <span id="slat-tv-badge" class="mono muted-xs">65&Prime; TV centered</span>
+        </div>
+        <div class="blueprint-stage">
+          <div id="slat-svg-container" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Outputs Card -->
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <div class="segmented" role="tablist" aria-label="Slat output views">
+            <button id="stab-materials" type="button" role="tab" aria-selected="true" aria-controls="spanel-materials" class="seg-btn active">Shopping &amp; Cut List</button>
+            <button id="stab-marks" type="button" role="tab" aria-selected="false" aria-controls="spanel-marks" class="seg-btn">Tape Marks</button>
+          </div>
+          <button id="slat-btn-copy" type="button" class="btn">Copy Shopping List</button>
+        </div>
+
+        <div id="spanel-materials" class="table-panel" role="tabpanel" aria-labelledby="stab-materials">
+          <div id="slat-stock-content"></div>
+
+          <!-- Dynamic Mode-Specific Supplies Box (no cross-mode terminology bleed!) -->
+          <div id="supplies-loose" class="supplies-box no-print">
+            <h3>Essential Tools &amp; Supplies for Loose Wood Slats</h3>
+            <ul class="supplies-list">
+              <li><strong>Matte Black Wall Paint</strong> (paint wall flat black before nailing slats)</li>
+              <li><strong>18-Gauge Brad Nailer</strong> &amp; 1-1/2&Prime;–2&Prime; finish brads</li>
+              <li><strong>Construction Adhesive</strong> &amp; caulk gun (for hollow drywall bays)</li>
+              <li><strong>Cross-Line Laser Level</strong> &amp; 2× scrap spacer blocks</li>
+              <li><strong>Miter Saw</strong> &amp; 220-grit sanding block for crisp ends</li>
+              <li><strong>Recessed TV Power Kit</strong> (hide TV power &amp; HDMI cables cleanly)</li>
+            </ul>
+          </div>
+
+          <div id="supplies-panels" class="supplies-box no-print hidden">
+            <h3>Essential Tools &amp; Supplies for Acoustic Slat Panels</h3>
+            <ul class="supplies-list">
+              <li><strong>Matte Black 1-5/8&Prime; Drywall Screws</strong> (approx. 15 per panel into studs/anchors)</li>
+              <li><strong>Heavy-Duty Construction Adhesive</strong> (alternative or supplement to screws)</li>
+              <li><strong>Utility Knife</strong> (slice PET acoustic felt lengthwise for clean rip cuts)</li>
+              <li><strong>Fine-Tooth Circular / Track Saw</strong> (cross-cut wood slats cleanly)</li>
+              <li><strong>Oscillating Multi-Tool</strong> (cut neat openings for outlets &amp; TV cables)</li>
+              <li><strong>2×4 Furring Strips (Optional)</strong> (add mineral wool behind panels for NRC 0.85+)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="spanel-marks" class="table-panel hidden" role="tabpanel" aria-labelledby="stab-marks">
+          <div class="panel-head">
+            <h3 id="slat-marks-heading">Cumulative Left-to-Right Marks</h3>
+            <span id="slat-marks-hint" class="muted-xs">Measured from 0&Prime; at left corner</span>
+          </div>
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all columns →</div>
+          <div class="table-scroll marks-scroll-cap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Left Edge</th>
+                  <th>Centerline</th>
+                  <th>Right Edge</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="slat-marks-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="print-only print-mirror print-break-avoid">
+          <h3>Material Summary &amp; Cut Notes</h3>
+          <div id="slat-print-mirror" class="mono"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native US DIY Guide & Complete Visible FAQs (100% matching JSON-LD) -->
+  <article class="prose no-print" style="margin-top: 2.5rem;">
+    <h2>DIY Loose Slats vs. Acoustic Felt Slat Panels: How to Plan Cleanly</h2>
+    <p>
+      Whether you&rsquo;re ripping 1×2 white oak strips in the garage or ordering pre-made 24&Prime;×96&Prime; felt-backed acoustic panels, planning your exact layout before buying prevents two classic mistakes: ending with a paper-thin 1-inch sliver on the far right wall, or discovering your wall-mounted TV bracket lands awkwardly across a panel seam.
+    </p>
+
+    <h2>Frequently Asked Questions</h2>
+
+    <h3>What is the standard spacing between DIY vertical wood slats?</h3>
+    <p>
+      Most modern wood slat accent walls use <strong>1×2 slats (1 1/2&Prime; actual width)</strong> paired with a <strong>1/2&Prime; to 3/4&Prime; gap</strong> painted matte black behind them. Choosing a 3/4&Prime; gap lets you turn a scrap 1×2 board on edge as an instant spacer while nailing.
+    </p>
+
+    <h3>Should I build loose 1×2 slats or buy 24&Prime;×96&Prime; acoustic felt slat panels?</h3>
+    <p>
+      <strong>Loose 1×2 slats</strong> cost less in raw materials and reach 10–12 foot ceilings in single seamless strips, but require sanding, staining, and painting the wall matte black beforehand. <strong>Manufactured 24&Prime;×96&Prime; acoustic panels</strong> install in an afternoon and genuinely reduce echo, though walls taller than 8 feet require a horizontal butt seam.
+    </p>
+
+    <h3>How high should a TV be mounted on a wood slat media wall?</h3>
+    <p>
+      A comfortable living room viewing height puts the vertical center of the screen at <strong>42 to 46 inches from the floor</strong> (roughly seated eye level). Toggle our live 55&Prime;–85&Prime; TV overlay above to inspect clearance before fastening panels.
+    </p>
+
+    <h3>How many screws and tubes of adhesive do I need for acoustic slat panels?</h3>
+    <p>
+      Plan roughly <strong>15 black 1-5/8&Prime; drywall screws</strong> driven through the black acoustic felt backing per 24&Prime;×96&Prime; panel (5 rows of 3 screws), or roughly <strong>1 tube of heavy-duty construction adhesive</strong> per 25–30 square feet of wall area.
+    </p>
+
+    <p style="margin-top: 1.5rem;">
+      Explore our other wall planners: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<script>
+  import {
+    IN_TO_CM,
+    formatDimension,
+    formatFeetInches,
+    formatLinearTotal,
+    formatSixteenth,
+    type UnitSystem,
+  } from '../../lib/imperial';
+  import {
+    calculateWoodSlatWall,
+    type SlatEdgeStyle,
+    type SlatWallInput,
+    type SlatWallMode,
+    type SlatWallResult,
+  } from '../../lib/woodSlat';
+
+  const state: SlatWallInput = {
+    mode: 'loose-slats',
+    wallWidthIn: 120,
+    wallHeightIn: 96,
+    slatWidthIn: 1.5,
+    targetGapIn: 0.75,
+    edgeStyle: 'flush',
+    panelWidthIn: 24,
+    panelHeightIn: 96,
+    slatsPerPanel: 15,
+    includeTv: true,
+    tvDiagonalIn: 65,
+    tvCenterHeightIn: 44,
+    includeOutlet: false,
+    outletLeftIn: 60,
+    outletBottomIn: 14,
+    wastePct: 10,
+    unit: 'imperial',
+  };
+
+  let latest: SlatWallResult | null = null;
+
+  function renderSlatSVG(res: SlatWallResult): string {
+    const padL = 66;
+    const padR = 34;
+    const padT = 46;
+    const padB = 46;
+    const scale = Math.min(680 / res.wallWidthIn, 300 / res.wallHeightIn);
+    const drawW = res.wallWidthIn * scale;
+    const drawH = res.wallHeightIn * scale;
+    const innerW = Math.max(500, drawW);
+    const x0 = padL + (innerW - drawW) / 2;
+    const y0 = padT;
+    const yFloor = y0 + drawH;
+    const svgW = innerW + padL + padR;
+    const svgH = drawH + padT + padB;
+
+    let svg = `<svg class="blueprint-svg" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled wood slat wall elevation blueprint">`;
+
+    // Dark matte acoustic felt / painted black backing behind slats
+    svg += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="#262b30" stroke="#1c242b" stroke-width="1.5" rx="2"/>`;
+
+    if (res.mode === 'loose-slats') {
+      for (const s of res.slats) {
+        const sx = x0 + s.leftIn * scale;
+        const sw = Math.max(1.8, res.slatWidthIn * scale);
+        svg += `<rect x="${sx.toFixed(1)}" y="${(y0 + 1).toFixed(1)}" width="${sw.toFixed(1)}" height="${(drawH - 2).toFixed(1)}" fill="#d7ae82" stroke="#8a5a32" stroke-width="0.45"/>`;
+      }
+    } else {
+      const pW = res.panelWidthIn * scale;
+      const pH = res.panelHeightIn * scale;
+
+      for (let col = 0; col < res.panelsAcross; col++) {
+        const px = x0 + col * pW;
+        const visibleW = Math.min(pW, x0 + drawW - px);
+        const slatStep = visibleW / Math.max(4, Math.round((visibleW / pW) * 12));
+        for (let sx = px + 1.5; sx < px + visibleW - 1.5; sx += slatStep) {
+          svg += `<rect x="${sx.toFixed(1)}" y="${(y0 + 1).toFixed(1)}" width="${Math.max(1.5, slatStep * 0.6).toFixed(1)}" height="${(drawH - 2).toFixed(1)}" fill="#c89b6c"/>`;
+        }
+        if (col > 0) {
+          svg += `<line x1="${px.toFixed(1)}" y1="${y0}" x2="${px.toFixed(1)}" y2="${yFloor}" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+        }
+        const isTrimmed = col === res.panelsAcross - 1 && res.lastPanelTrimWidthIn < res.panelWidthIn - 0.1;
+        const lbl = isTrimmed ? `P${col + 1} (Rip ${formatDimension(res.lastPanelTrimWidthIn, state.unit)})` : `Panel ${col + 1}`;
+        const pillW = Math.min(visibleW - 4, Math.max(46, lbl.length * 6.2 + 8));
+        if (visibleW > 26) {
+          svg += `<rect x="${(px + visibleW / 2 - pillW / 2).toFixed(1)}" y="${(yFloor - 24).toFixed(1)}" width="${pillW.toFixed(1)}" height="17" rx="3" fill="rgba(28,36,43,0.88)"/>`;
+          svg += `<text x="${(px + visibleW / 2).toFixed(1)}" y="${(yFloor - 12).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="10" font-family="monospace" font-weight="600">${isTrimmed && visibleW < 75 ? 'Rip' : lbl}</text>`;
+        }
+      }
+
+      // Draw ALL horizontal butt seam lines when wall height exceeds panel height
+      if (res.verticalJointRequired) {
+        for (let row = 1; row < res.panelsHigh; row++) {
+          const seamY = yFloor - row * pH;
+          if (seamY <= y0 + 2) continue;
+          svg += `<line x1="${x0.toFixed(1)}" y1="${seamY.toFixed(1)}" x2="${(x0 + drawW).toFixed(1)}" y2="${seamY.toFixed(1)}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="6 3"/>`;
+          if (row === 1) {
+            svg += `<rect x="${(x0 + drawW / 2 - 74).toFixed(1)}" y="${(seamY - 9).toFixed(1)}" width="148" height="18" rx="3" fill="#fef3c7" stroke="#d9822b" stroke-width="0.9"/>`;
+            svg += `<text x="${(x0 + drawW / 2).toFixed(1)}" y="${(seamY + 3).toFixed(1)}" text-anchor="middle" fill="#8a4b08" font-size="10.5" font-family="sans-serif" font-weight="700">Horizontal Panel Seam</text>`;
+          }
+        }
+      }
+    }
+
+    // Centered 16:9 TV Overlay (only draw when TV physically fits inside wall bounds!)
+    if (state.includeTv && res.tvFitsWall) {
+      const tx = x0 + res.tvLeftIn * scale;
+      const tw = res.tvWidthIn * scale;
+      const th = res.tvHeightIn * scale;
+      const ty = yFloor - (res.tvBottomIn + res.tvHeightIn) * scale;
+      svg += `<rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" fill="#0f172a" fill-opacity="0.88" stroke="#f8fafc" stroke-width="2" rx="4"/>`;
+      svg += `<text x="${(tx + tw / 2).toFixed(1)}" y="${(ty + th / 2 - 3).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="13" font-family="sans-serif" font-weight="700">${state.tvDiagonalIn}" TV (16:9)</text>`;
+      svg += `<text x="${(tx + tw / 2).toFixed(1)}" y="${(ty + th / 2 + 13).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="monospace">${formatDimension(res.tvWidthIn, state.unit)} W × ${formatDimension(res.tvHeightIn, state.unit)} H</text>`;
+    }
+
+    // Overall Width Dimension
+    const dimY = y0 - 18;
+    svg += `<line x1="${x0.toFixed(1)}" y1="${dimY}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY}" stroke="#1c242b" stroke-width="1"/>`;
+    svg += `<line x1="${x0.toFixed(1)}" y1="${dimY - 5}" x2="${x0.toFixed(1)}" y2="${dimY + 5}" stroke="#1c242b" stroke-width="1"/>`;
+    svg += `<line x1="${(x0 + drawW).toFixed(1)}" y1="${dimY - 5}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY + 5}" stroke="#1c242b" stroke-width="1"/>`;
+    const wLbl =
+      state.unit === 'imperial'
+        ? `Wall Width: ${formatFeetInches(res.wallWidthIn)} (${formatSixteenth(res.wallWidthIn)})`
+        : `Wall Width: ${(res.wallWidthIn * IN_TO_CM).toFixed(1)} cm`;
+    svg += `<text x="${(x0 + drawW / 2).toFixed(1)}" y="${dimY - 6}" text-anchor="middle" fill="#1c242b" font-size="12" font-family="monospace" font-weight="600">${wLbl}</text>`;
+
+    // Left Height Dimension
+    const hx = x0 - 20;
+    svg += `<line x1="${hx.toFixed(1)}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${yFloor}" stroke="#1c242b" stroke-width="1"/>`;
+    const hLbl =
+      state.unit === 'imperial'
+        ? formatFeetInches(res.wallHeightIn)
+        : `${(res.wallHeightIn * IN_TO_CM).toFixed(1)} cm`;
+    svg += `<text x="${(hx - 8).toFixed(1)}" y="${(y0 + drawH / 2).toFixed(1)}" text-anchor="middle" fill="#1c242b" font-size="12" font-family="monospace" transform="rotate(-90 ${(hx - 8).toFixed(1)} ${(y0 + drawH / 2).toFixed(1)})">${hLbl}</text>`;
+
+    // Bottom Caption
+    const caption =
+      res.mode === 'loose-slats'
+        ? `${res.slatCount} Vertical Slats (${formatDimension(res.slatWidthIn, state.unit)}) · Exact Gap: ${formatDimension(res.actualGapIn, state.unit)} · Pitch: ${formatDimension(res.pitchIn, state.unit)}`
+        : `${res.panelsAcross} Wide × ${res.panelsHigh} High Grid (${formatDimension(res.panelWidthIn, state.unit)} × ${formatDimension(res.panelHeightIn, state.unit)}) · Right Edge Trim: ${formatDimension(res.lastPanelTrimWidthIn, state.unit)}`;
+    svg += `<text x="${(svgW / 2).toFixed(1)}" y="${(yFloor + 28).toFixed(1)}" text-anchor="middle" fill="#58636e" font-size="11.5" font-family="sans-serif">${caption}</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function syncSlatInputs() {
+    const isImp = state.unit === 'imperial';
+    document.getElementById('slat-imp-wall')!.classList.toggle('hidden', !isImp);
+    document.getElementById('slat-met-wall')!.classList.toggle('hidden', isImp);
+
+    if (isImp) {
+      const wFt = Math.floor(state.wallWidthIn / 12);
+      const hFt = Math.floor(state.wallHeightIn / 12);
+      (document.getElementById('slat-w-ft') as HTMLInputElement).value = String(wFt);
+      (document.getElementById('slat-w-in') as HTMLInputElement).value = String(Number((state.wallWidthIn - wFt * 12).toFixed(3)));
+      (document.getElementById('slat-h-ft') as HTMLInputElement).value = String(hFt);
+      (document.getElementById('slat-h-in') as HTMLInputElement).value = String(Number((state.wallHeightIn - hFt * 12).toFixed(3)));
+    } else {
+      (document.getElementById('slat-w-cm') as HTMLInputElement).value = String(Number((state.wallWidthIn * IN_TO_CM).toFixed(1)));
+      (document.getElementById('slat-h-cm') as HTMLInputElement).value = String(Number((state.wallHeightIn * IN_TO_CM).toFixed(1)));
+    }
+
+    const toDisp = (v: number) =>
+      isImp ? String(Number(v.toFixed(3))) : String((Math.round(v * IN_TO_CM * 10) / 10).toFixed(1));
+    const swInp = document.getElementById('slat-width') as HTMLInputElement;
+    const pwInp = document.getElementById('panel-w') as HTMLInputElement;
+    const phInp = document.getElementById('panel-h') as HTMLInputElement;
+    swInp.value = toDisp(state.slatWidthIn);
+    swInp.min = isImp ? '0.5' : '1.3';
+    swInp.max = isImp ? '6' : '15.2';
+    pwInp.value = toDisp(state.panelWidthIn);
+    pwInp.min = isImp ? '6' : '15';
+    pwInp.max = isImp ? '48' : '122';
+    phInp.value = toDisp(state.panelHeightIn);
+    phInp.min = isImp ? '24' : '60';
+    phInp.max = isImp ? '120' : '305';
+
+    (document.getElementById('slat-gap') as HTMLInputElement).value = String(state.targetGapIn);
+    (document.getElementById('tv-height') as HTMLInputElement).value = String(state.tvCenterHeightIn);
+
+    document.querySelectorAll('.slat-unit').forEach((el) => {
+      el.textContent = isImp ? 'in' : 'cm';
+    });
+    document.querySelectorAll<HTMLButtonElement>('.slat-w-btn').forEach((btn) => {
+      const v = parseFloat(btn.dataset.sw!);
+      const isAct = Math.abs(state.slatWidthIn - v) < 0.02;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+      const sub = btn.querySelector('.sw-sub');
+      if (sub) sub.textContent = isImp ? `${v}"` : `${Math.round(v * 25.4)}mm`;
+    });
+
+    // Metric vs US localized labels
+    document.getElementById('slat-btn-print')!.textContent = isImp ? 'Print US Letter Plan' : 'Print A4 / Shop Plan';
+    document.getElementById('slat-subtitle')!.textContent = isImp
+      ? 'Plan loose 1×2 DIY wood slats or 24"×96" acoustic slat panels, preview your 55"–85" wall-mounted TV, and calculate exact lumber, panel trims, screws, and adhesive.'
+      : 'Plan DIY metric wood slats or 60×240 cm acoustic felt panels, preview your 55"–85" TV overlay, and calculate exact 2.4m–4.8m timber, panel trims, screws, and adhesive.';
+    document.getElementById('mode-loose-sub')!.textContent = isImp ? 'DIY 1×2 / custom trim' : 'DIY timber strips & spacers';
+    document.getElementById('mode-panels-sub')!.textContent = isImp ? '24"×96" felt panels' : '60×240 cm felt panels';
+    document.getElementById('slat-gap-tip')!.textContent = isImp
+      ? 'Pro tip: A 3/4" gap lets you use a scrap 1×2 turned sideways as an instant spacer.'
+      : 'Pro tip: A 1.9 cm (19 mm) gap lets you use a scrap timber baton turned sideways as an instant spacer.';
+    document.getElementById('slat-marks-hint')!.textContent = isImp
+      ? 'Measured from 0" at left corner'
+      : 'Measured from 0 cm at left corner';
+
+    const presetLabels: Record<string, [string, string]> = {
+      'media-loose': ["10' Media Wall (1×2 Slats + 65\" TV)", '3.0m Media Wall (Slats + 65" TV)'],
+      'acoustic-living': ["11' Acoustic Panels (24\"×96\" + 75\" TV)", '3.3m Acoustic Panels (60×240cm + 75" TV)'],
+      headboard: ["8' Bedroom Headboard Slats", '2.4m Bedroom Headboard Slats'],
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-slat-preset]').forEach((btn) => {
+      const pair = presetLabels[btn.dataset.slatPreset || ''];
+      if (pair) btn.textContent = isImp ? pair[0] : pair[1];
+    });
+  }
+
+  function updateAll() {
+    const res = calculateWoodSlatWall(state);
+    latest = res;
+
+    document.getElementById('slat-w-total')!.textContent = `= ${formatSixteenth(res.wallWidthIn)}`;
+    document.getElementById('slat-h-total')!.textContent = `= ${formatSixteenth(res.wallHeightIn)}`;
+    document.getElementById('slat-gap-readout')!.textContent = formatDimension(state.targetGapIn, state.unit);
+    document.getElementById('tv-height-readout')!.textContent = formatDimension(state.tvCenterHeightIn, state.unit);
+    document.getElementById('tv-clearance-hint')!.textContent = res.tvFitsWall
+      ? `Bottom of TV sits ${formatDimension(res.tvBottomIn, state.unit)} above floor`
+      : 'TV exceeds wall size — select a smaller screen or larger wall';
+
+    const warnBox = document.getElementById('slat-warnings')!;
+    if (res.warnings.length > 0) {
+      warnBox.classList.remove('hidden');
+      document.getElementById('slat-warnings-list')!.innerHTML = res.warnings.map((w) => `<li>${w}</li>`).join('');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+
+    document.getElementById('supplies-loose')!.classList.toggle('hidden', res.mode !== 'loose-slats');
+    document.getElementById('supplies-panels')!.classList.toggle('hidden', res.mode !== 'acoustic-panels');
+
+    if (res.mode === 'loose-slats') {
+      document.getElementById('skpi-1-lbl')!.textContent = 'Total Slats';
+      document.getElementById('skpi-1-val')!.textContent = `${res.slatCount} pcs`;
+      document.getElementById('skpi-1-sub')!.textContent = `Cut @ ${formatDimension(res.wallHeightIn, state.unit)}`;
+
+      document.getElementById('skpi-2-lbl')!.textContent = 'Exact Gap';
+      document.getElementById('skpi-2-val')!.textContent = formatDimension(res.actualGapIn, state.unit);
+      document.getElementById('skpi-2-sub')!.textContent = `Pitch: ${formatDimension(res.pitchIn, state.unit)}`;
+
+      document.getElementById('skpi-3-lbl')!.textContent = `Lumber Buy (+${state.wastePct}%)`;
+      if (res.bestSlatStock.feasible) {
+        document.getElementById('skpi-3-val')!.textContent = `${res.bestSlatStock.boardsWithWaste} × ${res.bestSlatStock.shortLabel}`;
+        document.getElementById('skpi-3-sub')!.textContent = `${res.slatShortBadge} · ~${res.bestSlatStock.wastePct.toFixed(0)}% scrap`;
+      } else {
+        document.getElementById('skpi-3-val')!.textContent = state.unit === 'imperial' ? '>16ft' : '>4.8m';
+        document.getElementById('skpi-3-sub')!.textContent = 'Splice required';
+      }
+
+      document.getElementById('smob-1')!.textContent = `${res.slatCount} slats`;
+      document.getElementById('smob-2')!.textContent = `Gap ${formatDimension(res.actualGapIn, state.unit)}`;
+    } else {
+      document.getElementById('skpi-1-lbl')!.textContent = 'Panels to Order';
+      document.getElementById('skpi-1-val')!.textContent = `${res.totalPanelsWithWaste} panels`;
+      document.getElementById('skpi-1-sub')!.textContent = `${res.totalPanelsBase} net (+${state.wastePct}% waste)`;
+
+      document.getElementById('skpi-2-lbl')!.textContent = 'Last Panel Rip';
+      document.getElementById('skpi-2-val')!.textContent = formatDimension(res.lastPanelTrimWidthIn, state.unit);
+      document.getElementById('skpi-2-sub')!.textContent = `${res.panelsAcross} wide × ${res.panelsHigh} high`;
+
+      document.getElementById('skpi-3-lbl')!.textContent = 'Horizontal Seam';
+      document.getElementById('skpi-3-val')!.textContent = res.verticalJointRequired ? 'Yes' : 'None';
+      document.getElementById('skpi-3-sub')!.textContent = res.verticalJointRequired
+        ? `Top strip: ${formatDimension(res.topStripHeightIn, state.unit)}`
+        : 'Full floor-to-ceiling';
+
+      document.getElementById('smob-1')!.textContent = `Buy ${res.totalPanelsWithWaste} panels`;
+      document.getElementById('smob-2')!.textContent = `Rip ${formatDimension(res.lastPanelTrimWidthIn, state.unit)}`;
+    }
+
+    // Keep KPI #4 crisp & single-line across all 4 cards
+    document.getElementById('skpi-4-val')!.textContent = `~${res.screwCountEst} pcs`;
+    document.getElementById('skpi-4-sub')!.textContent =
+      res.mode === 'acoustic-panels'
+        ? `screws · or ${res.adhesiveTubesEst} adhesive ${res.adhesiveTubesEst === 1 ? 'tube' : 'tubes'}`
+        : `brads · ${res.adhesiveTubesEst} adhesive ${res.adhesiveTubesEst === 1 ? 'tube' : 'tubes'}`;
+
+    document.getElementById('slat-tv-badge')!.textContent = !state.includeTv
+      ? 'TV overlay hidden'
+      : res.tvFitsWall
+        ? `${state.tvDiagonalIn}" TV centered (${formatDimension(res.tvWidthIn, state.unit)} wide)`
+        : `${state.tvDiagonalIn}" TV wider than wall`;
+
+    document.getElementById('slat-svg-container')!.innerHTML = renderSlatSVG(res);
+
+    // Stock / Materials Panel
+    const stockEl = document.getElementById('slat-stock-content')!;
+    if (res.mode === 'loose-slats') {
+      stockEl.innerHTML = `
+        <div class="stock-sku-block">
+          <div class="stock-sku-header">
+            <span class="stock-sku-title">Loose Wood Slats (${res.slatCount} cuts @ ${formatDimension(res.wallHeightIn, state.unit)})</span>
+            <span class="stock-sku-profile mono">${res.slatProfileLabel} · ${formatLinearTotal(res.netLinearInWithWaste, state.unit)} total</span>
+          </div>
+          <div class="stock-grid">
+            ${res.slatStockOptions
+              .map((opt) => {
+                const isBest = opt.feasible && opt.shortLabel === res.bestSlatStock.shortLabel;
+                return `<div class="stock-card ${isBest ? 'best' : ''}">
+                  <div class="stock-head"><strong>${opt.label}</strong>${isBest ? '<span class="best-badge">Best Buy</span>' : ''}</div>
+                  ${
+                    opt.feasible
+                      ? `<div class="stock-qty mono">Buy ${opt.boardsWithWaste} ${opt.boardsWithWaste === 1 ? 'board' : 'boards'}</div>
+                         <div class="stock-meta">${opt.totalStockUnits} ${opt.unitLabel} total · ~${opt.wastePct.toFixed(0)}% scrap</div>`
+                      : `<div class="stock-err">${opt.note}</div>`
+                  }
+                </div>`;
+              })
+              .join('')}
+          </div>
+        </div>`;
+    } else {
+      const stripNote = res.verticalJointRequired
+        ? `Includes nested top header strips (${formatDimension(res.topStripHeightIn, state.unit)} tall)`
+        : `${res.panelsAcross} across × 1 full height`;
+      stockEl.innerHTML = `
+        <div class="stock-sku-block">
+          <div class="stock-sku-header">
+            <span class="stock-sku-title">Manufactured Acoustic Slat Panels</span>
+            <span class="stock-sku-profile mono">${formatDimension(res.panelWidthIn, state.unit)} × ${formatDimension(res.panelHeightIn, state.unit)} each</span>
+          </div>
+          <div class="stock-grid">
+            <div class="stock-card best">
+              <div class="stock-head"><strong>Total Panels to Order</strong><span class="best-badge">Includes +${state.wastePct}%</span></div>
+              <div class="stock-qty mono">Buy ${res.totalPanelsWithWaste} ${res.totalPanelsWithWaste === 1 ? 'panel' : 'panels'}</div>
+              <div class="stock-meta">${res.totalPanelsBase} net panels · ${stripNote}</div>
+            </div>
+            <div class="stock-card">
+              <div class="stock-head"><strong>Right Edge Rip Cut</strong></div>
+              <div class="stock-qty mono">${formatDimension(res.lastPanelTrimWidthIn, state.unit)}</div>
+              <div class="stock-meta">${res.lastPanelTrimWidthIn < res.panelWidthIn - 0.1 ? 'Trim last panel lengthwise through felt backing' : 'Exact full-panel fit — no rip cut needed!'}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // Tape Marks Table
+    const tbody = document.getElementById('slat-marks-tbody')!;
+    if (res.mode === 'loose-slats') {
+      document.getElementById('slat-marks-heading')!.textContent = `Cumulative Slat Left-Edge Marks (${res.slatCount} slats)`;
+      tbody.innerHTML = res.slats
+        .map(
+          (s) => `<tr>
+            <td class="nowrap"><strong>#${s.index}</strong></td>
+            <td class="mark-highlight nowrap">${formatDimension(s.leftIn, state.unit)}</td>
+            <td class="nowrap">${formatDimension(s.centerIn, state.unit)}</td>
+            <td class="nowrap">${formatDimension(s.rightIn, state.unit)}</td>
+            <td class="status-ok nowrap">Cut @ ${formatDimension(res.wallHeightIn, state.unit)}</td>
+          </tr>`,
+        )
+        .join('');
+    } else {
+      document.getElementById('slat-marks-heading')!.textContent = `Acoustic Panel Seam Positions (${res.panelsAcross} panels wide)`;
+      const rows = [];
+      for (let i = 0; i < res.panelsAcross; i++) {
+        const left = i * res.panelWidthIn;
+        const right = Math.min(res.wallWidthIn, (i + 1) * res.panelWidthIn);
+        const w = right - left;
+        const cutNote =
+          w < res.panelWidthIn - 0.1
+            ? `Rip to ${formatDimension(w, state.unit)}`
+            : 'Full width';
+        const seamSuffix = res.verticalJointRequired
+          ? ` + ${formatDimension(res.topStripHeightIn, state.unit)} top strip`
+          : '';
+        rows.push(`<tr>
+          <td class="nowrap"><strong>P${i + 1}</strong></td>
+          <td class="mark-highlight nowrap">${formatDimension(left, state.unit)}</td>
+          <td class="nowrap">${formatDimension(left + w / 2, state.unit)}</td>
+          <td class="nowrap">${formatDimension(right, state.unit)}</td>
+          <td class="${w < res.panelWidthIn - 0.1 ? 'status-warn' : 'status-ok'} nowrap">${cutNote}${seamSuffix}</td>
+        </tr>`);
+      }
+      tbody.innerHTML = rows.join('');
+    }
+
+    // Print Summary
+    document.getElementById('slat-print-summary')!.textContent =
+      `Wall: ${formatDimension(res.wallWidthIn, state.unit)} × ${formatDimension(res.wallHeightIn, state.unit)} | Mode: ${res.mode === 'loose-slats' ? `${res.slatCount} Loose Slats` : `${res.totalPanelsWithWaste} Acoustic Panels`}`;
+    document.getElementById('slat-print-date')!.textContent = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+    document.getElementById('slat-print-mirror')!.innerHTML =
+      res.mode === 'loose-slats'
+        ? `<div>• ${res.slatCount} vertical slats [${res.slatProfileLabel}] @ ${formatDimension(res.wallHeightIn, state.unit)}</div>
+           <div>• Exact gap: ${formatDimension(res.actualGapIn, state.unit)} | Pitch: ${formatDimension(res.pitchIn, state.unit)}</div>
+           <div>• Best Lumber Buy (+${state.wastePct}%): ${res.bestSlatStock.feasible ? `${res.bestSlatStock.boardsWithWaste} × ${res.bestSlatStock.label}` : 'Splice required'}</div>
+           <div>• Hardware Est: ~${res.screwCountEst} brads, ${res.adhesiveTubesEst} adhesive tube(s)</div>`
+        : `<div>• Order ${res.totalPanelsWithWaste} acoustic panels (${res.totalPanelsBase} net, ${formatDimension(res.panelWidthIn, state.unit)} × ${formatDimension(res.panelHeightIn, state.unit)})</div>
+           <div>• Last Panel Rip Width: ${formatDimension(res.lastPanelTrimWidthIn, state.unit)}${res.verticalJointRequired ? ` | Top Header Strip: ${formatDimension(res.topStripHeightIn, state.unit)}` : ''}</div>
+           <div>• Hardware Est: ~${res.screwCountEst} black drywall screws, or ${res.adhesiveTubesEst} adhesive tube(s)</div>`;
+  }
+
+  // Event Listeners
+  function setMode(m: SlatWallMode) {
+    state.mode = m;
+    document.getElementById('mode-loose')!.classList.toggle('active', m === 'loose-slats');
+    document.getElementById('mode-loose')!.setAttribute('aria-pressed', String(m === 'loose-slats'));
+    document.getElementById('mode-panels')!.classList.toggle('active', m === 'acoustic-panels');
+    document.getElementById('mode-panels')!.setAttribute('aria-pressed', String(m === 'acoustic-panels'));
+    document.getElementById('ctrl-loose-slats')!.classList.toggle('hidden', m !== 'loose-slats');
+    document.getElementById('ctrl-acoustic-panels')!.classList.toggle('hidden', m !== 'acoustic-panels');
+    updateAll();
+  }
+  document.getElementById('mode-loose')!.addEventListener('click', () => setMode('loose-slats'));
+  document.getElementById('mode-panels')!.addEventListener('click', () => setMode('acoustic-panels'));
+
+  function setUnit(u: UnitSystem) {
+    state.unit = u;
+    document.getElementById('slat-unit-imp')!.classList.toggle('active', u === 'imperial');
+    document.getElementById('slat-unit-imp')!.setAttribute('aria-pressed', String(u === 'imperial'));
+    document.getElementById('slat-unit-met')!.classList.toggle('active', u === 'metric');
+    document.getElementById('slat-unit-met')!.setAttribute('aria-pressed', String(u === 'metric'));
+    // Snap standard acoustic panel dimensions cleanly between US 24"×96" and EU 60×240 cm
+    if (u === 'metric' && Math.abs(state.panelWidthIn - 24) < 0.2 && Math.abs(state.panelHeightIn - 96) < 0.2) {
+      state.panelWidthIn = 60 / IN_TO_CM;
+      state.panelHeightIn = 240 / IN_TO_CM;
+    } else if (u === 'imperial' && Math.abs(state.panelWidthIn - 60 / IN_TO_CM) < 0.2 && Math.abs(state.panelHeightIn - 240 / IN_TO_CM) < 0.2) {
+      state.panelWidthIn = 24;
+      state.panelHeightIn = 96;
+    }
+    syncSlatInputs();
+    updateAll();
+  }
+  document.getElementById('slat-unit-imp')!.addEventListener('click', () => setUnit('imperial'));
+  document.getElementById('slat-unit-met')!.addEventListener('click', () => setUnit('metric'));
+
+  const readImp = () => {
+    state.wallWidthIn =
+      (parseFloat((document.getElementById('slat-w-ft') as HTMLInputElement).value) || 0) * 12 +
+      (parseFloat((document.getElementById('slat-w-in') as HTMLInputElement).value) || 0);
+    state.wallHeightIn =
+      (parseFloat((document.getElementById('slat-h-ft') as HTMLInputElement).value) || 0) * 12 +
+      (parseFloat((document.getElementById('slat-h-in') as HTMLInputElement).value) || 0);
+    updateAll();
+  };
+  ['slat-w-ft', 'slat-w-in', 'slat-h-ft', 'slat-h-in'].forEach((id) =>
+    document.getElementById(id)!.addEventListener('input', readImp),
+  );
+  document.getElementById('slat-w-cm')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.wallWidthIn = v / IN_TO_CM; updateAll(); }
+  });
+  document.getElementById('slat-h-cm')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.wallHeightIn = v / IN_TO_CM; updateAll(); }
+  });
+
+  document.getElementById('slat-width')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) {
+      state.slatWidthIn = state.unit === 'imperial' ? v : v / IN_TO_CM;
+      document.querySelectorAll<HTMLButtonElement>('.slat-w-btn').forEach((btn) => {
+        const pv = parseFloat(btn.dataset.sw!);
+        const isAct = Math.abs(state.slatWidthIn - pv) < 0.02;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-pressed', String(isAct));
+      });
+      updateAll();
+    }
+  });
+  document.querySelectorAll<HTMLButtonElement>('.slat-w-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.slatWidthIn = parseFloat(btn.dataset.sw!);
+      syncSlatInputs();
+      updateAll();
+    });
+  });
+
+  document.getElementById('panel-w')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.panelWidthIn = state.unit === 'imperial' ? v : v / IN_TO_CM; updateAll(); }
+  });
+  document.getElementById('panel-h')!.addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.panelHeightIn = state.unit === 'imperial' ? v : v / IN_TO_CM; updateAll(); }
+  });
+
+  document.getElementById('slat-gap')!.addEventListener('input', (e) => {
+    state.targetGapIn = parseFloat((e.target as HTMLInputElement).value);
+    updateAll();
+  });
+
+  function setEdge(ed: SlatEdgeStyle) {
+    state.edgeStyle = ed;
+    document.getElementById('slat-edge-flush')!.classList.toggle('active', ed === 'flush');
+    document.getElementById('slat-edge-flush')!.setAttribute('aria-pressed', String(ed === 'flush'));
+    document.getElementById('slat-edge-float')!.classList.toggle('active', ed === 'floating');
+    document.getElementById('slat-edge-float')!.setAttribute('aria-pressed', String(ed === 'floating'));
+    updateAll();
+  }
+  document.getElementById('slat-edge-flush')!.addEventListener('click', () => setEdge('flush'));
+  document.getElementById('slat-edge-float')!.addEventListener('click', () => setEdge('floating'));
+
+  document.getElementById('slat-tv-toggle')!.addEventListener('change', (e) => {
+    state.includeTv = (e.target as HTMLInputElement).checked;
+    document.getElementById('slat-tv-controls')!.classList.toggle('hidden', !state.includeTv);
+    updateAll();
+  });
+  document.querySelectorAll<HTMLButtonElement>('.tv-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tvDiagonalIn = parseInt(btn.dataset.tv!, 10);
+      document.querySelectorAll('.tv-btn').forEach((b) => {
+        b.classList.remove('active-chip');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active-chip');
+      btn.setAttribute('aria-pressed', 'true');
+      updateAll();
+    });
+  });
+  document.getElementById('tv-height')!.addEventListener('input', (e) => {
+    state.tvCenterHeightIn = parseFloat((e.target as HTMLInputElement).value);
+    updateAll();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.slat-waste-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.wastePct = parseInt(btn.dataset.waste!, 10);
+      document.querySelectorAll('.slat-waste-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      updateAll();
+    });
+  });
+
+  function selectSlatTab(tab: 'materials' | 'marks') {
+    const isMat = tab === 'materials';
+    document.getElementById('stab-materials')!.classList.toggle('active', isMat);
+    document.getElementById('stab-materials')!.setAttribute('aria-selected', String(isMat));
+    document.getElementById('stab-marks')!.classList.toggle('active', !isMat);
+    document.getElementById('stab-marks')!.setAttribute('aria-selected', String(!isMat));
+    document.getElementById('spanel-materials')!.classList.toggle('hidden', !isMat);
+    document.getElementById('spanel-marks')!.classList.toggle('hidden', isMat);
+  }
+  document.getElementById('stab-materials')!.addEventListener('click', () => selectSlatTab('materials'));
+  document.getElementById('stab-marks')!.addEventListener('click', () => selectSlatTab('marks'));
+  [document.getElementById('stab-materials')!, document.getElementById('stab-marks')!].forEach((tabEl) => {
+    tabEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = tabEl.id === 'stab-materials' ? 'marks' : 'materials';
+        selectSlatTab(next);
+        document.getElementById(next === 'materials' ? 'stab-materials' : 'stab-marks')!.focus();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-slat-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.slatPreset;
+      const isM = state.unit === 'metric';
+      if (p === 'media-loose') {
+        state.wallWidthIn = isM ? 300 / IN_TO_CM : 120;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.slatWidthIn = 1.5; state.targetGapIn = 0.75; state.includeTv = true; state.tvDiagonalIn = 65;
+        setMode('loose-slats');
+      } else if (p === 'acoustic-living') {
+        state.wallWidthIn = isM ? 330 / IN_TO_CM : 132;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.panelWidthIn = isM ? 60 / IN_TO_CM : 24;
+        state.panelHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.includeTv = true; state.tvDiagonalIn = 75;
+        setMode('acoustic-panels');
+      } else if (p === 'headboard') {
+        state.wallWidthIn = isM ? 240 / IN_TO_CM : 96;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.slatWidthIn = 1.5; state.targetGapIn = 0.5; state.includeTv = false;
+        setMode('loose-slats');
+      }
+      document.querySelectorAll<HTMLButtonElement>('.tv-btn').forEach((tb) => {
+        const isAct = parseInt(tb.dataset.tv!, 10) === state.tvDiagonalIn;
+        tb.classList.toggle('active-chip', isAct);
+        tb.setAttribute('aria-pressed', String(isAct));
+      });
+      (document.getElementById('slat-tv-toggle') as HTMLInputElement).checked = state.includeTv;
+      document.getElementById('slat-tv-controls')!.classList.toggle('hidden', !state.includeTv);
+      syncSlatInputs();
+      updateAll();
+    });
+  });
+
+  document.getElementById('slat-btn-print')!.addEventListener('click', () => {
+    let ps = document.getElementById('dynamic-print-page');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
+    ps.textContent = state.unit === 'metric' ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: letter portrait; margin: 0.45in; }';
+    window.print();
+  });
+
+  document.getElementById('slat-btn-copy')!.addEventListener('click', () => {
+    if (!latest) return;
+    const lines =
+      latest.mode === 'loose-slats'
+        ? [
+            `TapeMark DIY — Wood Slat Wall Shopping List`,
+            `Wall: ${formatDimension(latest.wallWidthIn, state.unit)} W × ${formatDimension(latest.wallHeightIn, state.unit)} H`,
+            `Slats: ${latest.slatCount} pcs [${latest.slatProfileLabel}] @ ${formatDimension(latest.wallHeightIn, state.unit)} | Gap: ${formatDimension(latest.actualGapIn, state.unit)}`,
+            `Best Lumber Buy (+${state.wastePct}%): ${latest.bestSlatStock.boardsWithWaste} × ${latest.bestSlatStock.label}`,
+            `Hardware Est: ~${latest.screwCountEst} brads, ${latest.adhesiveTubesEst} adhesive tube(s)`,
+          ]
+        : [
+            `TapeMark DIY — Acoustic Slat Panel Shopping List`,
+            `Wall: ${formatDimension(latest.wallWidthIn, state.unit)} W × ${formatDimension(latest.wallHeightIn, state.unit)} H`,
+            `Order: ${latest.totalPanelsWithWaste} panels (${latest.totalPanelsBase} net, ${formatDimension(latest.panelWidthIn, state.unit)} × ${formatDimension(latest.panelHeightIn, state.unit)})`,
+            `Right Edge Rip Width: ${formatDimension(latest.lastPanelTrimWidthIn, state.unit)}`,
+            `Hardware Est: ~${latest.screwCountEst} black drywall screws, or ${latest.adhesiveTubesEst} adhesive tube(s)`,
+          ];
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      const btn = document.getElementById('slat-btn-copy')!;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Shopping List'; }, 1500);
+    });
+  });
+
+  // Hide mobile jump bar once scrolled to blueprint section
+  const slatBp = document.getElementById('slat-blueprint-section');
+  const slatMobBar = document.getElementById('slat-mobile-jump');
+  if (slatBp && slatMobBar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        slatMobBar.style.opacity = entries[0].isIntersecting ? '0' : '1';
+        slatMobBar.style.pointerEvents = entries[0].isIntersecting ? 'none' : 'auto';
+      },
+      { threshold: 0.12 },
+    ).observe(slatBp);
+  }
+
+  syncSlatInputs();
+  updateAll();
+</script>
+
+<style>
+  .hidden { display: none !important; }
+  .stack-sm { display: flex; flex-direction: column; gap: 0.75rem; }
+  .print-header { display: none; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #1c242b; }
+  @media print { .print-header { display: flex !important; } }
+  .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
+  .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tool-header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .tool-subtitle { margin: 0.35rem 0 0; max-width: 660px; font-size: 0.92rem; color: var(--ink-muted); }
+  .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+  .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .segmented.small .seg-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
+  .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-height: 36px; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; font-family: inherit; cursor: pointer; }
+  .chip:hover, .active-chip { border-color: var(--blueprint); background: var(--blueprint-soft); font-weight: 600; }
+  .mobile-jump-bar { display: none; }
+  .workspace-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
+  .controls-col, .output-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .output-col { scroll-margin-top: 88px; }
+  .control-card { display: flex; flex-direction: column; gap: 0.9rem; }
+  .control-card h2 { margin: 0; font-size: 0.96rem; letter-spacing: -0.01em; }
+  .muted-xs { font-size: 0.76rem; color: var(--ink-muted); }
+  .helper-hint { margin: 0; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.4; }
+  .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .divider-top { padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--ink-muted); }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; padding: 0.48rem 2rem 0.48rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 0.9rem; }
+  .unit-suffix { position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; color: var(--ink-muted); pointer-events: none; }
+  .toggle-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .toggle-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .toggle-card small { font-weight: 400; font-size: 0.72rem; }
+  .toggle-card.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .batten-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; gap: 0.4rem; }
+  .slat-w-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.4rem 0.2rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .slat-w-btn.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .custom-batten-input { height: 100%; padding-right: 1.7rem !important; font-size: 0.84rem !important; }
+  .tv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+  .checkbox-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 500; color: var(--ink); cursor: pointer; }
+  .checkbox-row input { width: 16px; height: 16px; accent-color: var(--blueprint); }
+  .range-label { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+  input[type='range'] { width: 100%; accent-color: var(--blueprint); }
+  .validation-banner { padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-ink); font-size: 0.82rem; }
+  .validation-banner ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .kpi-card { padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 2px; }
+  .kpi-label { font-size: 0.74rem; color: var(--ink-muted); }
+  .kpi-val { font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
+  .kpi-sub { font-size: 0.73rem; color: var(--ink-muted); }
+  .blueprint-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .blueprint-stage { padding: 0.85rem; background: var(--surface-alt); overflow-x: auto; }
+  .blueprint-wrap { width: 100%; }
+  .table-panel { padding: 1rem 1.15rem 1.25rem; }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .table-panel h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+  .table-scroll { overflow-x: auto; }
+  .marks-scroll-cap { max-height: 420px; overflow-y: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+  .data-table th { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border-strong); color: var(--ink-muted); font-weight: 600; white-space: nowrap; background: var(--surface); position: sticky; top: 0; }
+  .data-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border); }
+  .print-mirror { padding: 0.85rem 1.25rem; border-top: 1px solid #cbd5e1; font-size: 0.78rem; }
+  @media (max-width: 960px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mobile-jump-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: sticky;
+      top: 84px;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-md);
+      transition: opacity 0.18s ease;
+    }
+    .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+    .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  }
+  @media print {
+    .workspace-grid { display: block !important; }
+    .blueprint-stage { background: #ffffff !important; padding: 0.4rem !important; }
+    .marks-scroll-cap { max-height: none !important; overflow: visible !important; }
+  }
+</style>

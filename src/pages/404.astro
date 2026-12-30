@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found — TapeMark DIY"
+  description="The requested TapeMark DIY page could not be found. Browse our free visual wall and trim layout calculators."
+  canonicalPath="/404/"
+>
+  <section class="prose" style="padding: 2rem 0;">
+    <h1>404 — Blueprint Not Found</h1>
+    <p>
+      The page you were looking for doesn&rsquo;t exist or may have moved. Jump straight into one of our free interactive wall planners below:
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;">
+      <a href="/tools/board-and-batten-calculator/" class="btn btn-primary">Board &amp; Batten Calculator</a>
+      <a href="/tools/wood-slat-wall-calculator/" class="btn">Wood Slat Wall Calculator</a>
+      <a href="/tools/picture-frame-molding-calculator/" class="btn">Picture Frame Molding</a>
+      <a href="/" class="btn">Back to Home</a>
+    </div>
+  </section>
+</BaseLayout>

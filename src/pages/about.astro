@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About & Methodology — TapeMark DIY"
+  description="How TapeMark DIY computes 1/16 inch US tape-measure fractions, separates lumber widths, and verifies every calculator formula."
+  canonicalPath="/about/"
+>
+  <article class="prose">
+    <h1>About TapeMark DIY &amp; Our Measurement Methodology</h1>
+    <p>
+      TapeMark DIY is an independent trim-carpentry and home-layout tool studio. Every calculator is built to replace error-prone napkin math with scaled wall drawings, exact 1/16&Prime; cumulative tape-measure marks, and practical lumber shopping lists you can actually hand over at the lumber aisle.
+    </p>
+
+    <h2>1. Exact 1/16&Prime; Fractional Tape-Measure Rounding</h2>
+    <p>
+      Standard US tape measures divide each inch into sixteenths. Rather than leaving you with awkward decimals like <strong>15.1875&Prime;</strong>, our math engine rounds and reduces every mark to the nearest clean fraction (<strong>15 3/16&Prime;</strong>) while keeping internal calculations in full floating-point precision so rounding never drifts across a wide wall.
+    </p>
+
+    <h2>2. Cumulative Left-to-Right Pulling</h2>
+    <p>
+      Measuring bay-by-bay with a wooden spacer block compounds small errors across a 12-foot wall. Every TapeMark blueprint provides cumulative left-edge and centerline marks measured from <strong>0&Prime; at the left corner</strong>—hook your tape once and pencil every batten accurately.
+    </p>
+
+    <h2>3. Nominal vs. Actual US Lumber Dimensions (and Separate SKUs)</h2>
+    <p>
+      Milled US trim lumber is smaller than its store label: a <strong>1×2</strong> is <strong>1 1/2&Prime; × 3/4&Prime;</strong>, a <strong>1×3</strong> is <strong>2 1/2&Prime; × 3/4&Prime;</strong>, and a <strong>1×4</strong> is <strong>3 1/2&Prime; × 3/4&Prime;</strong>. We calculate each board width separately (so vertical battens and wider top rails are never mixed into one cart count), factor in a <strong>1/8&Prime;</strong> miter-saw blade kerf, and let you choose your own cut-waste buffer (0% to 20%).
+    </p>
+
+    <h2>4. Spot a Bug or Need a Tool?</h2>
+    <p>
+      Every calculation module is covered by automated unit tests against real trim-carpentry edge cases. If you catch an edge case or want to request a new room calculator, email us directly at <a href="mailto:hello@tapemarkdiy.com">hello@tapemarkdiy.com</a>.
+    </p>
+  </article>
+</BaseLayout>

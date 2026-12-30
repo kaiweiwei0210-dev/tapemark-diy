@@ -1,0 +1,1963 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Board & Batten Wall Calculator — 1/16" Blueprint & Cut List';
+const pageDescription =
+  'Free board and batten wall calculator with scaled SVG blueprint, exact 1/16" cumulative tape marks, outlet auto-clear, and separated lumber shopping lists.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'TapeMark Board & Batten Wall Calculator',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Web Browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the ideal spacing for a board and batten accent wall?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Most interior designers and finish carpenters aim for a clear gap between 12 and 18 inches, with 15 to 16 inches being the most popular sweet spot on standard 8-foot ceilings. Narrower hallways look sharper around 12–14 inches, while wide living room walls handle 16–20 inches cleanly.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Should I use flush end battens or floating end gaps at wall corners?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Flush Ends frame straight walls cleanly. Because real drywall corners frequently bow or lean out of plumb, pressing a rigid 1×3 directly into a wavy corner creates a tapered shadow gap. Choosing Floating Ends places an equal painted gap at both corners so minor corner waves disappear.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What actual width and thickness are 1×2, 1×3, and 1×4 trim boards?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'US dimensional lumber is milled smaller than its store label: a 1×2 measures 1 1/2" × 3/4", a 1×3 measures 2 1/2" × 3/4", and a 1×4 measures 3 1/2" × 3/4". Always use actual widths so cumulative tape marks stay accurate.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How should I handle electrical outlets versus windows?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'For a narrow electrical outlet, clicking Auto-Clear Outlet adjusts your batten count slightly to miss the faceplate completely. For a wide window or doorway, keep your natural spacing rhythm and use the exact upper and lower split cut lengths shown in the table to terminate cleanly against the casing.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tools/board-and-batten-calculator/"
+  jsonLd={jsonLd}
+>
+  <!-- Print-Only US Letter / A4 Shop Plan Title Block -->
+  <div class="print-only print-header">
+    <div>
+      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        TapeMark DIY · Architectural Shop Plan &amp; Lumber Cut List
+      </div>
+      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Board &amp; Batten Wall Blueprint</div>
+    </div>
+    <div class="mono" style="text-align: right; font-size: 11px; color: #475569;">
+      <div id="print-summary-line">Wall: 12&prime; 0&Prime; × 8&prime; 0&Prime;</div>
+      <div id="print-date">Generated on device</div>
+    </div>
+  </div>
+
+  <!-- Screen Hero Header -->
+  <div class="no-print tool-header">
+    <div>
+      <nav class="breadcrumb mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <span>Board &amp; Batten Calculator</span>
+      </nav>
+      <h1>Board &amp; Batten Wall Calculator</h1>
+      <p id="tool-subtitle" class="tool-subtitle">
+        Calculate exact 1/16&Prime; cumulative tape-measure marks, dodge outlets or split cuts around windows, and print a US Letter lumber shopping list separated by board width.
+      </p>
+    </div>
+
+    <div class="header-tools">
+      <div class="segmented" role="group" aria-label="Unit system">
+        <button id="unit-imperial" type="button" class="seg-btn active" aria-pressed="true">US (ft / in)</button>
+        <button id="unit-metric" type="button" class="seg-btn" aria-pressed="false">Metric (cm)</button>
+      </div>
+      <button id="btn-print" type="button" class="btn btn-primary">
+        Print US Letter Plan
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Room Presets -->
+  <div class="no-print preset-bar">
+    <span class="mono preset-label">Presets:</span>
+    <button type="button" class="chip" data-preset="living">12&prime; Accent Wall w/ Outlet</button>
+    <button type="button" class="chip" data-preset="wainscot">10&prime; Hallway Wainscoting</button>
+    <button type="button" class="chip" data-preset="bedroom">14&prime; Bedroom w/ Window</button>
+  </div>
+
+  <!-- Mobile Sticky Live Summary Bar (only shown on narrow screens) -->
+  <div class="no-print mobile-jump-bar">
+    <div class="mobile-jump-stats mono">
+      <span>Gap: <strong id="mob-gap">—</strong></span>
+      <span>·</span>
+      <span><strong id="mob-count">—</strong></span>
+    </div>
+    <a href="#blueprint-section" class="btn btn-primary mobile-jump-btn">Blueprint ↓</a>
+  </div>
+
+  <!-- Interactive Workspace Grid -->
+  <div class="workspace-grid">
+    <!-- Left Column: Controls -->
+    <aside class="no-print controls-col">
+      <!-- 1. Wall Dimensions & Style -->
+      <section class="card card-pad control-card">
+        <div class="card-title-row">
+          <h2>1. Wall Dimensions &amp; Style</h2>
+          <span id="unit-hint" class="mono muted-xs">ft + in</span>
+        </div>
+
+        <!-- Imperial Feet + Inches Inputs -->
+        <div id="imperial-wall-inputs" class="stack-sm">
+          <div class="field">
+            <div class="range-label">
+              <span>Wall Width</span>
+              <span id="wall-width-total" class="mono muted-xs">= 144&Prime;</span>
+            </div>
+            <div class="field-grid-2">
+              <div class="input-wrap">
+                <input id="wall-width-ft" type="number" step="1" min="0" max="40" value="12" aria-label="Wall width feet" class="mono" />
+                <span class="unit-suffix mono">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input id="wall-width-in" type="number" step="0.125" min="0" max="480" value="0" aria-label="Wall width inches" class="mono" />
+                <span class="unit-suffix mono">in</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="range-label">
+              <span>Wall Height</span>
+              <span id="wall-height-total" class="mono muted-xs">= 96&Prime;</span>
+            </div>
+            <div class="field-grid-2">
+              <div class="input-wrap">
+                <input id="wall-height-ft" type="number" step="1" min="0" max="20" value="8" aria-label="Wall height feet" class="mono" />
+                <span class="unit-suffix mono">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input id="wall-height-in" type="number" step="0.125" min="0" max="240" value="0" aria-label="Wall height inches" class="mono" />
+                <span class="unit-suffix mono">in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric cm Inputs -->
+        <div id="metric-wall-inputs" class="field-grid-2 hidden">
+          <label class="field">
+            <span>Wall Width</span>
+            <div class="input-wrap">
+              <input id="wall-width-cm" type="number" step="0.5" min="60" max="1220" value="365.8" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Wall Height</span>
+            <div class="input-wrap">
+              <input id="wall-height-cm" type="number" step="0.5" min="60" max="610" value="243.8" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Coverage Style -->
+        <div class="field">
+          <span>Coverage Style</span>
+          <div class="toggle-pair" role="group" aria-label="Coverage style">
+            <button id="style-full" type="button" class="toggle-card active" aria-pressed="true">Full-Height Wall</button>
+            <button id="style-wainscot" type="button" class="toggle-card" aria-pressed="false">Wainscoting (Partial)</button>
+          </div>
+        </div>
+
+        <div id="wainscot-height-row" class="field hidden">
+          <div class="range-label">
+            <span>Wainscoting Height (incl. top rail)</span>
+            <strong id="wainscot-readout" class="mono">48&Prime;</strong>
+          </div>
+          <input id="wainscot-height" type="range" min="30" max="72" step="1" value="48" aria-label="Wainscoting height" />
+        </div>
+
+        <div class="divider-top stack-xs">
+          <div class="field-grid-2">
+            <label class="field">
+              <span>Baseboard Height</span>
+              <div class="input-wrap">
+                <input id="baseboard-height" type="number" step="0.25" min="0" max="12" value="4.5" class="mono" />
+                <span class="unit-suffix trim-unit mono">in</span>
+              </div>
+            </label>
+            <label class="field">
+              <span>Top Rail Height</span>
+              <div class="input-wrap">
+                <input id="toprail-height" type="number" step="0.25" min="0" max="12" value="3.5" class="mono" />
+                <span class="unit-suffix trim-unit mono">in</span>
+              </div>
+            </label>
+          </div>
+          <p class="helper-hint">Set either to 0 if keeping existing trim or skipping a top rail.</p>
+        </div>
+      </section>
+
+      <!-- 2. Batten Lumber, Spacing & Waste -->
+      <section class="card card-pad control-card">
+        <h2>2. Batten Width, Spacing &amp; Waste</h2>
+
+        <div class="field">
+          <span>Batten Actual Width (3/4&Prime; / 19mm thick)</span>
+          <div class="batten-grid" role="group" aria-label="Batten width presets">
+            <button type="button" class="batten-btn" data-batten="1.5" aria-pressed="false">1×2<small class="mono batten-sub">1.5&Prime;</small></button>
+            <button type="button" class="batten-btn active" data-batten="2.5" aria-pressed="true">1×3<small class="mono batten-sub">2.5&Prime;</small></button>
+            <button type="button" class="batten-btn" data-batten="3.5" aria-pressed="false">1×4<small class="mono batten-sub">3.5&Prime;</small></button>
+            <div class="input-wrap">
+              <input id="batten-width" type="number" step="0.125" min="0.5" max="8" value="2.5" aria-label="Custom batten width" class="mono custom-batten-input" />
+              <span class="unit-suffix trim-unit mono">in</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Corner Edge Style</span>
+          <div class="toggle-pair" role="group" aria-label="Corner edge style">
+            <button id="edge-flush" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Flush Ends</strong>
+              <small>Battens touch corners</small>
+            </button>
+            <button id="edge-floating" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Floating Ends</strong>
+              <small>Equal corner gaps</small>
+            </button>
+          </div>
+          <p class="helper-hint">Tip: Pick Floating Ends if wall corners bow or lean out of plumb.</p>
+        </div>
+
+        <div class="field">
+          <div class="range-label">
+            <span>Spacing Mode</span>
+            <div class="segmented small" role="group" aria-label="Spacing mode">
+              <button id="mode-target" type="button" class="seg-btn active" aria-pressed="true">Target Gap</button>
+              <button id="mode-count" type="button" class="seg-btn" aria-pressed="false">Exact Count</button>
+            </div>
+          </div>
+
+          <div id="ctrl-target-gap" class="range-block">
+            <div class="range-label">
+              <span>Desired Clear Gap</span>
+              <strong id="target-gap-readout" class="mono">16&Prime;</strong>
+            </div>
+            <input id="target-gap" type="range" min="6" max="30" step="0.5" value="16" aria-label="Desired clear gap" />
+          </div>
+
+          <div id="ctrl-batten-count" class="range-block hidden">
+            <div class="range-label">
+              <span>Vertical Batten Count</span>
+              <strong id="batten-count-readout" class="mono">9 battens</strong>
+            </div>
+            <input id="batten-count" type="range" min="2" max="24" step="1" value="9" aria-label="Vertical batten count" />
+          </div>
+        </div>
+
+        <!-- Configurable Cut-Waste Buffer -->
+        <div class="field divider-top">
+          <div class="range-label">
+            <span>Cut-Waste Buffer</span>
+            <div class="segmented small" role="group" aria-label="Cut waste percentage">
+              <button type="button" class="seg-btn waste-btn" data-waste="0" aria-pressed="false">0%</button>
+              <button type="button" class="seg-btn waste-btn active" data-waste="10" aria-pressed="true">10%</button>
+              <button type="button" class="seg-btn waste-btn" data-waste="15" aria-pressed="false">15%</button>
+              <button type="button" class="seg-btn waste-btn" data-waste="20" aria-pressed="false">20%</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Wall Obstacles -->
+      <section class="card card-pad control-card">
+        <div>
+          <h2>3. Outlets, Windows &amp; Doors</h2>
+          <p class="helper-hint" style="margin-top: 2px;">Measure Left from the left corner to the outer edge of the faceplate or trim casing.</p>
+        </div>
+        <div class="obs-add-row">
+          <button type="button" class="chip" data-add-obs="outlet">+ Outlet</button>
+          <button type="button" class="chip" data-add-obs="window">+ Window</button>
+          <button type="button" class="chip" data-add-obs="door">+ Door</button>
+        </div>
+        <div id="obstacles-list" class="obs-list"></div>
+      </section>
+    </aside>
+
+    <!-- Right Column: Blueprint & Output Tables -->
+    <section id="blueprint-section" class="output-col">
+      <h2 class="sr-only">Calculated Blueprint, Tape Marks &amp; Lumber List</h2>
+
+      <!-- Inline Validation Warnings -->
+      <div id="validation-banner" class="validation-banner hidden" role="alert">
+        <strong>Input Adjustment Notice</strong>
+        <ul id="validation-list"></ul>
+      </div>
+
+      <!-- Avoidable Outlet Collision Alert (screen-only interactive notice) -->
+      <div id="collision-banner" class="collision-banner hidden no-print">
+        <div>
+          <strong id="collision-title">Outlet Clearance Alert</strong>
+          <div id="collision-detail" class="muted-sm"></div>
+        </div>
+        <button id="btn-autofix" type="button" class="no-print btn btn-accent">
+          Auto-Clear Outlet
+        </button>
+      </div>
+
+      <!-- Calm Info Bar for Wide Architectural Openings (Windows / Doors) -->
+      <div id="opening-banner" class="opening-banner hidden">
+        <strong id="opening-title">Window / Door Trim Intersections</strong>
+        <div id="opening-detail" class="muted-sm"></div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="kpi-grid print-break-avoid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Exact Clear Gap</span>
+          <strong id="kpi-gap" class="kpi-val mono">—</strong>
+          <span id="kpi-gap-sub" class="kpi-sub mono">Center-to-center: —</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Vertical Battens</span>
+          <strong id="kpi-count" class="kpi-val mono">—</strong>
+          <span id="kpi-batten-cut" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="kpi-linft-label" class="kpi-label">Total Trim (+10%)</span>
+          <strong id="kpi-linft" class="kpi-val mono">—</strong>
+          <span id="kpi-linft-sub" class="kpi-sub">battens + top rail</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Batten Boards Needed</span>
+          <strong id="kpi-stock" class="kpi-val mono">—</strong>
+          <span id="kpi-stock-sub" class="kpi-sub">separate from top rail</span>
+        </div>
+      </div>
+
+      <!-- Live Scaled SVG Blueprint -->
+      <div class="card blueprint-card print-break-avoid">
+        <div class="no-print blueprint-toolbar">
+          <div class="segmented" role="tablist" aria-label="Blueprint view mode">
+            <button id="view-elevation" type="button" role="tab" aria-selected="true" aria-controls="blueprint-container" class="seg-btn active">Elevation</button>
+            <button id="view-tape" type="button" role="tab" aria-selected="false" aria-controls="blueprint-container" class="seg-btn">Pull Marks</button>
+          </div>
+          <span id="svg-scroll-hint" class="mono muted-xs">Scaled 1:1 Aspect Elevation</span>
+        </div>
+        <div class="blueprint-stage">
+          <div id="blueprint-container" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Data Tables Card -->
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <div class="segmented" role="tablist" aria-label="Output table view">
+            <button id="tab-marks" type="button" role="tab" aria-selected="true" aria-controls="panel-marks" class="seg-btn active">Tape Marks</button>
+            <button id="tab-shopping" type="button" role="tab" aria-selected="false" aria-controls="panel-shopping" class="seg-btn">Cut &amp; Lumber List</button>
+          </div>
+          <button id="btn-copy" type="button" class="btn">Copy Cut List</button>
+        </div>
+
+        <div id="panel-marks" class="table-panel" role="tabpanel" aria-labelledby="tab-marks">
+          <div class="panel-head">
+            <h3>Cumulative Tape-Measure Marks</h3>
+            <span id="marks-hint" class="muted-xs">Hook tape at 0&Prime; left corner once to prevent cumulative error</span>
+          </div>
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all cut details →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Left Edge</th>
+                  <th>Centerline</th>
+                  <th>Right Edge</th>
+                  <th>Saw Cut Pieces</th>
+                </tr>
+              </thead>
+              <tbody id="marks-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panel-shopping" class="table-panel hidden" role="tabpanel" aria-labelledby="tab-shopping">
+          <h3>Exact Trim Cut List</h3>
+          <div class="table-swipe-hint no-print">Swipe table sideways to view subtotals →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Stock Profile</th>
+                  <th>Qty</th>
+                  <th>Exact Cut Length(s)</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="cutlist-tbody" class="mono"></tbody>
+            </table>
+          </div>
+
+          <div class="stock-section">
+            <div class="panel-head">
+              <h3 id="shopping-heading">Lumber Shopping List — Separated by Board Width</h3>
+              <span id="waste-heading-note" class="mono muted-xs">Includes 10% cut waste + 1/8&Prime; saw kerf</span>
+            </div>
+            <div id="stock-comparison" class="stock-groups-stack"></div>
+
+            <!-- Practical Shop Supplies Checklist -->
+            <div class="supplies-box no-print">
+              <h3>Essential Tools &amp; Supplies for This Wall</h3>
+              <ul class="supplies-list">
+                <li><strong>18-Gauge Brad Nailer</strong> &amp; 1-1/2&Prime;–2&Prime; brads</li>
+                <li><strong>4-Foot Level</strong> or cross-line laser level</li>
+                <li><strong>Construction Adhesive</strong> (1 tube per ~25–30 sq ft)</li>
+                <li><strong>Paintable Silicone Caulk</strong> &amp; wood filler for nail holes</li>
+                <li><strong>Stud Finder</strong> (check behind electrical outlets first)</li>
+                <li><strong>220-Grit Sanding Sponge</strong> &amp; satin trim enamel</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Print-Only Cut List Mirror so US Letter / A4 PDF prints BOTH tables -->
+        <div class="print-only print-mirror print-break-avoid">
+          <h3>Exact Cut List &amp; Separated Lumber Shopping List</h3>
+          <div id="print-cutlist-mirror" class="mono"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native US DIY Guide & Complete Visible FAQs (100% matching JSON-LD FAQPage) -->
+  <article class="prose no-print" style="margin-top: 2.5rem;">
+    <h2>How to Measure &amp; Install Board and Batten Like a Finish Carpenter</h2>
+    <p>
+      The secret to a crisp board and batten wall isn&rsquo;t expensive tools—it&rsquo;s <strong>eliminating cumulative measuring error</strong>. When you cut a scrap spacer block and step it across a 12-foot wall, being off by just 1/16&Prime; per batten leaves the final bay noticeably wider or narrower than the rest.
+    </p>
+    <p>
+      Switch our blueprint to <strong>Pull Marks</strong> (or print the shop plan), hook your tape once on the far-left corner, and pencil every left-edge mark in a single pull. Then plumb each vertical batten with a 4-foot level before shooting 18-gauge brad nails. If your wall spans longer than one stock board, join two horizontal top rails with a <strong>45° scarf splice</strong> (angled overlap joint) centered over a wall stud so the seam disappears after caulking and painting.
+    </p>
+
+    <h2>Frequently Asked Questions</h2>
+
+    <h3>What is the ideal spacing for a board and batten accent wall?</h3>
+    <p>
+      Most interior designers and finish carpenters aim for a clear gap between <strong>12 and 18 inches</strong>, with <strong>15 to 16 inches</strong> being the most popular sweet spot on standard 8-foot ceilings. Narrower hallways look sharper around 12–14 inches, while wide living room walls handle 16–20 inches cleanly.
+    </p>
+
+    <h3>Should I use flush end battens or floating end gaps at wall corners?</h3>
+    <p>
+      <strong>Flush Ends</strong> frame straight walls cleanly. Because real drywall corners frequently bow or lean out of plumb, pressing a rigid 1×3 directly into a wavy corner creates a tapered shadow gap. Choosing <strong>Floating Ends</strong> places an equal painted gap at both corners so minor corner waves disappear.
+    </p>
+
+    <h3>What actual width and thickness are 1×2, 1×3, and 1×4 trim boards?</h3>
+    <p>
+      US dimensional lumber is milled smaller than its store label: a <strong>1×2</strong> measures <strong>1 1/2&Prime; × 3/4&Prime;</strong>, a <strong>1×3</strong> measures <strong>2 1/2&Prime; × 3/4&Prime;</strong>, and a <strong>1×4</strong> measures <strong>3 1/2&Prime; × 3/4&Prime;</strong>. Always use actual widths so cumulative tape marks stay accurate.
+    </p>
+
+    <h3>How should I handle electrical outlets versus windows?</h3>
+    <p>
+      For a narrow electrical outlet, clicking <strong>Auto-Clear Outlet</strong> adjusts your batten count slightly to miss the faceplate completely. For a wide window or doorway, keep your natural spacing rhythm and use the exact upper and lower split cut lengths shown in the table to terminate cleanly against the casing.
+    </p>
+
+    <p style="margin-top: 1.5rem;">
+      Explore our other wall planners: <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<script>
+  import {
+    IN_TO_CM,
+    formatDimension,
+    formatDimensionCompact,
+    formatFeetInches,
+    formatLinearTotal,
+    formatSixteenth,
+    formatStockProfileLabel,
+    type UnitSystem,
+  } from '../../lib/imperial';
+  import {
+    calculateBoardAndBatten,
+    findNearestClearLayout,
+    type BoardAndBattenInput,
+    type BoardAndBattenResult,
+    type CoverageStyle,
+    type EdgeStyle,
+    type ObstacleType,
+    type SpacingMode,
+  } from '../../lib/boardAndBatten';
+
+  const state: BoardAndBattenInput & {
+    svgView: 'elevation' | 'tape';
+    nextObsId: number;
+  } = {
+    unit: 'imperial',
+    wallWidthIn: 144,
+    wallHeightIn: 96,
+    style: 'full',
+    wainscotHeightIn: 48,
+    baseboardIn: 4.5,
+    topRailIn: 3.5,
+    battenWidthIn: 2.5,
+    edgeStyle: 'flush',
+    spacingMode: 'target',
+    targetGapIn: 16,
+    battenCount: 9,
+    wastePct: 10,
+    obstacles: [
+      { id: 1, type: 'outlet', label: 'Outlet #1', leftIn: 52, bottomIn: 14, widthIn: 4.5, heightIn: 5 },
+    ],
+    svgView: 'elevation',
+    nextObsId: 2,
+  };
+
+  let latestRes: BoardAndBattenResult | null = null;
+
+  function renderBlueprint(res: BoardAndBattenResult): string {
+    const useAngledTape = state.svgView === 'tape' && res.count > 10;
+    const padLeft = 68;
+    const padRight = 56;
+    const padTop = state.svgView === 'tape' ? (useAngledTape ? 114 : 92) : 54;
+    const padBottom = 64;
+
+    // Enforce comfortable logical scale even for narrow walls (prevents giant clipped SVG text)
+    const minDrawW = 500;
+    const maxDrawW = 680;
+    const maxDrawH = 290;
+    const rawScale = Math.min(maxDrawW / res.wallWidthIn, maxDrawH / res.wallHeightIn);
+    const drawW = res.wallWidthIn * rawScale;
+    const drawH = res.wallHeightIn * rawScale;
+    const canvasInnerW = Math.max(minDrawW, drawW);
+    const x0 = padLeft + (canvasInnerW - drawW) / 2;
+    const y0 = padTop;
+    const yFloor = y0 + drawH;
+    const svgW = canvasInnerW + padLeft + padRight;
+    const svgH = drawH + padTop + padBottom;
+
+    const panelH = res.panelTopYIn * rawScale;
+    const panelTopY = yFloor - panelH;
+    const baseH = Math.min(12, Math.max(0, state.baseboardIn)) * rawScale;
+    const railH = Math.min(12, Math.max(0, state.topRailIn)) * rawScale;
+
+    let svg = `<svg class="blueprint-svg" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled board and batten wall elevation">`;
+
+    // Main Wall Surface
+    svg += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="#fbf9f5" stroke="#1c242b" stroke-width="1.5" rx="2"/>`;
+
+    // Upper painted wall label for wainscoting (skip if a tall door/window overlaps upper wall center)
+    if (state.style === 'wainscot' && res.panelTopYIn < res.wallHeightIn) {
+      const upperBlocked = state.obstacles.some(
+        (obs) => obs.bottomIn + obs.heightIn > res.panelTopYIn,
+      );
+      if (!upperBlocked) {
+        const upperH = drawH - panelH;
+        svg += `<text x="${(x0 + drawW / 2).toFixed(1)}" y="${(y0 + upperH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#58636e" font-size="12" font-family="sans-serif">Painted Upper Wall (${formatDimension(res.wallHeightIn - res.panelTopYIn, state.unit)})</text>`;
+      }
+    }
+
+    // Baseboard segments (properly split around doorways!)
+    if (baseH > 0) {
+      for (const seg of res.baseboardSegments) {
+        const sx = x0 + seg.leftIn * rawScale;
+        const sw = seg.lengthIn * rawScale;
+        svg += `<rect x="${sx.toFixed(1)}" y="${(yFloor - baseH).toFixed(1)}" width="${sw.toFixed(1)}" height="${baseH.toFixed(1)}" fill="#e8f0f7" stroke="#1f4e79" stroke-width="1"/>`;
+      }
+    }
+
+    // Top Rail segments (properly split around tall openings!)
+    if (railH > 0) {
+      for (const seg of res.topRailSegments) {
+        const sx = x0 + seg.leftIn * rawScale;
+        const sw = seg.lengthIn * rawScale;
+        svg += `<rect x="${sx.toFixed(1)}" y="${panelTopY.toFixed(1)}" width="${sw.toFixed(1)}" height="${railH.toFixed(1)}" fill="#e8f0f7" stroke="#1f4e79" stroke-width="1"/>`;
+      }
+    }
+
+    // Vertical Battens — rendered as exact split segments so obstacles visibly break trim
+    for (const b of res.battens) {
+      if (b.segments.length === 0) continue;
+      const bx = x0 + b.leftIn * rawScale;
+      const bwPx = Math.max(3, res.battenWidthIn * rawScale);
+      const fill = b.hasAvoidableHit ? '#fef3c7' : b.hits.length > 0 ? '#e0f2fe' : '#e8f0f7';
+      const stroke = b.hasAvoidableHit ? '#d9822b' : '#1f4e79';
+      const sw = b.hasAvoidableHit ? 1.8 : 1;
+
+      for (const seg of b.segments) {
+        const segTopY = yFloor - seg.topIn * rawScale;
+        const segH = Math.max(2, seg.lengthIn * rawScale);
+        svg += `<rect x="${bx.toFixed(1)}" y="${segTopY.toFixed(1)}" width="${bwPx.toFixed(1)}" height="${segH.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+      }
+
+      // Clean batten index numbers positioned neatly BELOW floor line (never colliding with narrow vertical strokes)
+      const cx = bx + bwPx / 2;
+      const showIdx =
+        res.count <= 16 ||
+        b.index === res.count ||
+        (b.index % 2 === 1 && !(res.count % 2 === 0 && b.index === res.count - 1));
+      if (showIdx) {
+        svg += `<text x="${cx.toFixed(1)}" y="${(yFloor + 16).toFixed(1)}" text-anchor="middle" fill="${b.hasAvoidableHit ? '#8a4b08' : '#1f4e79'}" font-size="11" font-family="monospace" font-weight="700">${b.index}</text>`;
+      }
+    }
+
+    // Obstacles (Outlets / Windows / Doors) — clamped visually inside wall
+    for (const obs of state.obstacles) {
+      if (obs.leftIn >= res.wallWidthIn || obs.leftIn + obs.widthIn <= 0 || obs.bottomIn >= res.wallHeightIn) {
+        continue;
+      }
+      const ox = x0 + Math.max(0, obs.leftIn) * rawScale;
+      const ow = Math.min(res.wallWidthIn - Math.max(0, obs.leftIn), obs.widthIn) * rawScale;
+      const oh = Math.min(res.wallHeightIn - Math.max(0, obs.bottomIn), obs.heightIn) * rawScale;
+      const oy = yFloor - (Math.max(0, obs.bottomIn) + Math.min(res.wallHeightIn - Math.max(0, obs.bottomIn), obs.heightIn)) * rawScale;
+
+      const isOpening = obs.type === 'window' || obs.type === 'door';
+      const obsFill = isOpening ? '#f1f5f9' : '#fee2e2';
+      const obsStroke = isOpening ? '#475569' : '#b91c1c';
+
+      svg += `<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${ow.toFixed(1)}" height="${oh.toFixed(1)}" fill="${obsFill}" stroke="${obsStroke}" stroke-width="1.5" stroke-dasharray="${isOpening ? '5 3' : '3 2'}" rx="2"/>`;
+
+      if (isOpening && ow >= 48 && oh >= 28) {
+        // Center label cleanly INSIDE door or window box so it never clips neighbors
+        svg += `<text x="${(ox + ow / 2).toFixed(1)}" y="${(oy + oh / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#334155" font-size="12" font-family="sans-serif" font-weight="600">${obs.label}</text>`;
+      } else {
+        // Pill label cleanly above small outlet box
+        const lblW = obs.label.length * 6.8 + 10;
+        const lblX = Math.max(x0 + 2, Math.min(x0 + drawW - lblW - 2, ox + ow / 2 - lblW / 2));
+        const lblY = Math.max(y0 + 4, oy - 20);
+        svg += `<rect x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" width="${lblW.toFixed(1)}" height="16" rx="3" fill="#ffffff" stroke="${obsStroke}" stroke-width="0.8"/>`;
+        svg += `<text x="${(lblX + lblW / 2).toFixed(1)}" y="${(lblY + 12).toFixed(1)}" text-anchor="middle" fill="${obsStroke}" font-size="11" font-family="sans-serif" font-weight="600">${obs.label}</text>`;
+      }
+    }
+
+    // Clear Gap Callout — automatically choose the FIRST unobstructed bay!
+    if (res.battens.length >= 2) {
+      let chosenBayIdx = 0;
+      for (let i = 0; i < res.battens.length - 1; i++) {
+        const bayLeft = res.battens[i].rightIn;
+        const bayRight = res.battens[i + 1].leftIn;
+        const blocked = state.obstacles.some(
+          (obs) => obs.leftIn < bayRight && obs.leftIn + obs.widthIn > bayLeft,
+        );
+        if (!blocked) {
+          chosenBayIdx = i;
+          break;
+        }
+      }
+
+      const gLeft = x0 + res.battens[chosenBayIdx].rightIn * rawScale;
+      const gRight = x0 + res.battens[chosenBayIdx + 1].leftIn * rawScale;
+      const gMid = (gLeft + gRight) / 2;
+      const batTopY = panelTopY + railH;
+      const batDrawH = Math.max(20, yFloor - baseH - batTopY);
+      const gY = batTopY + batDrawH * 0.42;
+      const gapText = formatDimensionCompact(res.clearGapIn, state.unit);
+      const pillW = Math.max(52, gapText.length * 7.2 + 12);
+      const bayPx = gRight - gLeft;
+
+      if (bayPx > 8) {
+        svg += `<line x1="${(gLeft + 1.5).toFixed(1)}" y1="${gY.toFixed(1)}" x2="${(gRight - 1.5).toFixed(1)}" y2="${gY.toFixed(1)}" stroke="#b85c38" stroke-width="1.3"/>`;
+        svg += `<line x1="${(gLeft + 1.5).toFixed(1)}" y1="${(gY - 5).toFixed(1)}" x2="${(gLeft + 1.5).toFixed(1)}" y2="${(gY + 5).toFixed(1)}" stroke="#b85c38" stroke-width="1.3"/>`;
+        svg += `<line x1="${(gRight - 1.5).toFixed(1)}" y1="${(gY - 5).toFixed(1)}" x2="${(gRight - 1.5).toFixed(1)}" y2="${(gY + 5).toFixed(1)}" stroke="#b85c38" stroke-width="1.3"/>`;
+        // Leader line up to crisp white pill so label NEVER overlaps vertical battens even on tight bays
+        const pillY = Math.max(batTopY + 6, gY - 32);
+        const pillX = Math.max(x0 + 2, Math.min(x0 + drawW - pillW - 2, gMid - pillW / 2));
+        svg += `<line x1="${gMid.toFixed(1)}" y1="${gY.toFixed(1)}" x2="${gMid.toFixed(1)}" y2="${(pillY + 18).toFixed(1)}" stroke="#b85c38" stroke-width="1" stroke-dasharray="2 2"/>`;
+        svg += `<rect x="${pillX.toFixed(1)}" y="${pillY.toFixed(1)}" width="${pillW.toFixed(1)}" height="18" rx="3" fill="#ffffff" stroke="#d9822b" stroke-width="0.9"/>`;
+        svg += `<text x="${(pillX + pillW / 2).toFixed(1)}" y="${(pillY + 13).toFixed(1)}" text-anchor="middle" fill="#b85c38" font-size="11" font-family="monospace" font-weight="700">${gapText}</text>`;
+      }
+    }
+
+    // Top Dimension Bar: Elevation Width OR ALL Tape-Measure Pull Marks (never skipping battens!)
+    if (state.svgView === 'tape') {
+      const tapeY = y0 - 18;
+      const startZero = state.unit === 'imperial' ? '0"' : '0 cm';
+      svg += `<line x1="${x0.toFixed(1)}" y1="${tapeY}" x2="${(x0 + drawW).toFixed(1)}" y2="${tapeY}" stroke="#1f4e79" stroke-width="2"/>`;
+      svg += `<text x="${x0.toFixed(1)}" y="${useAngledTape ? 18 : tapeY - 46}" fill="#1f4e79" font-size="12" font-family="sans-serif" font-weight="700">Hook Tape at ${startZero} (Left Corner) → Mark Every Batten Left Edge</text>`;
+
+      res.battens.forEach((b, idx) => {
+        if (b.segments.length === 0) return;
+        const tx = x0 + b.leftIn * rawScale;
+        const lbl = formatDimensionCompact(b.leftIn, state.unit);
+        svg += `<line x1="${tx.toFixed(1)}" y1="${y0}" x2="${tx.toFixed(1)}" y2="${tapeY}" stroke="#1f4e79" stroke-width="1" stroke-dasharray="2 2"/>`;
+        svg += `<circle cx="${tx.toFixed(1)}" cy="${tapeY}" r="2.6" fill="#1f4e79"/>`;
+
+        if (useAngledTape) {
+          // Clean -55° angled labels show 100% of battens cleanly even at 24 battens!
+          const ly = tapeY - 8;
+          svg += `<text x="${tx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="start" fill="#1c242b" font-size="10.5" font-family="monospace" transform="rotate(-55 ${tx.toFixed(1)} ${ly.toFixed(1)})">${lbl}</text>`;
+        } else {
+          const staggerY = idx % 2 === 0 ? tapeY - 10 : tapeY - 26;
+          svg += `<line x1="${tx.toFixed(1)}" y1="${tapeY}" x2="${tx.toFixed(1)}" y2="${staggerY + 3}" stroke="#94a3b8" stroke-width="0.8"/>`;
+          svg += `<text x="${tx.toFixed(1)}" y="${staggerY}" text-anchor="middle" fill="#1c242b" font-size="11" font-family="monospace">${lbl}</text>`;
+        }
+      });
+    } else {
+      const dimY = y0 - 20;
+      svg += `<line x1="${x0.toFixed(1)}" y1="${dimY}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY}" stroke="#1c242b" stroke-width="1"/>`;
+      svg += `<line x1="${x0.toFixed(1)}" y1="${dimY - 6}" x2="${x0.toFixed(1)}" y2="${dimY + 6}" stroke="#1c242b" stroke-width="1"/>`;
+      svg += `<line x1="${(x0 + drawW).toFixed(1)}" y1="${dimY - 6}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY + 6}" stroke="#1c242b" stroke-width="1"/>`;
+      const widthLabel =
+        state.unit === 'imperial'
+          ? `Wall Width: ${formatFeetInches(res.wallWidthIn)} (${formatSixteenth(res.wallWidthIn)})`
+          : `Wall Width: ${(res.wallWidthIn * IN_TO_CM).toFixed(1)} cm`;
+      svg += `<text x="${(x0 + drawW / 2).toFixed(1)}" y="${dimY - 7}" text-anchor="middle" fill="#1c242b" font-size="12" font-family="monospace" font-weight="600">${widthLabel}</text>`;
+    }
+
+    // Left Wall Height Dimension Line
+    const hDimX = x0 - 22;
+    svg += `<line x1="${hDimX.toFixed(1)}" y1="${y0}" x2="${hDimX.toFixed(1)}" y2="${yFloor}" stroke="#1c242b" stroke-width="1"/>`;
+    svg += `<line x1="${(hDimX - 5).toFixed(1)}" y1="${y0}" x2="${(hDimX + 5).toFixed(1)}" y2="${y0}" stroke="#1c242b" stroke-width="1"/>`;
+    svg += `<line x1="${(hDimX - 5).toFixed(1)}" y1="${yFloor}" x2="${(hDimX + 5).toFixed(1)}" y2="${yFloor}" stroke="#1c242b" stroke-width="1"/>`;
+    const heightLabel =
+      state.unit === 'imperial'
+        ? formatFeetInches(res.wallHeightIn)
+        : `${(res.wallHeightIn * IN_TO_CM).toFixed(1)} cm`;
+    svg += `<text x="${(hDimX - 8).toFixed(1)}" y="${(y0 + drawH / 2).toFixed(1)}" text-anchor="middle" fill="#1c242b" font-size="12" font-family="monospace" transform="rotate(-90 ${(hDimX - 8).toFixed(1)} ${(y0 + drawH / 2).toFixed(1)})">${heightLabel}</text>`;
+
+    // Bottom Summary Caption (centered inside full canvas so right edge NEVER clips)
+    const edgeText = state.edgeStyle === 'flush' ? 'Flush Ends' : 'Floating Equal Gaps';
+    svg += `<text x="${(svgW / 2).toFixed(1)}" y="${(yFloor + 42).toFixed(1)}" text-anchor="middle" fill="#58636e" font-size="11.5" font-family="sans-serif">Batten Cut: ${formatDimension(res.battenHeightIn, state.unit)}  ·  Center-to-Center: ${formatDimension(res.onCenterIn, state.unit)}  ·  ${edgeText}</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function renderObstaclesUI() {
+    const list = document.getElementById('obstacles-list')!;
+    if (state.obstacles.length === 0) {
+      list.innerHTML = `<div class="obs-empty">No obstacles added. Add an outlet, window, or door to check batten clearance or split cut lengths.</div>`;
+      return;
+    }
+    const u = state.unit === 'imperial' ? 'in' : 'cm';
+    const toDisp = (v: number) =>
+      state.unit === 'imperial' ? Number(v.toFixed(2)) : Number((v * IN_TO_CM).toFixed(1));
+
+    list.innerHTML = state.obstacles
+      .map(
+        (obs) => `
+      <div class="obs-item" role="group" aria-label="${obs.label} dimensions">
+        <div class="obs-head">
+          <span class="obs-badge">${obs.label} <span class="obs-type-tag">${obs.type}</span></span>
+          <div class="obs-actions">
+            ${obs.type !== 'outlet' ? `<button type="button" data-center-obs="${obs.id}" class="obs-center-btn">Center</button>` : ''}
+            <button type="button" data-del-obs="${obs.id}" class="obs-del">Remove</button>
+          </div>
+        </div>
+        <div class="obs-inputs">
+          <label>From Left (${u})<input data-obs-id="${obs.id}" data-field="leftIn" type="number" step="0.5" value="${toDisp(obs.leftIn)}" /></label>
+          <label>From Floor (${u})<input data-obs-id="${obs.id}" data-field="bottomIn" type="number" step="0.5" value="${toDisp(obs.bottomIn)}" /></label>
+          <label>Width (${u})<input data-obs-id="${obs.id}" data-field="widthIn" type="number" step="0.5" value="${toDisp(obs.widthIn)}" /></label>
+          <label>Height (${u})<input data-obs-id="${obs.id}" data-field="heightIn" type="number" step="0.5" value="${toDisp(obs.heightIn)}" /></label>
+        </div>
+      </div>`,
+      )
+      .join('');
+
+    list.querySelectorAll<HTMLButtonElement>('.obs-center-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.centerObs);
+        const obs = state.obstacles.find((o) => o.id === id);
+        if (!obs) return;
+        obs.leftIn = Math.max(0, Number(((state.wallWidthIn - obs.widthIn) / 2).toFixed(2)));
+        renderObstaclesUI();
+        updateAll();
+      });
+    });
+
+    list.querySelectorAll<HTMLButtonElement>('.obs-del').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.delObs);
+        state.obstacles = state.obstacles.filter((o) => o.id !== id);
+        renderObstaclesUI();
+        updateAll();
+      });
+    });
+
+    list.querySelectorAll<HTMLInputElement>('input[data-obs-id]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const id = Number(inp.dataset.obsId);
+        const field = inp.dataset.field as 'leftIn' | 'bottomIn' | 'widthIn' | 'heightIn';
+        const raw = parseFloat(inp.value);
+        if (!Number.isFinite(raw)) return;
+        const obs = state.obstacles.find((o) => o.id === id);
+        if (obs) {
+          obs[field] = state.unit === 'imperial' ? raw : raw / IN_TO_CM;
+          updateAll();
+        }
+      });
+    });
+  }
+
+  function syncBattenPresetHighlights() {
+    document.querySelectorAll<HTMLButtonElement>('.batten-btn').forEach((btn) => {
+      const presetVal = parseFloat(btn.dataset.batten!);
+      const isAct = Math.abs(state.battenWidthIn - presetVal) < 0.02;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+      const sub = btn.querySelector('.batten-sub');
+      if (sub) {
+        sub.textContent =
+          state.unit === 'imperial' ? `${presetVal}"` : `${Math.round(presetVal * 25.4)}mm`;
+      }
+    });
+  }
+
+  function syncAllInputsFromState() {
+    const isImp = state.unit === 'imperial';
+
+    document.getElementById('imperial-wall-inputs')!.classList.toggle('hidden', !isImp);
+    document.getElementById('metric-wall-inputs')!.classList.toggle('hidden', isImp);
+    document.getElementById('unit-hint')!.textContent = isImp ? 'ft + in' : 'centimeters';
+
+    if (isImp) {
+      const wFt = Math.floor(state.wallWidthIn / 12);
+      const wIn = Number((state.wallWidthIn - wFt * 12).toFixed(3));
+      const hFt = Math.floor(state.wallHeightIn / 12);
+      const hIn = Number((state.wallHeightIn - hFt * 12).toFixed(3));
+      (document.getElementById('wall-width-ft') as HTMLInputElement).value = String(wFt);
+      (document.getElementById('wall-width-in') as HTMLInputElement).value = String(wIn);
+      (document.getElementById('wall-height-ft') as HTMLInputElement).value = String(hFt);
+      (document.getElementById('wall-height-in') as HTMLInputElement).value = String(hIn);
+    } else {
+      (document.getElementById('wall-width-cm') as HTMLInputElement).value = String(
+        Number((state.wallWidthIn * IN_TO_CM).toFixed(1)),
+      );
+      (document.getElementById('wall-height-cm') as HTMLInputElement).value = String(
+        Number((state.wallHeightIn * IN_TO_CM).toFixed(1)),
+      );
+    }
+
+    const toDisp = (v: number) =>
+      isImp ? String(Number(v.toFixed(3))) : String((Math.round(v * IN_TO_CM * 10) / 10).toFixed(1));
+    const baseInp = document.getElementById('baseboard-height') as HTMLInputElement;
+    const topInp = document.getElementById('toprail-height') as HTMLInputElement;
+    const bwInp = document.getElementById('batten-width') as HTMLInputElement;
+    baseInp.value = toDisp(state.baseboardIn);
+    baseInp.max = isImp ? '12' : '30.5';
+    topInp.value = toDisp(state.topRailIn);
+    topInp.max = isImp ? '12' : '30.5';
+    bwInp.value = toDisp(state.battenWidthIn);
+    bwInp.min = isImp ? '0.5' : '1.3';
+    bwInp.max = isImp ? '8' : '20.3';
+
+    (document.getElementById('target-gap') as HTMLInputElement).value = String(state.targetGapIn);
+    (document.getElementById('batten-count') as HTMLInputElement).value = String(state.battenCount);
+    (document.getElementById('wainscot-height') as HTMLInputElement).value = String(state.wainscotHeightIn);
+
+    document.querySelectorAll('.trim-unit').forEach((el) => {
+      el.textContent = isImp ? 'in' : 'cm';
+    });
+
+    // Dynamic copy & labels for 100% consistent US vs Metric experience
+    document.getElementById('tool-subtitle')!.textContent = isImp
+      ? 'Calculate exact 1/16" cumulative tape-measure marks, dodge outlets or split cuts around windows, and print a US Letter lumber shopping list separated by board width.'
+      : 'Calculate exact centimeter cumulative tape-measure marks, dodge outlets or split cuts around windows, and print an A4 shop plan with 2.4m / 3.0m / 3.6m trim board lists.';
+    document.getElementById('btn-print')!.textContent = isImp
+      ? 'Print US Letter Plan'
+      : 'Print A4 / Shop Plan';
+    document.getElementById('marks-hint')!.textContent = isImp
+      ? 'Hook tape at 0" left corner once to prevent cumulative error'
+      : 'Hook tape at 0 cm left corner once to prevent cumulative error';
+
+    const presetLabels: Record<string, [string, string]> = {
+      living: ["12' Accent Wall w/ Outlet", '3.6m Accent Wall w/ Outlet'],
+      wainscot: ["10' Hallway Wainscoting", '3.0m Hallway Wainscoting'],
+      bedroom: ["14' Bedroom w/ Window", '4.2m Bedroom w/ Window'],
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      const pair = presetLabels[btn.dataset.preset || ''];
+      if (pair) btn.textContent = isImp ? pair[0] : pair[1];
+    });
+
+    syncBattenPresetHighlights();
+  }
+
+  function formatSegmentsSummary(segs: Array<{ lengthIn: number }>, unit: UnitSystem): string {
+    if (segs.length === 0) return 'Removed by opening';
+    if (segs.length === 1) return formatDimension(segs[0].lengthIn, unit);
+    return `${segs.length} cuts: ${segs.map((s) => formatDimension(s.lengthIn, unit)).join(' + ')}`;
+  }
+
+  function updateAll() {
+    const res = calculateBoardAndBatten(state);
+    latestRes = res;
+
+    // Live wall total helpers (imperial)
+    document.getElementById('wall-width-total')!.textContent = `= ${formatSixteenth(res.wallWidthIn)}`;
+    document.getElementById('wall-height-total')!.textContent = `= ${formatSixteenth(res.wallHeightIn)}`;
+
+    // Sync slider readouts
+    document.getElementById('target-gap-readout')!.textContent = formatDimension(state.targetGapIn, state.unit);
+    document.getElementById('batten-count-readout')!.textContent = `${res.count} battens`;
+    document.getElementById('wainscot-readout')!.textContent = formatDimension(state.wainscotHeightIn, state.unit);
+
+    // Inline Validation Warnings
+    const valBanner = document.getElementById('validation-banner')!;
+    const valList = document.getElementById('validation-list')!;
+    if (res.warnings.length > 0) {
+      valBanner.classList.remove('hidden');
+      valList.innerHTML = res.warnings.map((w) => `<li>${w.message}</li>`).join('');
+    } else {
+      valBanner.classList.add('hidden');
+      valList.innerHTML = '';
+    }
+
+    // Avoidable Outlet Collision Banner + Working Auto-Clear Suggestion
+    const colBanner = document.getElementById('collision-banner')!;
+    const fixBtn = document.getElementById('btn-autofix') as HTMLButtonElement;
+    if (res.avoidableConflicts.length > 0) {
+      colBanner.classList.remove('hidden');
+      const hitSummary = res.avoidableConflicts
+        .map((b) => `Batten #${b.index} hits ${b.hits.map((h) => h.label).join(', ')}`)
+        .join(' · ');
+      const fix = findNearestClearLayout(state);
+      document.getElementById('collision-title')!.textContent =
+        `Outlet Clearance Alert: ${res.avoidableConflicts.length} batten overlap(s)`;
+      document.getElementById('collision-detail')!.textContent =
+        hitSummary +
+        (fix
+          ? ` — Switching to ${fix.count} battens (${fix.edgeStyle}, ${formatDimension(fix.clearGapIn, state.unit)} gap) clears it cleanly.`
+          : ' — Shift batten count slightly or cut around the box using the split cut lengths below.');
+      fixBtn.style.display = fix ? 'inline-flex' : 'none';
+    } else {
+      colBanner.classList.add('hidden');
+    }
+
+    // Architectural Opening Calm Info Banner (Windows / Doors — includes partial edge overlap notice!)
+    const openBanner = document.getElementById('opening-banner')!;
+    if (res.openingIntersections.length > 0) {
+      openBanner.classList.remove('hidden');
+      const openNames = Array.from(
+        new Set(res.openingIntersections.flatMap((b) => b.hits.map((h) => h.label))),
+      ).join(', ');
+      const partialCount = res.openingIntersections.filter((b) => b.partialRipWidthIn !== null).length;
+      document.getElementById('opening-title')!.textContent =
+        `${res.openingIntersections.length} batten(s) intersect ${openNames}`;
+      document.getElementById('opening-detail')!.textContent =
+        partialCount > 0
+          ? `${partialCount} batten(s) partially overlap the casing edge — full-height boards are allocated below so you can notch or rip cleanly alongside the trim.`
+          : 'Spacing rhythm is preserved—exact upper and lower trim cut lengths around each opening are listed in the tables below.';
+    } else {
+      openBanner.classList.add('hidden');
+    }
+
+    // Mobile quick-bar + KPI Strip
+    const gapText = formatDimension(res.clearGapIn, state.unit);
+    document.getElementById('mob-gap')!.textContent = gapText;
+    document.getElementById('mob-count')!.textContent = `${res.count} battens`;
+
+    document.getElementById('kpi-gap')!.textContent = gapText;
+    document.getElementById('kpi-gap-sub')!.innerHTML =
+      `Center-to-center: <span class="nowrap">${formatDimension(res.onCenterIn, state.unit)}</span>`;
+    document.getElementById('kpi-count')!.textContent = `${res.count} pcs`;
+    document.getElementById('kpi-batten-cut')!.innerHTML =
+      `Full cut: <span class="nowrap">${formatDimension(res.battenHeightIn, state.unit)}</span>`;
+    document.getElementById('kpi-linft-label')!.textContent = `Total Trim (+${state.wastePct}%)`;
+    document.getElementById('kpi-linft')!.textContent = formatLinearTotal(
+      res.totalTrimLinearInWithWaste,
+      state.unit,
+    );
+    document.getElementById('kpi-linft-sub')!.textContent =
+      res.topRailIn > 0 ? 'battens + top rail' : 'vertical battens only';
+
+    if (res.battenSku.best.feasible) {
+      document.getElementById('kpi-stock')!.textContent =
+        `${res.battenSku.best.boardsWithWaste} × ${res.battenSku.best.shortLabel}`;
+      document.getElementById('kpi-stock-sub')!.textContent =
+        `${res.battenSku.shortProfile} · ~${res.battenSku.best.wastePct.toFixed(0)}% scrap`;
+    } else {
+      document.getElementById('kpi-stock')!.textContent =
+        state.unit === 'imperial' ? '>16ft (Splice)' : '>4.8m (Splice)';
+      document.getElementById('kpi-stock-sub')!.textContent =
+        `${res.battenSku.shortProfile} · taller than stock`;
+    }
+
+    // Print Title Block
+    const wallSummary =
+      state.unit === 'imperial'
+        ? `${formatFeetInches(res.wallWidthIn)} × ${formatFeetInches(res.wallHeightIn)}`
+        : `${(res.wallWidthIn * IN_TO_CM).toFixed(1)} cm × ${(res.wallHeightIn * IN_TO_CM).toFixed(1)} cm`;
+    document.getElementById('print-summary-line')!.textContent =
+      `Wall: ${wallSummary} | ${res.count} Battens (${formatDimension(res.battenWidthIn, state.unit)}) | Gap: ${gapText}`;
+    document.getElementById('print-date')!.textContent = new Date().toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+
+    // Blueprint SVG + mobile pan hint only for dense walls (> 12 battens)
+    const bpWrap = document.getElementById('blueprint-container')!;
+    bpWrap.classList.toggle('wide-scroll', res.count > 12);
+    document.getElementById('svg-scroll-hint')!.textContent =
+      res.count > 12
+        ? 'Scaled Elevation (scroll sideways on small screens)'
+        : 'Scaled 1:1 Aspect Elevation';
+    bpWrap.innerHTML = renderBlueprint(res);
+
+    // Cumulative Marks Table (with EXACT split cut lengths + partial rip warning!)
+    document.getElementById('marks-tbody')!.innerHTML = res.battens
+      .map((b) => {
+        const cutDesc = formatSegmentsSummary(b.segments, state.unit);
+        const ripNote =
+          b.partialRipWidthIn !== null
+            ? `<span class="cut-segs-detail" style="color: var(--warning-ink);">Partial edge overlap — notch full ${formatDimension(res.battenHeightIn, state.unit)} board (rip ${formatDimension(b.partialRipWidthIn, state.unit)} side strip)</span>`
+            : '';
+        let rowClass = '';
+        let statusHtml = `<span class="status-ok">Full cut: <span class="nowrap">${cutDesc}</span></span>`;
+
+        if (b.hasAvoidableHit) {
+          rowClass = 'row-warn';
+          statusHtml = `<span class="status-warn">Hits ${b.hits.map((h) => h.label).join(', ')}</span><span class="cut-segs-detail">${cutDesc}</span>`;
+        } else if (b.hits.length > 0) {
+          rowClass = 'row-info';
+          statusHtml = `<span class="status-info">Stops at ${b.hits.map((h) => h.label).join(', ')}</span><span class="cut-segs-detail">${cutDesc}</span>${ripNote}`;
+        }
+
+        return `<tr class="${rowClass}">
+          <td><strong>#${b.index}</strong></td>
+          <td class="mark-highlight nowrap">${formatDimension(b.leftIn, state.unit)}</td>
+          <td class="nowrap">${formatDimension(b.centerIn, state.unit)}</td>
+          <td class="nowrap">${formatDimension(b.rightIn, state.unit)}</td>
+          <td>${statusHtml}</td>
+        </tr>`;
+      })
+      .join('');
+
+    // Cut List Table (exact multi-piece breakdown + partial-rip full board allocation + door-split baseboard!)
+    const clearBattens = res.battens.filter((b) => b.hits.length === 0);
+    const hitBattens = res.battens.filter((b) => b.hits.length > 0);
+    const cutRows: Array<{ name: string; profile: string; qty: string; cuts: string; sub: string }> = [];
+
+    if (clearBattens.length > 0) {
+      cutRows.push({
+        name: 'Vertical Battens (Full Height)',
+        profile: res.battenSku.profileLabel,
+        qty: String(clearBattens.length),
+        cuts: formatDimension(res.battenHeightIn, state.unit),
+        sub: formatLinearTotal(clearBattens.length * res.battenHeightIn, state.unit),
+      });
+    }
+
+    for (const hb of hitBattens) {
+      if (hb.segments.length === 0 && hb.partialRipWidthIn === null) continue;
+      if (hb.partialRipWidthIn !== null) {
+        cutRows.push({
+          name: `Batten #${hb.index} (Partial Edge — ${hb.hits.map((h) => h.label).join(', ')})`,
+          profile: res.battenSku.profileLabel,
+          qty: '1 full pc',
+          cuts: `${formatDimension(res.battenHeightIn, state.unit)} (notch around casing / ${formatDimension(hb.partialRipWidthIn, state.unit)} strip)`,
+          sub: formatLinearTotal(hb.totalCutHeightIn, state.unit),
+        });
+      } else {
+        cutRows.push({
+          name: `Batten #${hb.index} (Around ${hb.hits.map((h) => h.label).join(', ')})`,
+          profile: res.battenSku.profileLabel,
+          qty: `${hb.segments.length} pcs`,
+          cuts: hb.segments.map((s) => formatDimension(s.lengthIn, state.unit)).join(' + '),
+          sub: formatLinearTotal(hb.totalCutHeightIn, state.unit),
+        });
+      }
+    }
+
+    if (res.topRailSku && res.topRailSegments.length > 0) {
+      cutRows.push({
+        name: state.style === 'wainscot' ? 'Top Ledge / Horizontal Rail' : 'Top Header Rail',
+        profile: res.topRailSku.profileLabel,
+        qty: `${res.topRailSegments.length} ${res.topRailSegments.length === 1 ? 'run' : 'runs'}`,
+        cuts: res.topRailSegments.map((s) => formatDimension(s.lengthIn, state.unit)).join(' + '),
+        sub: formatLinearTotal(res.topRailSku.netLinearIn, state.unit),
+      });
+    }
+
+    if (res.baseboardSegments.length > 0) {
+      const baseNet = res.baseboardSegments.reduce((s, seg) => s + seg.lengthIn, 0);
+      cutRows.push({
+        name: 'Baseboard (Reference — Cut Around Doors)',
+        profile: formatStockProfileLabel(res.baseboardIn, state.unit),
+        qty: `${res.baseboardSegments.length} ${res.baseboardSegments.length === 1 ? 'run' : 'runs'}`,
+        cuts: res.baseboardSegments.map((s) => formatDimension(s.lengthIn, state.unit)).join(' + '),
+        sub: formatLinearTotal(baseNet, state.unit),
+      });
+    }
+
+    document.getElementById('cutlist-tbody')!.innerHTML = cutRows
+      .map(
+        (r) => `<tr>
+          <td class="sans-cell">${r.name}</td>
+          <td>${r.profile}</td>
+          <td>${r.qty}</td>
+          <td>${r.cuts}</td>
+          <td>${r.sub}</td>
+        </tr>`,
+      )
+      .join('');
+
+    // Separated Lumber Shopping List by Stock Profile!
+    document.getElementById('waste-heading-note')!.textContent =
+      state.unit === 'imperial'
+        ? `Includes ${state.wastePct}% cut waste + 1/8" saw kerf`
+        : `Includes ${state.wastePct}% cut waste + 3 mm saw kerf`;
+
+    document.getElementById('stock-comparison')!.innerHTML = res.lumberGroups
+      .map(
+        (group) => `
+      <div class="stock-sku-block">
+        <div class="stock-sku-header">
+          <span class="stock-sku-title">${group.title}</span>
+          <span class="stock-sku-profile mono">${group.profileLabel}</span>
+        </div>
+        <div class="stock-grid">
+          ${group.options
+            .map((opt) => {
+              const isBest = opt.feasible && opt.shortLabel === group.best.shortLabel;
+              const spliceBadge =
+                group.id === 'top-rail' && opt.feasible
+                  ? opt.requiresSplice
+                    ? '<span class="splice-badge">Requires scarf splice</span>'
+                    : '<span class="no-splice-badge">Single piece · no splice</span>'
+                  : '';
+              return `<div class="stock-card ${isBest ? 'best' : ''}">
+                <div class="stock-head">
+                  <strong>${opt.label}</strong>
+                  ${isBest ? '<span class="best-badge">Best Buy</span>' : ''}
+                </div>
+                ${
+                  opt.feasible
+                    ? `<div class="stock-qty mono">Buy ${opt.boardsWithWaste} ${opt.boardsWithWaste === 1 ? 'board' : 'boards'}</div>
+                       <div class="stock-meta">${opt.totalStockUnits} ${opt.unitLabel} total · ~${opt.wastePct.toFixed(0)}% scrap</div>
+                       ${spliceBadge}`
+                    : `<div class="stock-err">${opt.note}</div>`
+                }
+              </div>`;
+            })
+            .join('')}
+        </div>
+      </div>`,
+      )
+      .join('');
+
+    // Print Mirror (separated SKUs + exact cuts)
+    const skuPrintLines = res.lumberGroups
+      .map(
+        (g) =>
+          `<div>• <strong>${g.title} [${g.profileLabel}]</strong>: ${g.best.feasible ? `Buy ${g.best.boardsWithWaste} × ${g.best.label} (${g.best.totalStockUnits} ${g.best.unitLabel} total${g.best.requiresSplice ? ', splice required' : ''})` : 'Taller than 16ft / 4.8m stock — splice required'}</div>`,
+      )
+      .join('');
+    document.getElementById('print-cutlist-mirror')!.innerHTML =
+      cutRows.map((r) => `<div>• ${r.name} (${r.profile}): ${r.qty} @ ${r.cuts} [${r.sub}]</div>`).join('') +
+      `<div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid #cbd5e1;"><strong>Recommended Store Purchase (+${state.wastePct}% waste, separated by board width):</strong>${skuPrintLines}</div>`;
+  }
+
+  // ========= Input Event Listeners =========
+  function readImperialWall() {
+    const wFt = parseFloat((document.getElementById('wall-width-ft') as HTMLInputElement).value) || 0;
+    const wIn = parseFloat((document.getElementById('wall-width-in') as HTMLInputElement).value) || 0;
+    const hFt = parseFloat((document.getElementById('wall-height-ft') as HTMLInputElement).value) || 0;
+    const hIn = parseFloat((document.getElementById('wall-height-in') as HTMLInputElement).value) || 0;
+    state.wallWidthIn = wFt * 12 + wIn;
+    state.wallHeightIn = hFt * 12 + hIn;
+    updateAll();
+  }
+
+  ['wall-width-ft', 'wall-width-in', 'wall-height-ft', 'wall-height-in'].forEach((id) => {
+    document.getElementById(id)!.addEventListener('input', readImperialWall);
+  });
+
+  document.getElementById('wall-width-cm')!.addEventListener('input', (e) => {
+    const raw = parseFloat((e.target as HTMLInputElement).value);
+    if (!Number.isFinite(raw)) return;
+    state.wallWidthIn = raw / IN_TO_CM;
+    updateAll();
+  });
+
+  document.getElementById('wall-height-cm')!.addEventListener('input', (e) => {
+    const raw = parseFloat((e.target as HTMLInputElement).value);
+    if (!Number.isFinite(raw)) return;
+    state.wallHeightIn = raw / IN_TO_CM;
+    updateAll();
+  });
+
+  function bindTrimInput(id: string, key: 'baseboardIn' | 'topRailIn' | 'battenWidthIn') {
+    document.getElementById(id)!.addEventListener('input', (e) => {
+      const raw = parseFloat((e.target as HTMLInputElement).value);
+      if (!Number.isFinite(raw)) return;
+      state[key] = state.unit === 'imperial' ? raw : raw / IN_TO_CM;
+      if (key === 'battenWidthIn') syncBattenPresetHighlights();
+      updateAll();
+    });
+  }
+
+  bindTrimInput('baseboard-height', 'baseboardIn');
+  bindTrimInput('toprail-height', 'topRailIn');
+  bindTrimInput('batten-width', 'battenWidthIn');
+
+  document.getElementById('wainscot-height')!.addEventListener('input', (e) => {
+    state.wainscotHeightIn = parseFloat((e.target as HTMLInputElement).value);
+    updateAll();
+  });
+  document.getElementById('target-gap')!.addEventListener('input', (e) => {
+    state.targetGapIn = parseFloat((e.target as HTMLInputElement).value);
+    updateAll();
+  });
+  document.getElementById('batten-count')!.addEventListener('input', (e) => {
+    state.battenCount = parseInt((e.target as HTMLInputElement).value, 10);
+    updateAll();
+  });
+
+  // Unit Toggle (with dynamic aria-pressed sync!)
+  function setUnit(u: UnitSystem) {
+    state.unit = u;
+    document.getElementById('unit-imperial')!.classList.toggle('active', u === 'imperial');
+    document.getElementById('unit-imperial')!.setAttribute('aria-pressed', String(u === 'imperial'));
+    document.getElementById('unit-metric')!.classList.toggle('active', u === 'metric');
+    document.getElementById('unit-metric')!.setAttribute('aria-pressed', String(u === 'metric'));
+    syncAllInputsFromState();
+    renderObstaclesUI();
+    updateAll();
+  }
+  document.getElementById('unit-imperial')!.addEventListener('click', () => setUnit('imperial'));
+  document.getElementById('unit-metric')!.addEventListener('click', () => setUnit('metric'));
+
+  // Style Toggle (with aria-pressed)
+  function setStyle(st: CoverageStyle) {
+    state.style = st;
+    document.getElementById('style-full')!.classList.toggle('active', st === 'full');
+    document.getElementById('style-full')!.setAttribute('aria-pressed', String(st === 'full'));
+    document.getElementById('style-wainscot')!.classList.toggle('active', st === 'wainscot');
+    document.getElementById('style-wainscot')!.setAttribute('aria-pressed', String(st === 'wainscot'));
+    document.getElementById('wainscot-height-row')!.classList.toggle('hidden', st === 'full');
+    updateAll();
+  }
+  document.getElementById('style-full')!.addEventListener('click', () => setStyle('full'));
+  document.getElementById('style-wainscot')!.addEventListener('click', () => setStyle('wainscot'));
+
+  // Edge Style Toggle (with aria-pressed)
+  function setEdge(edge: EdgeStyle) {
+    state.edgeStyle = edge;
+    document.getElementById('edge-flush')!.classList.toggle('active', edge === 'flush');
+    document.getElementById('edge-flush')!.setAttribute('aria-pressed', String(edge === 'flush'));
+    document.getElementById('edge-floating')!.classList.toggle('active', edge === 'floating');
+    document.getElementById('edge-floating')!.setAttribute('aria-pressed', String(edge === 'floating'));
+    updateAll();
+  }
+  document.getElementById('edge-flush')!.addEventListener('click', () => setEdge('flush'));
+  document.getElementById('edge-floating')!.addEventListener('click', () => setEdge('floating'));
+
+  // Spacing Mode Toggle (with aria-pressed + explicit overrideCount)
+  function setSpacingMode(mode: SpacingMode, overrideCount?: number) {
+    state.spacingMode = mode;
+    document.getElementById('mode-target')!.classList.toggle('active', mode === 'target');
+    document.getElementById('mode-target')!.setAttribute('aria-pressed', String(mode === 'target'));
+    document.getElementById('mode-count')!.classList.toggle('active', mode === 'count');
+    document.getElementById('mode-count')!.setAttribute('aria-pressed', String(mode === 'count'));
+    document.getElementById('ctrl-target-gap')!.classList.toggle('hidden', mode !== 'target');
+    document.getElementById('ctrl-batten-count')!.classList.toggle('hidden', mode !== 'count');
+    if (mode === 'count') {
+      if (typeof overrideCount === 'number') {
+        state.battenCount = overrideCount;
+      } else if (latestRes) {
+        state.battenCount = latestRes.count;
+      }
+      (document.getElementById('batten-count') as HTMLInputElement).value = String(state.battenCount);
+    }
+    updateAll();
+  }
+  document.getElementById('mode-target')!.addEventListener('click', () => setSpacingMode('target'));
+  document.getElementById('mode-count')!.addEventListener('click', () => setSpacingMode('count'));
+
+  // Waste % Selector (with aria-pressed)
+  document.querySelectorAll<HTMLButtonElement>('.waste-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.wastePct = parseInt(btn.dataset.waste!, 10);
+      document.querySelectorAll('.waste-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      updateAll();
+    });
+  });
+
+  // Batten Width Presets
+  document.querySelectorAll<HTMLButtonElement>('.batten-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.battenWidthIn = parseFloat(btn.dataset.batten!);
+      syncAllInputsFromState();
+      updateAll();
+    });
+  });
+
+  // Add Obstacles (Metric-native defaults when Metric mode is active!)
+  document.querySelectorAll<HTMLButtonElement>('[data-add-obs]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.addObs as ObstacleType;
+      const id = state.nextObsId++;
+      const isM = state.unit === 'metric';
+      const presets: Record<ObstacleType, { label: string; leftIn: number; bottomIn: number; widthIn: number; heightIn: number }> = {
+        outlet: isM
+          ? { label: `Outlet #${id}`, leftIn: Math.round((state.wallWidthIn * 0.35 * IN_TO_CM) / 5) * 5 / IN_TO_CM, bottomIn: 35 / IN_TO_CM, widthIn: 14 / IN_TO_CM, heightIn: 9 / IN_TO_CM }
+          : { label: `Outlet #${id}`, leftIn: Math.round(state.wallWidthIn * 0.35), bottomIn: 14, widthIn: 4.5, heightIn: 5 },
+        window: isM
+          ? { label: `Window #${id}`, leftIn: 100 / IN_TO_CM, bottomIn: 90 / IN_TO_CM, widthIn: 100 / IN_TO_CM, heightIn: 120 / IN_TO_CM }
+          : { label: `Window #${id}`, leftIn: Math.round(state.wallWidthIn * 0.3), bottomIn: 36, widthIn: 36, heightIn: 44 },
+        door: isM
+          ? { label: `Door #${id}`, leftIn: 40 / IN_TO_CM, bottomIn: 0, widthIn: 85 / IN_TO_CM, heightIn: 205 / IN_TO_CM }
+          : { label: `Door #${id}`, leftIn: 16, bottomIn: 0, widthIn: 34, heightIn: 82 },
+      };
+      state.obstacles.push({ id, type, ...presets[type] });
+      renderObstaclesUI();
+      updateAll();
+    });
+  });
+
+  // FIXED Auto-Clear Outlet Button
+  document.getElementById('btn-autofix')!.addEventListener('click', () => {
+    const fix = findNearestClearLayout(state);
+    if (!fix) return;
+    setEdge(fix.edgeStyle);
+    setSpacingMode('count', fix.count);
+  });
+
+  // Blueprint View Tabs (with ARIA selected + ArrowLeft/ArrowRight keyboard support)
+  function selectSvgView(v: 'elevation' | 'tape') {
+    state.svgView = v;
+    document.getElementById('view-elevation')!.classList.toggle('active', v === 'elevation');
+    document.getElementById('view-elevation')!.setAttribute('aria-selected', String(v === 'elevation'));
+    document.getElementById('view-tape')!.classList.toggle('active', v === 'tape');
+    document.getElementById('view-tape')!.setAttribute('aria-selected', String(v === 'tape'));
+    updateAll();
+  }
+  document.getElementById('view-elevation')!.addEventListener('click', () => selectSvgView('elevation'));
+  document.getElementById('view-tape')!.addEventListener('click', () => selectSvgView('tape'));
+  [document.getElementById('view-elevation')!, document.getElementById('view-tape')!].forEach((el) => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = el.id === 'view-elevation' ? 'tape' : 'elevation';
+        selectSvgView(next);
+        document.getElementById(next === 'elevation' ? 'view-elevation' : 'view-tape')!.focus();
+      }
+    });
+  });
+
+  // Output Table Tabs (with ARIA selected + ArrowLeft/ArrowRight keyboard support)
+  function selectOutputTab(tab: 'marks' | 'shopping') {
+    const isMarks = tab === 'marks';
+    document.getElementById('tab-marks')!.classList.toggle('active', isMarks);
+    document.getElementById('tab-marks')!.setAttribute('aria-selected', String(isMarks));
+    document.getElementById('tab-shopping')!.classList.toggle('active', !isMarks);
+    document.getElementById('tab-shopping')!.setAttribute('aria-selected', String(!isMarks));
+    document.getElementById('panel-marks')!.classList.toggle('hidden', !isMarks);
+    document.getElementById('panel-shopping')!.classList.toggle('hidden', isMarks);
+  }
+  document.getElementById('tab-marks')!.addEventListener('click', () => selectOutputTab('marks'));
+  document.getElementById('tab-shopping')!.addEventListener('click', () => selectOutputTab('shopping'));
+  [document.getElementById('tab-marks')!, document.getElementById('tab-shopping')!].forEach((el) => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = el.id === 'tab-marks' ? 'shopping' : 'marks';
+        selectOutputTab(next);
+        document.getElementById(next === 'marks' ? 'tab-marks' : 'tab-shopping')!.focus();
+      }
+    });
+  });
+
+  // Room Presets (Truly metric-native round numbers when Metric mode is active!)
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      const isM = state.unit === 'metric';
+      if (p === 'living') {
+        state.wallWidthIn = isM ? 360 / IN_TO_CM : 144;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.battenWidthIn = isM ? 6 / IN_TO_CM : 2.5;
+        state.baseboardIn = isM ? 10 / IN_TO_CM : 4.5;
+        state.topRailIn = isM ? 8 / IN_TO_CM : 3.5;
+        state.targetGapIn = isM ? 40 / IN_TO_CM : 16;
+        state.obstacles = [
+          isM
+            ? { id: 1, type: 'outlet', label: 'Outlet #1', leftIn: 130 / IN_TO_CM, bottomIn: 35 / IN_TO_CM, widthIn: 14 / IN_TO_CM, heightIn: 9 / IN_TO_CM }
+            : { id: 1, type: 'outlet', label: 'Outlet #1', leftIn: 52, bottomIn: 14, widthIn: 4.5, heightIn: 5 },
+        ];
+        state.style = 'full'; state.edgeStyle = 'flush'; state.spacingMode = 'target';
+      } else if (p === 'wainscot') {
+        state.wallWidthIn = isM ? 300 / IN_TO_CM : 120;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.wainscotHeightIn = isM ? 120 / IN_TO_CM : 48;
+        state.battenWidthIn = isM ? 6 / IN_TO_CM : 2.5;
+        state.baseboardIn = isM ? 12 / IN_TO_CM : 5.25;
+        state.topRailIn = isM ? 8 / IN_TO_CM : 3.5;
+        state.targetGapIn = isM ? 35 / IN_TO_CM : 14;
+        state.obstacles = [
+          isM
+            ? { id: 1, type: 'outlet', label: 'Outlet #1', leftIn: 115 / IN_TO_CM, bottomIn: 35 / IN_TO_CM, widthIn: 14 / IN_TO_CM, heightIn: 9 / IN_TO_CM }
+            : { id: 1, type: 'outlet', label: 'Outlet #1', leftIn: 46, bottomIn: 14, widthIn: 4.5, heightIn: 5 },
+        ];
+        state.style = 'wainscot'; state.edgeStyle = 'floating'; state.spacingMode = 'target';
+      } else if (p === 'bedroom') {
+        state.wallWidthIn = isM ? 420 / IN_TO_CM : 168;
+        state.wallHeightIn = isM ? 240 / IN_TO_CM : 96;
+        state.battenWidthIn = isM ? 6 / IN_TO_CM : 2.5;
+        state.baseboardIn = isM ? 10 / IN_TO_CM : 4.5;
+        state.topRailIn = isM ? 8 / IN_TO_CM : 3.5;
+        state.targetGapIn = isM ? 40 / IN_TO_CM : 16;
+        state.obstacles = isM
+          ? [
+              { id: 1, type: 'window', label: 'Window #1', leftIn: 160 / IN_TO_CM, bottomIn: 85 / IN_TO_CM, widthIn: 100 / IN_TO_CM, heightIn: 120 / IN_TO_CM },
+              { id: 2, type: 'outlet', label: 'Outlet #2', leftIn: 60 / IN_TO_CM, bottomIn: 35 / IN_TO_CM, widthIn: 14 / IN_TO_CM, heightIn: 9 / IN_TO_CM },
+            ]
+          : [
+              { id: 1, type: 'window', label: 'Window #1', leftIn: 66, bottomIn: 34, widthIn: 36, heightIn: 46 },
+              { id: 2, type: 'outlet', label: 'Outlet #2', leftIn: 24, bottomIn: 14, widthIn: 4.5, heightIn: 5 },
+            ];
+        state.style = 'full'; state.edgeStyle = 'flush'; state.spacingMode = 'target';
+      }
+      setStyle(state.style);
+      setEdge(state.edgeStyle);
+      setSpacingMode(state.spacingMode);
+      syncAllInputsFromState();
+      renderObstaclesUI();
+      updateAll();
+    });
+  });
+
+  // Dynamic @page Letter vs A4 Print + Copy Cut List
+  document.getElementById('btn-print')!.addEventListener('click', () => {
+    let pageStyle = document.getElementById('dynamic-print-page');
+    if (!pageStyle) {
+      pageStyle = document.createElement('style');
+      pageStyle.id = 'dynamic-print-page';
+      document.head.appendChild(pageStyle);
+    }
+    pageStyle.textContent =
+      state.unit === 'metric'
+        ? '@page { size: A4 portrait; margin: 12mm; }'
+        : '@page { size: letter portrait; margin: 0.45in; }';
+    window.print();
+  });
+
+  // Smart Mobile Jump Bar: hide once user scrolls down to or past the blueprint so it never overlaps headings!
+  const mobJumpBar = document.querySelector('.mobile-jump-bar') as HTMLElement | null;
+  const bpAnchor = document.getElementById('blueprint-section');
+  if (mobJumpBar && bpAnchor && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const pastOrVisible = entry.isIntersecting || entry.boundingClientRect.top < 120;
+        mobJumpBar.style.opacity = pastOrVisible ? '0' : '1';
+        mobJumpBar.style.pointerEvents = pastOrVisible ? 'none' : 'auto';
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(bpAnchor);
+  }
+  document.getElementById('btn-copy')!.addEventListener('click', () => {
+    if (!latestRes) return;
+    const lines = [
+      `TapeMark DIY — Board & Batten Shop Plan`,
+      `Wall: ${formatDimension(latestRes.wallWidthIn, state.unit)} W × ${formatDimension(latestRes.wallHeightIn, state.unit)} H`,
+      `Exact Clear Gap: ${formatDimension(latestRes.clearGapIn, state.unit)} | Center-to-Center: ${formatDimension(latestRes.onCenterIn, state.unit)}`,
+      '',
+      `Lumber Shopping List (+${state.wastePct}% waste, separated by board width):`,
+      ...latestRes.lumberGroups.map(
+        (g) => `  - ${g.title} [${g.profileLabel}]: Buy ${g.best.boardsWithWaste} × ${g.best.label} (${g.best.totalStockUnits} ${g.best.unitLabel} total)`,
+      ),
+      '',
+      `Cumulative Tape Marks (Left Edge from ${state.unit === 'imperial' ? '0"' : '0 cm'} Left Corner):`,
+      ...latestRes.battens.map(
+        (b) => `  #${b.index}: ${formatDimension(b.leftIn, state.unit)} | Center: ${formatDimension(b.centerIn, state.unit)} | Cuts: ${formatSegmentsSummary(b.segments, state.unit)}`,
+      ),
+    ];
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      const btn = document.getElementById('btn-copy')!;
+      btn.textContent = 'Copied!';
+      setTimeout(() => {
+        btn.textContent = 'Copy Cut List';
+      }, 1500);
+    });
+  });
+
+  syncAllInputsFromState();
+  renderObstaclesUI();
+  updateAll();
+</script>
+
+<style>
+  .hidden { display: none !important; }
+  .stack-sm { display: flex; flex-direction: column; gap: 0.75rem; }
+  .stack-xs { display: flex; flex-direction: column; gap: 0.35rem; }
+  .print-header {
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #1c242b;
+  }
+  @media print {
+    .print-header { display: flex !important; }
+  }
+  .breadcrumb {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+  }
+  .tool-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .tool-header h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    letter-spacing: -0.025em;
+  }
+  .tool-subtitle {
+    margin: 0.35rem 0 0;
+    max-width: 660px;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+  .header-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 0.38rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .segmented.small .seg-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.9rem 0 1.2rem;
+  }
+  .preset-label {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 36px;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--blueprint);
+    background: var(--blueprint-soft);
+  }
+  .mobile-jump-bar {
+    display: none;
+  }
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .controls-col,
+  .output-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .output-col {
+    scroll-margin-top: 80px;
+  }
+  .control-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .control-card h2 {
+    margin: 0;
+    font-size: 0.96rem;
+    letter-spacing: -0.01em;
+  }
+  .card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .muted-xs {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+  .muted-sm {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+  .helper-hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  .field-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .divider-top {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap input {
+    width: 100%;
+    padding: 0.48rem 2rem 0.48rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+  .unit-suffix {
+    position: absolute;
+    right: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+  .toggle-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .toggle-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .toggle-card small {
+    font-weight: 400;
+    font-size: 0.72rem;
+  }
+  .toggle-card.active {
+    border-color: var(--blueprint);
+    background: var(--blueprint-soft);
+    color: var(--ink);
+  }
+  .batten-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.25fr;
+    gap: 0.4rem;
+  }
+  .batten-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.2rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .batten-btn.active {
+    border-color: var(--blueprint);
+    background: var(--blueprint-soft);
+    color: var(--ink);
+  }
+  .custom-batten-input {
+    height: 100%;
+    padding-right: 1.7rem !important;
+    font-size: 0.84rem !important;
+  }
+  .range-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .range-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 0.25rem;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--blueprint);
+  }
+  .obs-add-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .obs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .validation-banner {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    font-size: 0.82rem;
+  }
+  .validation-banner ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.15rem;
+  }
+  .collision-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    color: var(--warning-ink);
+    font-size: 0.86rem;
+  }
+  .opening-banner {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    color: var(--info-ink);
+    font-size: 0.84rem;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+  .kpi-card {
+    padding: 0.85rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kpi-label {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+  .kpi-val {
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+  .kpi-sub {
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+  }
+  .blueprint-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .blueprint-stage {
+    padding: 0.85rem;
+    background: var(--surface-alt);
+    overflow-x: auto;
+  }
+  .blueprint-wrap {
+    width: 100%;
+  }
+  .blueprint-wrap.wide-scroll {
+    min-width: 620px;
+  }
+  .table-panel {
+    padding: 1rem 1.15rem 1.25rem;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .table-panel h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    text-align: left;
+  }
+  .data-table th {
+    padding: 0.5rem 0.55rem;
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--ink-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.5rem 0.55rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .stock-section {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .stock-groups-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .print-mirror {
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid #cbd5e1;
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 960px) {
+    .workspace-grid {
+      grid-template-columns: 1fr;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .mobile-jump-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: sticky;
+      top: 60px;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-md);
+    }
+    .mobile-jump-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+    }
+    .mobile-jump-btn {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media print {
+    .workspace-grid {
+      display: block !important;
+    }
+    .blueprint-stage {
+      background: #ffffff !important;
+      padding: 0.4rem !important;
+    }
+    .blueprint-wrap.wide-scroll {
+      min-width: 0 !important;
+    }
+  }
+</style>
