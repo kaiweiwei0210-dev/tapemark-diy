@@ -18,6 +18,13 @@
 2. `git add _bridge/inbox/REQ-xxx.md && git commit -m "REQ-xxx: <標題>" && git push origin main`。
 3. 推完就等橋梁回報——橋梁有 git 輪詢，你一 push 它就自動接手。
 
+## 處理橋梁的提問（橋梁不會直接問老闆）
+橋梁有問題或待決事項時，**不會在本機問老闆**，而是寫進 `_bridge/outbox/`：
+- 綁在某張 REQ 的，放在該 `REQ-*-report.md` 的「待主管決策／待確認」段；
+- 獨立提問，放成 `_bridge/outbox/ASK-<編號>.md`。
+
+你（主管）每回合 pull 後讀到這些提問，**自行決定**：能定的就定（回一張新 REQ 給橋梁），真的需要老闆拍板的才上報老闆。
+
 ## 邊界
 - 需求與回報一律走 `_bridge/`（git）；不要繞過橋梁直接改分支或直接驅動分支 session。
 - `_bridge/` 只是協作用，不屬於網站內容，不要放進 `src/` 或 `public/`。

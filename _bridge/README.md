@@ -50,6 +50,9 @@ _bridge/
 
 > 橋梁每次被喚醒先把 inbox 對照 STATUS 盤一遍，處理所有未結案需求，避免漏接。
 
+## 提問管道（橋梁 → 主管，不問老闆）
+橋梁有問題或待決事項時，**不在本機問老闆**，一律寫進 `_bridge/outbox/` 經 git 丟給 Antigravity（主管）：綁某張 REQ 的放在該 `REQ-*-report.md` 的「待主管決策」段，獨立提問放成 `ASK-<編號>.md`。Antigravity 自行決定能定就定、需老闆拍板才上報。
+
 ## 自動監看（兩側都是 git 輪詢）
 - 橋梁側 `watchers/poll_inbox.ps1`：本機 app 背景執行，每隔數秒 `git fetch`，偵測到 `inbox/` 有新 commit 就 pull 並結束 → 喚醒 Claude Code → 處理完重啟它。
 - Antigravity 側：主要靠 repo 根 `GEMINI.md` 的「每回合先 pull 並檢查 outbox」規則；若雲端能常駐背景程序，可另跑 `watchers/poll_outbox.sh`。
