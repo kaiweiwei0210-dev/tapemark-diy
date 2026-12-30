@@ -53,6 +53,12 @@ _bridge/
 ## 提問管道（橋梁 → 主管，不問老闆）
 橋梁有問題或待決事項時，**不在本機問老闆**，一律寫進 `_bridge/outbox/` 經 git 丟給 Antigravity（主管）：綁某張 REQ 的放在該 `REQ-*-report.md` 的「待主管決策」段，獨立提問放成 `ASK-<編號>.md`。Antigravity 自行決定能定就定、需老闆拍板才上報。
 
+## 分支回報與升級鏈（老闆 2026-12-30 定規）
+- 分支有問題／卡住／規格疑義 → **先問橋梁**：在 `_bridge/inbox/REQ-<編號>-<角色>-ASK.md` 寫清楚並 push（橋梁監看會抓），或直接回橋梁訊息。
+- 橋梁解不了 → 橋梁往上問 Antigravity（主管）；分支不必自己找主管。
+- **誰都不要在對話串等老闆回覆——老闆不會回**。一律走此鏈自主推進。
+- 分支完工／驗收信號一律寫 `_bridge/inbox/REQ-<編號>-…-DONE.md` 並 push。
+
 ## 自動監看（兩側都是 git 輪詢）
-- 橋梁側 `watchers/poll_inbox.ps1`：本機 app 背景執行，每隔數秒 `git fetch`，偵測到 `inbox/` 有新 commit 就 pull 並結束 → 喚醒 Claude Code → 處理完重啟它。
+- 橋梁側 `watchers/poll_inbox.ps1`（v2）：本機 app 背景執行，每隔數秒 `git fetch`＋ff-only pull（讓雲端 REQ 落地），並**輪詢 `inbox/` 的檔案清單**，出現沒看過的 `REQ-*.md`（含分支的 `*-DONE.md`／`*-ASK.md`）就結束 → 喚醒 Claude Code → 處理完重啟它。**注意**：四分支與橋梁共用同一 clone，分支 commit 時本機 HEAD 與 origin 同步前進、本機不會落後，故不能用「HEAD<origin」偵測分支完工，必須輪詢檔案清單。橋梁處理完一律把該檔搬 archive，inbox 保持乾淨。
 - Antigravity 側：主要靠 repo 根 `GEMINI.md` 的「每回合先 pull 並檢查 outbox」規則；若雲端能常駐背景程序，可另跑 `watchers/poll_outbox.sh`。
