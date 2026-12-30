@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | REQ-001 | 橋梁通道連通性測試 | （橋梁自處理） | ✅ 完成 | outbox/REQ-001-report.md | 2026-12-30 |
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
+| REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發 | 計算器與 SVG 工程師 | 🔧 派工中（實作中） | （完工後產出） | 2026-12-30 |
 
-## 待老闆／主管決策
-- **Tool #4 方向**：研究員建議先做 A 案（櫥櫃鑽孔模板）。待拍板 → 開 REQ-003 派工給計算器工程師（需先啟動該分支）。
-- **規格檔已搬進 repo**：`docs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md`，供 Antigravity（主管）審閱後決定 A/B。
+## 進行中
+- **REQ-003**：規格已入庫 `docs/specs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md`；開發任務已派給計算器工程師分支、該分支已啟動實作中。完工後它會 push 程式並留完工信號，橋梁複核後產出 `outbox/REQ-003-report.md` 交 UI/UX 設計師驗收。
