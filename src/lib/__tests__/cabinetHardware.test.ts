@@ -550,6 +550,104 @@ describe('Tool #4: mutation-resistant regression net (REQ-004 QA3-9)', () => {
   });
 });
 
+describe('Tool #4: REQ-005 regression net additions (QA3-9 remaining holes)', () => {
+  const holeTriples = (t: { holes: Array<{ id: string; xIn: number; yIn: number }> }) =>
+    t.holes.map((h) => [h.id, round4(h.xIn), round4(h.yIn)]);
+
+  // ① Drawer top-rail / upper-third: exact template.holes + horizontalGuideYIn (top-ref drawer
+  //    branch — a Y-flip or a dropped stile-centering would move these; previously only centerYIn
+  //    was asserted, so the local template coords were unguarded).
+  it('drawer top-rail pull: exact template holes, top guide, centerline (catches top-rail Y)', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, mountSurface: 'drawer', hardwareType: 'pull', ccIn: 5,
+      faceWidthIn: 30, faceHeightIn: 11, stileWidthIn: 2.25, drawerVertical: 'top-rail',
+    }).template;
+    // rowY = 11 - 2.25/2 = 9.875 → fromTop 1.125 → localY = pad(0.5) + 1.125 = 1.625.
+    // centered: localX = xIn - 15 + tplW/2(3): holes at 12.5 / 17.5 → 0.5 / 5.5.
+    expect(holeTriples(t)).toEqual([
+      ['A', 0.5, 1.625],
+      ['B', 5.5, 1.625],
+    ]);
+    expect(t.horizontalGuideYIn).toBeCloseTo(0.5, 6); // top reference line
+    expect(t.verticalGuide).toEqual({ kind: 'centerline', xIn: 3 });
+  });
+
+  it('drawer upper-third pull: exact template holes + top guide (catches 2/3-height Y mutation)', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, mountSurface: 'drawer', hardwareType: 'pull', ccIn: 4,
+      faceWidthIn: 24, faceHeightIn: 9, drawerVertical: 'upper-third',
+    }).template;
+    // rowY = 2/3*9 = 6 → fromTop 3 → localY = 0.5 + 3 = 3.5. localX: holes 10/14 → 0.5/4.5.
+    expect(holeTriples(t)).toEqual([
+      ['A', 0.5, 3.5],
+      ['B', 4.5, 3.5],
+    ]);
+    expect(t.horizontalGuideYIn).toBeCloseTo(0.5, 6);
+    expect(t.verticalGuide).toEqual({ kind: 'centerline', xIn: 2.5 });
+  });
+
+  // ② Metric + LEFT/TOP reference door pull: exact face holes + holeReferenceX/Y. The existing
+  //    metric case used right/bottom refs; this covers the left-X (right hinge) AND top-Y (base
+  //    cabinet) branches together in metric, where a 0.5" x-offset or an edge-swap stays green.
+  it('metric door pull, left + top reference: exact holes & reference offsets', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, unit: 'metric', hingeSide: 'right', cabinetPosition: 'lower',
+      ccIn: 96 / IN_TO_MM, setbackXIn: 2.5, setbackYIn: 3,
+    });
+    expect(res.xReference).toBe('left');
+    expect(res.yReference).toBe('top');
+    const cc = 96 / IN_TO_MM; // 3.7795…
+    // left ref: both holes x = setbackX = 2.5. top ref (base): near hole 3 from top (y = 30-3 = 27),
+    // far hole one CC further in (y = 27 - cc).
+    expect(res.holes.map((h) => [round4(h.xIn), round4(h.yIn)])).toEqual([
+      [2.5, 27],
+      [2.5, round4(27 - cc)],
+    ]);
+    // holeReferenceX is measured from the LEFT edge (2.5), never the right edge (12.5).
+    for (const h of res.holes) {
+      expect(holeReferenceX(res, h)).toBeCloseTo(2.5, 6);
+      expect(holeReferenceX(res, h)).not.toBeCloseTo(h.fromRightIn, 6);
+    }
+    // holeReferenceY is from the TOP edge: A = 3, B = 3 + cc.
+    expect(holeReferenceY(res, res.holes[0])).toBeCloseTo(3, 6);
+    expect(holeReferenceY(res, res.holes[1])).toBeCloseTo(3 + cc, 6);
+  });
+
+  // ③ Vertical door pull (SIDE calibration layout) WITH a red band. The existing band test uses a
+  //    knob (TOP placement); this exercises the side-placement regionOffsetYIn/svgHeightIn branch,
+  //    plus two distinct warning cases (single wrapped critical; and two simultaneous criticals).
+  it('side-layout vertical door pull + red band: exact region offset & svg height', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, ccIn: 3, setbackXIn: 0.3, minEdgeSetbackIn: 0.5,
+    }).template;
+    expect(t.calibrationPlacement).toBe('side');
+    expect(t.criticalLines[0]).toBe('⚠ DO NOT DRILL until fixed:');
+    // One critical (too-close) → exactly ONE bullet; wrapped continuation lines are NOT re-bulleted.
+    expect(t.criticalLines.filter((l) => l.startsWith('\u2022 ')).length).toBe(1);
+    expect(t.criticalBandHeightIn).toBeCloseTo(0.8125, 6);
+    // SIDE layout: region pushed down by the band only (no top calibration band)…
+    expect(t.regionOffsetYIn).toBeCloseTo(0.8125, 6);
+    // …and svgHeight = band + template height (7) since tplH dominates the side column.
+    expect(t.svgHeightIn).toBeCloseTo(7.8125, 6);
+  });
+
+  it('two simultaneous criticals (off-face + Shaker panel) both reach the red band', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, doorStyle: 'shaker', faceWidthIn: 15, faceHeightIn: 10,
+      stileWidthIn: 2.25, ccIn: 9, setbackXIn: 5, setbackYIn: 3, minEdgeSetbackIn: 0.5,
+    });
+    expect(res.criticalWarnings.length).toBe(2);
+    expect(res.criticalWarnings.some((w) => /outside the face/i.test(w))).toBe(true);
+    expect(res.criticalWarnings.some((w) => /Shaker panel/i.test(w))).toBe(true);
+    const lines = res.template.criticalLines;
+    expect(lines[0]).toBe('⚠ DO NOT DRILL until fixed:');
+    // Both warnings are represented by their own bullet in the band.
+    expect(lines.filter((l) => l.startsWith('\u2022 ')).length).toBe(2);
+    expect(lines.join(' ')).toMatch(/outside the face/i);
+    expect(lines.join(' ')).toMatch(/Shaker panel/i);
+  });
+});
+
 describe('Tool #4: dual inch / mm coordinate formatting (CC trap-safe)', () => {
   it('shows both units with the selected system first and keeps them distinct', () => {
     expect(formatDualLength(3, 'imperial')).toBe('3" / 76.2 mm');

@@ -308,7 +308,7 @@ const jsonLd = [
       <h2 class="sr-only">Calculated Cabinet Hardware Drilling Template and Hole Coordinates</h2>
 
       <!-- Persistent live region (stays in the a11y tree so the first warning is announced, P7). -->
-      <div class="no-print" role="status" aria-live="polite">
+      <div class="no-print ch-live-region" role="status" aria-live="polite">
         <div id="ch-warnings" class="validation-banner hidden">
           <strong>Placement Notice</strong>
           <ul id="ch-warnings-list"></ul>
@@ -372,9 +372,9 @@ const jsonLd = [
              Persistent role=status wrapper so the first appearance is announced (P7). -->
         <div role="status" aria-live="polite">
           <div id="ch-template-toolarge" class="template-toolarge print-break-avoid hidden">
-            <strong>This template is larger than one sheet.</strong> A true 1:1 printout will not fit on{' '}
-            <span id="ch-toolarge-sheet">US Letter</span>, so the template is left off the printout. Drill from the{' '}
-            <strong>Hole Coordinates</strong> table below instead — measure each hole from the reference corner with a tape.
+            <strong>Too big to print at actual size on one sheet.</strong> At 1:1 this template is wider or taller than a single{' '}
+            <span id="ch-toolarge-sheet">US Letter</span> page, so it is left off the printout. Use the{' '}
+            <strong>Hole Coordinates</strong> table below — measure each hole from the reference corner with a tape.
           </div>
         </div>
         <div id="ch-template-stage" class="template-stage">
@@ -671,8 +671,12 @@ const jsonLd = [
       const cxPx = rx(t.verticalGuide.xIn);
       s += `<line x1="${cxPx.toFixed(1)}" y1="${ry(0).toFixed(1)}" x2="${cxPx.toFixed(1)}" y2="${ry(t.regionHeightIn).toFixed(1)}" stroke="#a34d2b" stroke-width="1.2" stroke-dasharray="5 3"/>`;
       const lbl = 'Align to drawer centerline';
-      const lx = clampLabelX(cxPx, (lbl.length * 5.4) / 2);
-      s += `<text x="${lx.toFixed(1)}" y="${(ry(0) + 13).toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="9.5" font-family="sans-serif" font-weight="600">${lbl}</text>`;
+      const lHalf = (lbl.length * 5.4) / 2;
+      const lx = clampLabelX(cxPx, lHalf);
+      const ly = ry(0) + 13;
+      // Mask the dashed centerline behind its own label so the line never runs through the text (B4).
+      s += `<rect x="${(lx - lHalf - 3).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="${(lHalf * 2 + 6).toFixed(1)}" height="13" fill="#ffffff"/>`;
+      s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="9.5" font-family="sans-serif" font-weight="600">${lbl}</text>`;
     } else {
       const vx = rx(t.verticalGuide.xIn);
       s += `<line x1="${vx.toFixed(1)}" y1="${ry(0).toFixed(1)}" x2="${vx.toFixed(1)}" y2="${ry(t.regionHeightIn).toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
@@ -683,7 +687,11 @@ const jsonLd = [
     const edgeLabel = res.mountSurface === 'door' ? 'Align to door corner' : `Align to ${horizOnTop ? 'top' : 'bottom'} edge`;
     const elHalf = (edgeLabel.length * 5.4) / 2;
     const elx = clampLabelX(rx(0) + 6 + elHalf, elHalf);
-    s += `<text x="${elx.toFixed(1)}" y="${(horizOnTop ? hy + 13 : hy - 6).toFixed(1)}" text-anchor="middle" fill="${guideColor}" font-size="9.5" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
+    const ely = horizOnTop ? hy + 13 : hy - 6;
+    // Mask the vertical reference line behind this label so (e.g. right-hinge) the guide does not
+    // strike through "Align to door corner" (B4). Offset from hy so the horizontal line stays clear.
+    s += `<rect x="${(elx - elHalf - 3).toFixed(1)}" y="${(ely - 10).toFixed(1)}" width="${(elHalf * 2 + 6).toFixed(1)}" height="13" fill="#ffffff"/>`;
+    s += `<text x="${elx.toFixed(1)}" y="${ely.toFixed(1)}" text-anchor="middle" fill="${guideColor}" font-size="9.5" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
 
     // Holes (bore circle = actual size, crosshair, center punch dot)
     const r = (res.boreDiameterIn / 2) * PX;
@@ -829,7 +837,14 @@ const jsonLd = [
     $('ch-cc-readout').textContent = state.hardwareType === 'pull' ? formatDualLength(res.spanIn, state.unit) : 'n/a (knob)';
 
     // Warnings + notes (screen-only live regions; written only when content changes).
-    writeListIfChanged('ch-warnings-list', 'ch-warnings', res.warnings);
+    // When the template is oversize, the dedicated "too large" banner (its own role=status)
+    // already announces it — drop the engine's duplicate oversize line here so two live regions
+    // don't read the same message (REQ-005 B2). Every other warning still shows.
+    const tooLarge = res.template.tooLargeForSheet;
+    const screenWarnings = tooLarge
+      ? res.warnings.filter((w) => !/larger than one .*sheet/i.test(w))
+      : res.warnings;
+    writeListIfChanged('ch-warnings-list', 'ch-warnings', screenWarnings);
     writeListIfChanged('ch-notes-list', 'ch-notes', res.notes);
 
     // CRITICAL summary box prints ONLY when the template is hidden (oversize). When the template
@@ -848,7 +863,10 @@ const jsonLd = [
       $('ch-kpi-cc').textContent = '—';
       $('ch-kpi-cc-sub').textContent = 'single hole';
     }
-    $('ch-kpi-bore').textContent = boreDualLabel(res.boreDiameterIn).split(' · ')[0];
+    // Bore KPI follows the active unit — metric mode shows the mm size, not the inch-only label
+    // (REQ-005 B3). boreDualLabel → "3/16" · 4.8 mm"; [0] = inch, [1] = mm.
+    const boreParts = boreDualLabel(res.boreDiameterIn).split(' · ');
+    $('ch-kpi-bore').textContent = state.unit === 'metric' ? boreParts[1] : boreParts[0];
     $('ch-kpi-bore-sub').textContent = res.screwSpec;
     $('ch-kpi-tpl').textContent = `${fmtTpl(res.templateWidthIn)} × ${fmtTpl(res.templateHeightIn)}`;
     const sheetName = state.unit === 'metric' ? 'A4' : 'US Letter';
@@ -875,7 +893,6 @@ const jsonLd = [
     // Oversize handling (A2): when the 1:1 template exceeds one sheet, surface a notice and
     // suppress the template on print (a shrunk printout would NOT be true 1:1).
     const tplCard = $('ch-template').closest('.blueprint-card');
-    const tooLarge = res.template.tooLargeForSheet;
     $('ch-template-toolarge').classList.toggle('hidden', !tooLarge);
     const sheetLabel = state.unit === 'metric' ? 'A4' : 'US Letter';
     if ($('ch-toolarge-sheet').textContent !== sheetLabel) $('ch-toolarge-sheet').textContent = sheetLabel;
@@ -908,8 +925,9 @@ const jsonLd = [
       )
       .join('');
 
-    // Supplies labels
-    $('ch-bit-label').textContent = boreDualLabel(res.boreDiameterIn).split(' · ')[0];
+    // Supplies labels — bit size also follows the active unit (REQ-005 B3).
+    const bitParts = boreDualLabel(res.boreDiameterIn).split(' · ');
+    $('ch-bit-label').textContent = state.unit === 'metric' ? bitParts[1] : bitParts[0];
     $('ch-screw-label').textContent = res.screwSpec;
 
     // Print summary + mirror
@@ -1250,6 +1268,15 @@ const jsonLd = [
   .stack-sm { display: flex; flex-direction: column; gap: 0.75rem; }
   .print-header { display: none; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 5px; margin-bottom: 8px; border-bottom: 1.5px solid #1c242b; }
   @media print { .print-header { display: flex !important; } }
+  /* Keep the print header's two columns from squeezing each other into ugly wraps (REQ-005 B3):
+     the title/note column takes the slack; the summary/date column wraps within its own width. */
+  .print-header > div:first-child { flex: 1 1 auto; min-width: 0; }
+  .print-header > div:last-child { flex: 0 1 auto; min-width: 0; max-width: 44%; }
+  /* The persistent role=status wrapper (P7) must not leave a 16px gap at the top of the output
+     column while empty. Collapse the parent flex gap with a negative margin — never display:none,
+     which would drop it from the a11y tree and regress P7 (REQ-005 B1). */
+  .ch-live-region { margin-bottom: -1rem; }
+  .ch-live-region:has(> :not(.hidden)) { margin-bottom: 0; }
   .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
   .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
   .tool-header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -0.025em; }
@@ -1325,6 +1352,11 @@ const jsonLd = [
     }
     .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
     .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  }
+  /* Tablet (761–960px) keeps the DESKTOP site header (~61px), not the ~126px mobile one, so the
+     sticky jump bar must dock just under it instead of leaving a tall gap (REQ-005 B4). */
+  @media (min-width: 761px) and (max-width: 960px) {
+    .mobile-jump-bar { top: 64px; }
   }
   .template-toolarge {
     padding: 0.7rem 1rem;

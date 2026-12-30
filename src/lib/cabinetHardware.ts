@@ -568,7 +568,12 @@ export function buildTemplateLayout(p: TemplateLayoutParams): TemplateLayout {
   if (p.criticalWarnings.length > 0) {
     criticalLines.push('\u26A0 DO NOT DRILL until fixed:');
     for (const w of p.criticalWarnings) {
-      for (const line of wrapText(w, critCharsPerLine)) criticalLines.push(`\u2022 ${line}`);
+      // One bullet per warning; continuation (wrapped) lines are indented to align under the
+      // text rather than re-bulleted, so a single long warning never reads as several separate
+      // items in the red band (REQ-005 D-polish). Line count is unchanged.
+      wrapText(w, critCharsPerLine).forEach((line, i) =>
+        criticalLines.push(i === 0 ? `\u2022 ${line}` : `  ${line}`),
+      );
     }
   }
   const criticalBandHeightIn =

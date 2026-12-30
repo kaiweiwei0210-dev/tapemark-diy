@@ -693,6 +693,18 @@ a:hover {
   border-bottom: 1px solid var(--border);
 }
 
+/* Narrow phones (≤420px): tighten the coordinate table so the Hole column isn't crushed and
+   the dual inch/mm values stay on one line (REQ-005 B4). */
+@media (max-width: 420px) {
+  .data-table {
+    font-size: 0.74rem;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.4rem 0.35rem;
+  }
+}
+
 /* Info note — in global.css so JS-injected <li> items get spacing (scoped styles would miss them). */
 .info-note {
   padding: 0.6rem 0.9rem;

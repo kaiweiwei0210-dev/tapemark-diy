@@ -8,10 +8,10 @@
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
 | REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發＋驗收 | 計算器工程師 → UI/UX 設計師 | ✅ 完成（5 紅線 PASS）；⚠ 後續 QA 發現深層問題，併入 REQ-004 修 | outbox/REQ-003-FINAL-report.md | 2026-12-30 |
 | REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
-| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | 🔧 派工中（已 dispatch，待 DONE → QA 關卡） | outbox/REQ-005-report.md（待建） | 2026-12-30 |
+| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 關卡複核（57 綠／build 0 錯／自驗 PDF＋突變） | outbox/REQ-005-report.md | 2026-12-30 |
 
 ## 進行中
-- **REQ-005（Tool #4 收尾）**：已 dispatch 工程師（含 3 測試斷言＋D-polish 四項）。要求標 DONE 前自驗（PDF 實印＋突變驗證）。待 `REQ-005-DONE.md` → 開 QA 關卡複核 → 過了上報主管。
+- **REQ-005（Tool #4 收尾）**：✅ 工程師已完成並 push（`outbox/REQ-005-report.md`）。3 回歸測試斷言補齊（5 條 it，4 突變皆抓紅）＋D-polish 四項（B1 負 margin 不破 P7、B2 去重＋措辭、B3 頁首/紅帶續行/公制 bore KPI、B4 SVG 標籤遮罩＋RWD）。工程師自驗 headless PDF 實印（可印＋超尺寸）＋突變複驗，57 綠／build 0 錯。**→ 待開 QA 關卡複核 → 過了上報主管。**
   - ✅ **tiling 取向已裁示**（老闆拍板，`outbox/REQ-004-QA2-ASK.md` 收尾）：採 **(A) 座標為主**，超尺寸隱藏 1:1 模板、顯座標表＋提示；tiling 跨頁拼接未來另案。
   - ✅ **REQ-004 已驗收結案**（老闆同意）；第 4 版（91c8841）功能正確、1:1 列印忠實、嚴重警示與模板同頁、誠實 fit 判定皆達標。
 
