@@ -7,7 +7,7 @@
 | REQ-001 | 橋梁通道連通性測試 | （橋梁自處理） | ✅ 完成 | outbox/REQ-001-report.md | 2026-12-30 |
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
 | REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發＋驗收 | 計算器工程師 → UI/UX 設計師 | ✅ 完成（5 紅線 PASS）；⚠ 後續 QA 發現深層問題，併入 REQ-004 修 | outbox/REQ-003-FINAL-report.md | 2026-12-30 |
-| REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | 🔁 第 2 輪 QA 未過，退回工程師修（第 3 版）；列印取向待主管裁示 | qa/REQ-004-QA2-FINDINGS.md | 2026-12-30 |
+| REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | 🔁 第 3 輪 QA：三大列印阻斷已清除，剩中度 polish＋測試漏洞，退回工程師修（第 4 版 收尾）；列印取向仍待主管裁示 | qa/REQ-004-QA3-FINDINGS.md | 2026-12-30 |
 
 ## 進行中
 - **REQ-004（第 2 輪 QA 退件）**：工程師第 2 版（`14c0307`）跑完第 2 輪 10-subagent QA，**未通過**。
@@ -19,3 +19,8 @@
   - ⚠ **列印取向**待主管裁示（`outbox/REQ-004-QA2-ASK.md`）：(A) 座標為主、超尺寸不強求 1:1；或 (B) 做 tiling 跨頁拼接。bug 修正不等裁示、已並行退工程師。
   - 註：工程師第 2 版 DONE 多處「宣稱已修但未達」（B1/C7/B3/C6-c/C8/E），已請其標 DONE 前自驗。
 - **REQ-004-DONE（第 2 版）** 已處理：QA 未過，不上報，退回工程師。
+- **REQ-004-DONE（第 3 版，0e2d03f）** 已處理：第 3 輪 10-subagent QA（4 份真實 PDF 實印）。
+  - ✅ **三個原始列印阻斷全部真修好**：A-print-1（紅帶畫進 SVG、250 組 0 失敗）、A-print-3（校準方塊 505 情境全 100%、@page 不按鈕也對）；另 B-svg-1、C-svg-2/3、A1/A3（10 萬組 0 回歸）、C6-c 對比(8.66:1)、C-units-1、C5、C-a11y-2、C-mobile-1、setback door-only 皆確認修好。
+  - 🟧 剩中度 polish（無真正阻斷，工具功能正確）：A-print-2 臨界過頁仍謊報(窄區間)、座標表跨頁斷/標題孤行、超寬告示空格(DONE 宣稱修實未修)、頁首寫死「1″ box」、純超尺寸仍印 CRITICAL 紅框、forced-colors 焦點、live-region 首次播報、drawer Top-Rail 欄不顯(DONE 宣稱修實未修)。
+  - 🟥 測試覆蓋漏洞：top-ref Y 翻轉/右鉸鏈 X 鏡像/公制孔位突變仍綠（非功能錯，引擎值已獨立驗正確；回歸網有洞＋DONE overclaim）。
+  - 完整清單 `qa/REQ-004-QA3-FINDINGS.md`，退回工程師修第 4 版（收尾）。連三版有 DONE overclaim，已要求標 DONE 前自驗。
