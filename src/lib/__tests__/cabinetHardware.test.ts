@@ -4,12 +4,17 @@ import {
   calculateCabinetHardware,
   buildTemplateLayout,
   formatDualLength,
+  holeReferenceX,
+  holeReferenceY,
+  holeCenterSide,
   CC_PRESETS_IMPERIAL_IN,
   CC_PRESETS_METRIC_MM,
   BORE_PRESETS,
   SCREW_SPEC,
   type CabinetHardwareInput,
 } from '../cabinetHardware';
+
+const round4 = (n: number): number => Math.round(n * 10000) / 10000;
 
 const BASE_DOOR_PULL: CabinetHardwareInput = {
   unit: 'imperial',
@@ -324,62 +329,141 @@ describe('Tool #4: per-hole reference offsets & drawer positions', () => {
     expect(BORE_PRESETS.map((b) => b.diameterIn)).toEqual([0.1875, 0.21875]);
     expect(SCREW_SPEC).toBe('#8-32 UNC');
   });
+
+  it('a NaN dimension is clamped to a finite value AND warned about', () => {
+    const res = calculateCabinetHardware({ ...BASE_DOOR_PULL, ccIn: NaN });
+    expect(Number.isFinite(res.ccIn)).toBe(true);
+    expect(res.warnings.some((w) => /center-to-center was not a valid number/i.test(w))).toBe(true);
+    // and the resulting holes are still real numbers (no NaN leaking into the template)
+    expect(res.template.holes.every((h) => Number.isFinite(h.xIn) && Number.isFinite(h.yIn))).toBe(true);
+  });
 });
 
-describe('Tool #4: 1:1 template layout geometry (REQ-004 C4)', () => {
-  it('positions holes inside the template region and exposes guides + CC dimension', () => {
-    const res = calculateCabinetHardware(BASE_DOOR_PULL);
-    const t = res.template;
-    expect(t.holes.length).toBe(2);
-    for (const h of t.holes) {
-      expect(h.xIn).toBeGreaterThanOrEqual(0);
-      expect(h.xIn).toBeLessThanOrEqual(t.regionWidthIn);
-      expect(h.yIn).toBeGreaterThanOrEqual(0);
-      expect(h.yIn).toBeLessThanOrEqual(t.regionHeightIn);
-    }
-    // vertical pull → the two template holes are CC apart vertically
-    expect(t.ccDimension).not.toBeNull();
-    expect(Math.abs(t.ccDimension!.y1In - t.ccDimension!.y2In)).toBeCloseTo(res.spanIn, 6);
-    // calibration column sits left of the region (no overlap, no top band)
-    expect(t.regionOffsetXIn).toBeGreaterThan(t.calibrationBoxIn);
-    expect(t.calibrationBoxIn).toBeCloseTo(1, 6); // imperial 1"
+describe('Tool #4: 1:1 template layout geometry — EXACT values (REQ-004 C4 / C-test-1)', () => {
+  // These assert precise numbers so a Y-flip, X-mirror, hole collapse, guide reset, pad change,
+  // bad height formula or wrong calibration-column width is caught (QA mutation review).
+  it('door vertical pull: side calibration, exact region/guide/hole coords', () => {
+    const t = calculateCabinetHardware(BASE_DOOR_PULL).template;
+    expect(t.calibrationPlacement).toBe('side');
+    expect(t.regionWidthIn).toBeCloseTo(3.5, 6);
+    expect(t.regionHeightIn).toBeCloseTo(7, 6);
+    expect(t.svgWidthIn).toBeCloseTo(4.85, 6); // tplW 3.5 + side column (1 + 0.35)
+    expect(t.svgHeightIn).toBeCloseTo(7, 6); // no top band, no critical band
+    expect(t.regionOffsetXIn).toBeCloseTo(1.35, 6);
+    expect(t.regionOffsetYIn).toBeCloseTo(0, 6);
+    expect(t.verticalGuide).toEqual({ kind: 'edge', xIn: 3 });
+    expect(t.horizontalGuideYIn).toBeCloseTo(6.5, 6);
+    expect(t.calibrationBoxIn).toBeCloseTo(1, 6);
+    // Upper hole at region-top (y small), lower hole 3" (=CC) below it — NOT flipped/mirrored.
+    expect(t.holes.map((h) => [h.id, round4(h.xIn), round4(h.yIn)])).toEqual([
+      ['A', 0.5, 0.5],
+      ['B', 0.5, 3.5],
+    ]);
+    expect(t.criticalLines).toEqual([]);
+    expect(t.criticalBandHeightIn).toBe(0);
   });
 
-  it('uses a 50 mm calibration box and A4 fit in metric', () => {
-    const res = calculateCabinetHardware({ ...BASE_DOOR_PULL, unit: 'metric', ccIn: 128 / IN_TO_MM });
-    expect(res.template.calibrationBoxIn).toBeCloseTo(50 / IN_TO_MM, 6);
-    expect(res.template.printOrientation).not.toBe('none');
+  it('drawer centered pull: TOP calibration band keeps it portrait, exact coords', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, mountSurface: 'drawer', ccIn: 5, faceWidthIn: 24, faceHeightIn: 6, drawerVertical: 'center',
+    }).template;
+    expect(t.calibrationPlacement).toBe('top');
+    expect(t.svgWidthIn).toBeCloseTo(6, 6); // tplW (5 + 1) with box fitting under it
+    expect(t.svgHeightIn).toBeCloseTo(5.87, 6); // tplH 4 + top band 1.87
+    expect(t.regionOffsetXIn).toBeCloseTo(0, 6);
+    expect(t.regionOffsetYIn).toBeCloseTo(1.87, 6);
+    expect(t.verticalGuide).toEqual({ kind: 'centerline', xIn: 3 });
+    // two holes 5" apart, NOT collapsed to one point
+    expect(t.holes.map((h) => round4(h.xIn))).toEqual([0.5, 5.5]);
+    expect(t.holes.every((h) => round4(h.yIn) === 0.5)).toBe(true);
+    expect(t.printOrientation).toBe('portrait');
   });
 
-  it('flags portrait fit for a normal pull and none for an 18" appliance pull', () => {
-    const normal = calculateCabinetHardware(BASE_DOOR_PULL);
-    expect(normal.template.printOrientation).toBe('portrait');
+  it('metric drawer centered pull stays portrait (top band, 50 mm box) — escalation #2', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, unit: 'metric', mountSurface: 'drawer', ccIn: 128 / IN_TO_MM,
+      faceWidthIn: 24, faceHeightIn: 6, drawerVertical: 'center',
+    }).template;
+    expect(t.calibrationBoxIn).toBeCloseTo(50 / IN_TO_MM, 6);
+    expect(t.calibrationPlacement).toBe('top');
+    expect(t.printOrientation).toBe('portrait');
+    expect(round4(t.svgWidthIn)).toBeCloseTo(6.0394, 3);
+  });
+
+  it('honest fit: 18" appliance pull is none; a critical error embeds a red band', () => {
     const appliance = calculateCabinetHardware({
-      ...BASE_DOOR_PULL,
-      mountSurface: 'drawer',
-      hardwareType: 'pull',
-      ccIn: 18,
-      faceWidthIn: 36,
-      faceHeightIn: 8,
-      drawerVertical: 'center',
-    });
-    expect(appliance.template.tooLargeForSheet).toBe(true);
+      ...BASE_DOOR_PULL, mountSurface: 'drawer', ccIn: 18, faceWidthIn: 36, faceHeightIn: 8, drawerVertical: 'center',
+    }).template;
+    expect(appliance.printOrientation).toBe('none');
+    expect(appliance.tooLargeForSheet).toBe(true);
+
+    // A placement error contributes an in-SVG critical band (heading + ≥1 wrapped line).
+    const edgeErr = calculateCabinetHardware({ ...BASE_DOOR_PULL, setbackXIn: 0.3 }).template;
+    expect(edgeErr.criticalLines.length).toBeGreaterThanOrEqual(2);
+    expect(edgeErr.criticalLines[0]).toMatch(/DO NOT DRILL/);
+    expect(edgeErr.criticalBandHeightIn).toBeGreaterThan(0);
   });
 
-  it('buildTemplateLayout is a pure function of its params', () => {
+  it('landscape branch: a pull too tall for portrait but fitting sideways reports landscape', () => {
+    // Wide horizontal drawer pull: short height, width needs the long page edge.
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, mountSurface: 'drawer', ccIn: 8, faceWidthIn: 30, faceHeightIn: 6, drawerVertical: 'center',
+    }).template;
+    // svg width ~9.35 exceeds portrait 7.6 but fits landscape 10.1
+    expect(t.fitsPortrait).toBe(false);
+    expect(t.fitsLandscape).toBe(true);
+    expect(t.printOrientation).toBe('landscape');
+  });
+
+  it('buildTemplateLayout is pure AND its output changes when a param changes (not tautological)', () => {
     const res = calculateCabinetHardware(BASE_DOOR_PULL);
-    const again = buildTemplateLayout({
-      unit: res.unit,
-      mountSurface: res.mountSurface,
-      hardwareType: res.hardwareType,
-      xReference: res.xReference,
-      yReference: res.yReference,
-      faceWidthIn: res.faceWidthIn,
-      templateWidthIn: res.templateWidthIn,
-      templateHeightIn: res.templateHeightIn,
-      holes: res.holes,
+    const params = {
+      unit: res.unit, xReference: res.xReference, yReference: res.yReference,
+      faceWidthIn: res.faceWidthIn, templateWidthIn: res.templateWidthIn,
+      templateHeightIn: res.templateHeightIn, holes: res.holes, criticalWarnings: res.criticalWarnings,
+    };
+    expect(buildTemplateLayout(params)).toEqual(res.template);
+    // Flipping the Y reference must move the holes — proves assertions aren't self-comparing.
+    const flipped = buildTemplateLayout({ ...params, yReference: res.yReference === 'top' ? 'bottom' : 'top' });
+    expect(flipped.holes[0].yIn).not.toBeCloseTo(res.template.holes[0].yIn, 4);
+  });
+});
+
+describe('Tool #4: A3 reference-corner offset logic (C-test-2 regression)', () => {
+  it('door hole: distance is from the near (reference) edge, not the far edge', () => {
+    const res = calculateCabinetHardware(BASE_DOOR_PULL); // hinge left → xRef right, upper → yRef bottom
+    expect(res.xReference).toBe('right');
+    expect(res.yReference).toBe('bottom');
+    const upper = res.holes.find((h) => h.id === 'A')!;
+    // from the RIGHT edge = fromRightIn (2.5), NOT fromLeftIn (12.5)
+    expect(holeReferenceX(res, upper)).toBeCloseTo(upper.fromRightIn, 6);
+    expect(holeReferenceX(res, upper)).toBeCloseTo(2.5, 6);
+    expect(holeReferenceX(res, upper)).not.toBeCloseTo(upper.fromLeftIn, 6);
+    // from the BOTTOM edge = fromBottomIn (6), NOT fromTopIn
+    expect(holeReferenceY(res, upper)).toBeCloseTo(6, 6);
+    expect(holeCenterSide(res, upper)).toBe('');
+  });
+
+  it('centered drawer: distance from centerline with L/R side', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, mountSurface: 'drawer', ccIn: 5, faceWidthIn: 24, drawerVertical: 'center',
     });
-    expect(again).toEqual(res.template);
+    const [a, b] = res.holes;
+    expect(holeReferenceX(res, a)).toBeCloseTo(2.5, 6); // |9.5 - 12|
+    expect(holeCenterSide(res, a)).toBe('L');
+    expect(holeReferenceX(res, b)).toBeCloseTo(2.5, 6);
+    expect(holeCenterSide(res, b)).toBe('R');
+  });
+
+  it('off-face hole returns null (shown as "outside face", never negative)', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, pullOrientation: 'horizontal', ccIn: 18, faceWidthIn: 15,
+    });
+    const off = res.holes.find((h) => h.offFace)!;
+    expect(off).toBeDefined();
+    expect(holeReferenceX(res, off)).toBeNull();
+    expect(holeReferenceY(res, off)).toBeNull();
+    expect(holeCenterSide(res, off)).toBe('');
   });
 });
 
@@ -395,5 +479,7 @@ describe('Tool #4: dual inch / mm coordinate formatting (CC trap-safe)', () => {
     expect(formatDualLength(1, 'imperial')).toBe('1" / 25.4 mm');
     expect(formatDualLength(0.25, 'imperial')).toBe('1/4" / 6.4 mm'); // 0.25*25.4=6.35→6.4
     expect(formatDualLength(-0.5, 'imperial')).toBe('-1/2" / -12.7 mm');
+    // rounds inches to the nearest 1/16 and mm to 0.1: 2.53" → 2 1/2" (40.48→40/16) & 64.3 mm
+    expect(formatDualLength(2.53, 'imperial')).toBe('2 1/2" / 64.3 mm');
   });
 });

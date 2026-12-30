@@ -104,6 +104,12 @@ export interface TemplateLayout {
   /** Top-left origin of the calibration box within the SVG (in). */
   calibrationOriginXIn: number;
   calibrationOriginYIn: number;
+  /** Where the calibration box sits: a side column (tall templates) or a top band (wide ones). */
+  calibrationPlacement: 'side' | 'top';
+  /** Pre-wrapped CRITICAL lines drawn as a red band INSIDE the SVG (inseparable from the
+   *  template on print); empty when there is no severe error. Includes the heading line. */
+  criticalLines: string[];
+  criticalBandHeightIn: number;
   regionWidthIn: number;
   regionHeightIn: number;
   svgWidthIn: number;
@@ -212,8 +218,11 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
   clampNote(input.faceHeightIn, faceHeightIn, 'Face height');
   if (hardwareType === 'pull') clampNote(input.ccIn, ccIn, 'Center-to-center');
   clampNote(input.boreDiameterIn, boreDiameterIn, 'Bore diameter');
-  clampNote(input.setbackXIn, setbackXIn, 'Side-edge setback');
-  clampNote(input.setbackYIn, setbackYIn, 'Near-edge setback');
+  // Setbacks only apply to doors; don't warn about clamping fields the drawer UI hides.
+  if (mountSurface === 'door') {
+    clampNote(input.setbackXIn, setbackXIn, 'Side-edge setback');
+    clampNote(input.setbackYIn, setbackYIn, 'Near-edge setback');
+  }
   clampNote(input.minEdgeSetbackIn, minEdgeSetbackIn, 'Minimum edge clearance');
   if (doorStyle === 'shaker' || (mountSurface === 'drawer' && input.drawerVertical === 'top-rail')) {
     clampNote(input.stileWidthIn, stileWidthIn, 'Stile / rail width');
@@ -393,14 +402,13 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
   // accounts for the calibration band + page header (fixes the over-optimistic "fits" check).
   const template = buildTemplateLayout({
     unit,
-    mountSurface,
-    hardwareType,
     xReference,
     yReference,
     faceWidthIn,
     templateWidthIn,
     templateHeightIn,
     holes,
+    criticalWarnings,
   });
 
   const pageName = unit === 'metric' ? 'A4' : 'US Letter';
@@ -438,8 +446,9 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
   // ---- Standing notes ----
   notes.push(`Drill the door/drawer face clearance holes with a ${boreLabel(boreDiameterIn)} bit for ${SCREW_SPEC} machine screws.`);
   notes.push('Back the face with a scrap board and slow the drill before breaking through to prevent tear-out.');
-  if (mountSurface === 'door' && doorStyle === 'shaker') {
-    notes.push(`On Shaker doors, center the hardware on the ${roundIn(stileWidthIn)}" stile for the cleanest look.`);
+  if (doorStyle === 'shaker') {
+    const where = mountSurface === 'door' ? 'Shaker doors' : 'Shaker drawer fronts';
+    notes.push(`On ${where}, center the hardware on the ${formatDualLength(stileWidthIn, unit)} stile/rail for the cleanest look.`);
   }
 
   return {
@@ -480,14 +489,14 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
 
 interface TemplateLayoutParams {
   unit: UnitSystem;
-  mountSurface: MountSurface;
-  hardwareType: HardwareType;
   xReference: 'left' | 'right' | 'center';
   yReference: 'top' | 'bottom';
   faceWidthIn: number;
   templateWidthIn: number;
   templateHeightIn: number;
   holes: DrillHole[];
+  /** Severe placement errors to draw as an in-SVG red band (so they print with the template). */
+  criticalWarnings: string[];
 }
 
 /**
@@ -526,27 +535,63 @@ export function buildTemplateLayout(p: TemplateLayoutParams): TemplateLayout {
       ? { x1In: holes[0].xIn, y1In: holes[0].yIn, x2In: holes[1].xIn, y2In: holes[1].yIn }
       : null;
 
-  // Calibration box lives in its OWN left-hand column (not a top band), so it never overlaps
-  // the template region and adds no height — keeping normal corner pulls within one sheet.
+  // ---- Calibration box: adaptive placement ----
+  // Tall templates (door pulls) → a SIDE column keeps the sheet short; wide templates
+  // (drawer pulls) → a TOP band keeps the sheet narrow. This keeps common sizes on one
+  // portrait page instead of forcing landscape.
   const calibrationBoxIn = p.unit === 'metric' ? 50 / IN_TO_MM : 1;
-  const calibrationOriginXIn = 0.1;
-  const calibrationOriginYIn = 0.25;
-  const calibLabelHeightIn = 0.5; // two label lines beneath the box
-  const calibColumnWidthIn = calibrationBoxIn + 0.35; // box + gap to template region
-  const calibColumnHeightIn = calibrationOriginYIn + calibrationBoxIn + calibLabelHeightIn;
+  const calibLabelHeightIn = 0.42; // two short label lines beneath the box
+  const calibrationPlacement: 'side' | 'top' = tplW >= tplH ? 'top' : 'side';
 
-  const svgWidthIn = tplW + calibColumnWidthIn;
-  const svgHeightIn = Math.max(tplH, calibColumnHeightIn);
-  const regionOffsetXIn = calibColumnWidthIn;
-  const regionOffsetYIn = Math.max(0, (svgHeightIn - tplH) / 2);
+  let baseWidthIn: number;
+  let regionOffsetXIn: number;
+  let calibTopBandIn: number; // extra height stacked ABOVE the region (top placement)
+  if (calibrationPlacement === 'side') {
+    const colW = calibrationBoxIn + 0.35;
+    baseWidthIn = tplW + colW;
+    regionOffsetXIn = colW;
+    calibTopBandIn = 0;
+  } else {
+    baseWidthIn = Math.max(tplW, calibrationBoxIn + 0.5);
+    regionOffsetXIn = (baseWidthIn - tplW) / 2;
+    calibTopBandIn = 0.25 + calibrationBoxIn + calibLabelHeightIn + 0.2;
+  }
+  // Guarantee room for the longest in-SVG alignment label so it is never clipped (C-svg-3).
+  const svgWidthIn = Math.max(baseWidthIn, 3.0);
 
-  // Fit test includes the calibration column AND the printed page header (the previous check
-  // ignored both, so it falsely claimed oversize templates fit).
+  // ---- CRITICAL band drawn inside the SVG (inseparable from the template on print) ----
+  const critCharsPerLine = Math.max(16, Math.floor((svgWidthIn * PX_PER_IN - 18) / CRIT_CHAR_W_PX));
+  const criticalLines: string[] = [];
+  if (p.criticalWarnings.length > 0) {
+    criticalLines.push('\u26A0 DO NOT DRILL until fixed:');
+    for (const w of p.criticalWarnings) {
+      for (const line of wrapText(w, critCharsPerLine)) criticalLines.push(`\u2022 ${line}`);
+    }
+  }
+  const criticalBandHeightIn =
+    criticalLines.length > 0
+      ? (10 + criticalLines.length * CRIT_LINE_H_PX + 8) / PX_PER_IN
+      : 0;
+
+  // Calibration box origin sits below the critical band; the region sits below both.
+  const calibrationOriginXIn = calibrationPlacement === 'side' ? 0.1 : 0.1;
+  const calibrationOriginYIn = criticalBandHeightIn + 0.25;
+  const regionOffsetYIn = criticalBandHeightIn + calibTopBandIn;
+
+  const sideColHeightIn = 0.25 + calibrationBoxIn + calibLabelHeightIn;
+  const svgHeightIn =
+    calibrationPlacement === 'side'
+      ? criticalBandHeightIn + Math.max(tplH, sideColHeightIn)
+      : regionOffsetYIn + tplH;
+
+  // ---- Honest fit ----
+  // Non-SVG print chrome: a compact print header (title + "print at 100%" note). The calibration
+  // note and the critical box now live INSIDE the SVG, so they are already in svgHeightIn.
+  // Width chrome: the page container padding + card border the SVG sits inside (~0.35").
   const pageW = p.unit === 'metric' ? A4_PRINT_WIDTH_IN : LETTER_PRINT_WIDTH_IN;
   const pageH = p.unit === 'metric' ? A4_PRINT_HEIGHT_IN : LETTER_PRINT_HEIGHT_IN;
-  const HEADER_ALLOWANCE_IN = 0.55;
-  const contentW = svgWidthIn;
-  const contentH = svgHeightIn + HEADER_ALLOWANCE_IN;
+  const contentW = svgWidthIn + PRINT_WIDTH_CHROME_IN;
+  const contentH = svgHeightIn + PRINT_HEADER_ALLOWANCE_IN;
   const fitsPortrait = contentW <= pageW && contentH <= pageH;
   const fitsLandscape = contentW <= pageH && contentH <= pageW;
   const printOrientation: 'portrait' | 'landscape' | 'none' = fitsPortrait
@@ -559,6 +604,9 @@ export function buildTemplateLayout(p: TemplateLayoutParams): TemplateLayout {
     calibrationBoxIn,
     calibrationOriginXIn,
     calibrationOriginYIn,
+    calibrationPlacement,
+    criticalLines,
+    criticalBandHeightIn,
     regionWidthIn: tplW,
     regionHeightIn: tplH,
     svgWidthIn,
@@ -576,8 +624,63 @@ export function buildTemplateLayout(p: TemplateLayoutParams): TemplateLayout {
   };
 }
 
-function roundIn(inches: number): string {
-  return (Math.round(inches * 16) / 16).toString();
+// Rendering constants shared by the fit model and the page (96 CSS px per inch = true 1:1).
+const PX_PER_IN = 96;
+const CRIT_CHAR_W_PX = 6.3; // ~11px monospace advance
+const CRIT_LINE_H_PX = 15;
+// Compact print header (title block + "print at 100%" line) measured at ~0.8"; the calibration
+// note and critical box are inside the SVG, so they are NOT part of this allowance.
+const PRINT_HEADER_ALLOWANCE_IN = 0.85;
+// Horizontal chrome around the SVG on print: .container padding + card border.
+const PRINT_WIDTH_CHROME_IN = 0.35;
+
+/**
+ * A3 reference-corner coordinate logic (shared by the page's table / print / copy views and
+ * unit tests). Returns the distance from the active X/Y reference edge, or null when the hole
+ * is off the face (the caller shows "outside face", never a negative number).
+ */
+export function holeReferenceX(
+  r: Pick<CabinetHardwareResult, 'xReference' | 'faceWidthIn'>,
+  h: DrillHole,
+): number | null {
+  if (h.offFace) return null;
+  if (r.xReference === 'center') return Math.abs(h.xIn - r.faceWidthIn / 2);
+  return r.xReference === 'right' ? h.fromRightIn : h.fromLeftIn;
+}
+export function holeReferenceY(
+  r: Pick<CabinetHardwareResult, 'yReference'>,
+  h: DrillHole,
+): number | null {
+  if (h.offFace) return null;
+  return r.yReference === 'top' ? h.fromTopIn : h.fromBottomIn;
+}
+/** For a centered drawer hole, which side of the centerline it sits on ('' when centered/off-face). */
+export function holeCenterSide(
+  r: Pick<CabinetHardwareResult, 'xReference' | 'faceWidthIn'>,
+  h: DrillHole,
+): '' | 'L' | 'R' {
+  if (r.xReference !== 'center' || h.offFace) return '';
+  const d = h.xIn - r.faceWidthIn / 2;
+  return Math.abs(d) < 1e-6 ? '' : d > 0 ? 'R' : 'L';
+}
+
+/** Greedy word-wrap to a maximum character count per line (for in-SVG warning text). */
+function wrapText(text: string, maxChars: number): string[] {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    if (cur === '') {
+      cur = w;
+    } else if ((cur + ' ' + w).length <= maxChars) {
+      cur += ' ' + w;
+    } else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
 }
 
 function boreLabel(diameterIn: number): string {

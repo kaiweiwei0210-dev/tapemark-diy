@@ -693,6 +693,23 @@ a:hover {
   border-bottom: 1px solid var(--border);
 }
 
+/* Info note — in global.css so JS-injected <li> items get spacing (scoped styles would miss them). */
+.info-note {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+.info-note ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.info-note li + li {
+  margin-top: 0.25rem;
+}
+
 /* Print-only CRITICAL placement-error summary (Tool #4). Hidden on screen via .print-only;
    JS toggles .hidden so it prints ONLY when a severe placement error exists. */
 .print-critical {

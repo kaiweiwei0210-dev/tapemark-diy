@@ -62,15 +62,13 @@ const jsonLd = [
   canonicalPath="/tools/cabinet-hardware-drilling-template/"
   jsonLd={jsonLd}
 >
-  <!-- Print-Only Title Block -->
+  <!-- Print-Only Title Block (compact: the fit model budgets ~0.85" for this) -->
   <div class="print-only print-header">
     <div>
-      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #58636e;">
-        TapeMark DIY · 1:1 Cabinet Hardware Drilling Template
-      </div>
-      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Knob &amp; Pull Hole Template</div>
+      <div style="font-size: 14px; font-weight: 700; line-height: 1.1;">TapeMark DIY · Cabinet Hardware Drilling Template</div>
+      <div class="mono" style="font-size: 10px; color: #a34d2b; font-weight: 700;">PRINT AT 100% / ACTUAL SIZE — turn off “Fit to Page”, then verify the 1″ box below</div>
     </div>
-    <div class="mono" style="text-align: right; font-size: 11px; color: #58636e;">
+    <div class="mono" style="text-align: right; font-size: 10px; color: #58636e;">
       <div id="ch-print-summary">—</div>
       <div id="ch-print-date">Generated locally</div>
     </div>
@@ -359,8 +357,8 @@ const jsonLd = [
           <strong style="font-size: 0.85rem;">1:1 Printable Drilling Template</strong>
           <span class="mono muted-xs">Print at 100% — verify the calibration box</span>
         </div>
-        <div class="template-calibration-note">
-          <strong>Before you drill:</strong> print this page at <strong>100% / Actual Size</strong> (turn off “Fit to Page”), then measure the calibration box with a tape — it must read exactly <span id="ch-calib-text">1 inch / 25.4 mm</span>.
+        <div class="template-calibration-note no-print">
+          <strong>Before you drill:</strong> print this page at <strong>100% / Actual Size</strong> (turn off “Fit to Page”), then measure the calibration box with a tape — it must read exactly <span id="ch-calib-text">1 inch / 25.4 mm</span>. (The printed sheet carries its own calibration box and instructions.)
         </div>
         <!-- CRITICAL placement-error summary — prints with the template so it can't be missed -->
         <div id="ch-print-critical" class="print-only print-critical print-break-avoid hidden" role="alert">
@@ -368,10 +366,10 @@ const jsonLd = [
           <ul id="ch-print-critical-list"></ul>
         </div>
         <!-- Shown (print + screen) only when the 1:1 template is larger than one sheet -->
-        <div id="ch-template-toolarge" class="template-toolarge print-break-avoid hidden" role="alert">
+        <div id="ch-template-toolarge" class="template-toolarge print-break-avoid hidden" role="status" aria-live="polite">
           <strong>This template is larger than one sheet.</strong> A true 1:1 printout will not fit on
-          <span id="ch-toolarge-sheet">US Letter</span>. Drill from the <strong>Hole Coordinates</strong> table
-          below instead — measure each hole from the reference corner with a tape.
+          <span id="ch-toolarge-sheet">US Letter</span>, so the template is left off the printout. Drill from the
+          <strong>Hole Coordinates</strong> table below instead — measure each hole from the reference corner with a tape.
         </div>
         <div id="ch-template-stage" class="template-stage">
           <div id="ch-template" class="blueprint-wrap"></div>
@@ -465,6 +463,9 @@ const jsonLd = [
   import {
     calculateCabinetHardware,
     formatDualLength,
+    holeReferenceX,
+    holeReferenceY,
+    holeCenterSide,
     CC_PRESETS_IMPERIAL_IN,
     CC_PRESETS_METRIC_MM,
     BORE_PRESETS,
@@ -584,9 +585,13 @@ const jsonLd = [
       let mx = (ax + bx) / 2;
       let my = (ay + by) / 2;
       if (isVertical) {
-        mx = Math.min(x0 + drawW - pw / 2 - 2, (ax + bx) / 2 + pw / 2 + 8); // push right of the line
+        // Offset to whichever side of the hole line has room (holes near the right edge →
+        // push LEFT, not right where Math.min would clamp the box back over the holes). (B-svg-1)
+        const lineX = (ax + bx) / 2;
+        mx = lineX < svgW / 2 ? lineX + pw / 2 + 10 : lineX - pw / 2 - 10;
+        mx = Math.max(pw / 2 + 2, Math.min(svgW - pw / 2 - 2, mx));
       } else {
-        my = (ay + by) / 2 - 16; // push above the line
+        my = (ay + by) / 2 - 16; // horizontal pull → push above the line
       }
       s += `<rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${pw.toFixed(1)}" height="16" rx="3" fill="#ffffff" stroke="#1f4e79" stroke-width="0.7"/>`;
       s += `<text x="${mx.toFixed(1)}" y="${(my + 3).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="9.5" font-family="monospace" font-weight="700">${lbl}</text>`;
@@ -614,6 +619,10 @@ const jsonLd = [
       : `${(inches * IN_TO_CM).toFixed(1)} cm`;
   }
 
+  function escapeXml(s: string): string {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
   // ---------- 1:1 Printable template (true physical px; ALL geometry from the engine) ----------
   function renderTemplate(res: CabinetHardwareResult): string {
     const t = res.template;
@@ -625,22 +634,39 @@ const jsonLd = [
 
     let s = `<svg class="template-svg" width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Actual size 1 to 1 cabinet hardware drilling template">`;
 
-    // Calibration box in its own left column, with two label lines beneath (never clipped).
+    // CRITICAL band — drawn INSIDE the SVG so it is inseparable from the template on print.
+    if (t.criticalLines.length > 0) {
+      const bandH = t.criticalBandHeightIn * PX;
+      s += `<rect x="0" y="0" width="${W.toFixed(0)}" height="${bandH.toFixed(1)}" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>`;
+      let ty = 10 + 11;
+      t.criticalLines.forEach((line, i) => {
+        const heading = i === 0;
+        s += `<text x="9" y="${ty.toFixed(1)}" fill="#8a1f14" font-size="11" font-family="${heading ? 'sans-serif' : 'monospace'}" font-weight="${heading ? '800' : '600'}">${escapeXml(line)}</text>`;
+        ty += 15;
+      });
+    }
+
+    // Calibration box (side column or top band — origin supplied by the engine), labels beneath.
     const bx = t.calibrationOriginXIn * PX, by = t.calibrationOriginYIn * PX, bs = t.calibrationBoxIn * PX;
     s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" fill="none" stroke="#a34d2b" stroke-width="1.5"/>`;
     const calLabel = state.unit === 'metric' ? '50 mm (1.97")' : '1 inch (25.4 mm)';
-    s += `<text x="${bx.toFixed(1)}" y="${(by + bs + 14).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">= ${calLabel}</text>`;
-    s += `<text x="${bx.toFixed(1)}" y="${(by + bs + 27).toFixed(1)}" fill="#1c242b" font-size="9" font-family="sans-serif">Print 100% · measure</text>`;
+    s += `<text x="${bx.toFixed(1)}" y="${(by + bs + 13).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">= ${calLabel}</text>`;
+    s += `<text x="${bx.toFixed(1)}" y="${(by + bs + 25).toFixed(1)}" fill="#1c242b" font-size="9" font-family="sans-serif">Print 100% · measure this box</text>`;
 
     // Template region border
     s += `<rect x="${rx(0).toFixed(1)}" y="${ry(0).toFixed(1)}" width="${(t.regionWidthIn * PX).toFixed(1)}" height="${(t.regionHeightIn * PX).toFixed(1)}" fill="#ffffff" stroke="#c7bdb0" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+
+    // keeps a text label inside the SVG horizontally (prevents right-edge clipping)
+    const clampLabelX = (x: number, halfW: number) => Math.max(halfW + 2, Math.min(W - halfW - 2, x));
 
     // Reference guide(s)
     const guideColor = '#1c242b';
     if (t.verticalGuide.kind === 'centerline') {
       const cxPx = rx(t.verticalGuide.xIn);
       s += `<line x1="${cxPx.toFixed(1)}" y1="${ry(0).toFixed(1)}" x2="${cxPx.toFixed(1)}" y2="${ry(t.regionHeightIn).toFixed(1)}" stroke="#a34d2b" stroke-width="1.2" stroke-dasharray="5 3"/>`;
-      s += `<text x="${(cxPx + 4).toFixed(1)}" y="${(ry(0) + 14).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="sans-serif" font-weight="600">Align to drawer centerline</text>`;
+      const lbl = 'Align to drawer centerline';
+      const lx = clampLabelX(cxPx, (lbl.length * 5.4) / 2);
+      s += `<text x="${lx.toFixed(1)}" y="${(ry(0) + 13).toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="9.5" font-family="sans-serif" font-weight="600">${lbl}</text>`;
     } else {
       const vx = rx(t.verticalGuide.xIn);
       s += `<line x1="${vx.toFixed(1)}" y1="${ry(0).toFixed(1)}" x2="${vx.toFixed(1)}" y2="${ry(t.regionHeightIn).toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
@@ -649,7 +675,9 @@ const jsonLd = [
     const hy = ry(t.horizontalGuideYIn);
     s += `<line x1="${rx(0).toFixed(1)}" y1="${hy.toFixed(1)}" x2="${rx(t.regionWidthIn).toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
     const edgeLabel = res.mountSurface === 'door' ? 'Align to door corner' : `Align to ${horizOnTop ? 'top' : 'bottom'} edge`;
-    s += `<text x="${(rx(0) + 6).toFixed(1)}" y="${(horizOnTop ? hy + 14 : hy - 6).toFixed(1)}" fill="${guideColor}" font-size="10" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
+    const elHalf = (edgeLabel.length * 5.4) / 2;
+    const elx = clampLabelX(rx(0) + 6 + elHalf, elHalf);
+    s += `<text x="${elx.toFixed(1)}" y="${(horizOnTop ? hy + 13 : hy - 6).toFixed(1)}" text-anchor="middle" fill="${guideColor}" font-size="9.5" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
 
     // Holes (bore circle = actual size, crosshair, center punch dot)
     const r = (res.boreDiameterIn / 2) * PX;
@@ -662,15 +690,16 @@ const jsonLd = [
       s += `<text x="${(cx + 6).toFixed(1)}" y="${(cy - 6).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">${h.id}</text>`;
     }
 
-    // CC dimension for pulls
+    // CC dimension for pulls — label clamped inside the viewBox so "mm" is never cut off.
     if (t.ccDimension) {
       const p0x = rx(t.ccDimension.x1In), p0y = ry(t.ccDimension.y1In);
       const p1x = rx(t.ccDimension.x2In), p1y = ry(t.ccDimension.y2In);
-      const mx = (p0x + p1x) / 2, my = (p0y + p1y) / 2;
       const lbl = `CC = ${formatDualLength(res.spanIn, state.unit)}`;
       const pw = lbl.length * 6.2 + 12;
+      const mx = clampLabelX((p0x + p1x) / 2, pw / 2);
+      const my = (p0y + p1y) / 2;
       s += `<rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${pw.toFixed(1)}" height="18" rx="3" fill="#ffffff" stroke="#1f4e79" stroke-width="0.8"/>`;
-      s += `<text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="11" font-family="monospace" font-weight="700">${lbl}</text>`;
+      s += `<text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="11" font-family="monospace" font-weight="700">${escapeXml(lbl)}</text>`;
     }
 
     s += `</svg>`;
@@ -751,10 +780,38 @@ const jsonLd = [
     const isDoor = state.mountSurface === 'door';
     $('ch-door-fields').classList.toggle('hidden', !isDoor);
     $('ch-drawer-fields').classList.toggle('hidden', isDoor);
-    // Shaker stile/rail applies to doors AND drawer fronts (recessed panel either way).
-    $('ch-stile-row').classList.toggle('hidden', state.doorStyle !== 'shaker');
+    // Stile/rail width is used by any Shaker front AND by a drawer's top-rail placement,
+    // so expose it in those cases rather than silently using a hidden default.
+    const needsStile =
+      state.doorStyle === 'shaker' ||
+      (state.mountSurface === 'drawer' && state.drawerVertical === 'top-rail');
+    $('ch-stile-row').classList.toggle('hidden', !needsStile);
     $('ch-cc-row').classList.toggle('hidden', state.hardwareType !== 'pull');
     $('ch-orient-row').classList.toggle('hidden', !(isDoor && state.hardwareType === 'pull'));
+  }
+
+  // Write a <ul> live region ONLY when its contents actually change, so a persistent
+  // role="status" region isn't re-announced on every keystroke (C-a11y-2/3).
+  function writeListIfChanged(listId: string, boxId: string, items: string[]) {
+    const list = $(listId);
+    const box = $(boxId);
+    const sig = items.join('\u0001');
+    if (list.dataset.sig !== sig) {
+      list.dataset.sig = sig;
+      list.innerHTML = items.map((x) => `<li>${escapeXml(x)}</li>`).join('');
+    }
+    box.classList.toggle('hidden', items.length === 0);
+  }
+
+  // Keep the print @page rule (paper + orientation) in sync on EVERY render, so Ctrl+P /
+  // browser-menu printing uses the right orientation too — not only the in-page button (A-print-3).
+  function syncPrintPage() {
+    let ps = document.getElementById('dynamic-print-page');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
+    const sheet = state.unit === 'metric' ? 'A4' : 'letter';
+    const margin = state.unit === 'metric' ? '12mm' : '0.45in';
+    const orient = latest && latest.template.printOrientation === 'landscape' ? 'landscape' : 'portrait';
+    ps.textContent = `@page { size: ${sheet} ${orient}; margin: ${margin}; }`;
   }
 
   // ---------- Render ----------
@@ -765,34 +822,15 @@ const jsonLd = [
     // CC readout
     $('ch-cc-readout').textContent = state.hardwareType === 'pull' ? formatDualLength(res.spanIn, state.unit) : 'n/a (knob)';
 
-    // Warnings (interactive, screen-only)
-    const warnBox = $('ch-warnings');
-    if (res.warnings.length > 0) {
-      warnBox.classList.remove('hidden');
-      $('ch-warnings-list').innerHTML = res.warnings.map((w) => `<li>${w}</li>`).join('');
-    } else {
-      warnBox.classList.add('hidden');
-    }
+    // Warnings + notes (screen-only live regions; written only when content changes).
+    writeListIfChanged('ch-warnings-list', 'ch-warnings', res.warnings);
+    writeListIfChanged('ch-notes-list', 'ch-notes', res.notes);
 
-    // Informational notes from the engine (e.g. Shaker centering guidance) — screen only.
-    const notesBox = $('ch-notes');
-    if (res.notes.length > 0) {
-      notesBox.classList.remove('hidden');
-      $('ch-notes-list').innerHTML = res.notes.map((n) => `<li>${n}</li>`).join('');
-    } else {
-      notesBox.classList.add('hidden');
-      $('ch-notes-list').innerHTML = '';
-    }
-
-    // Print-only CRITICAL summary — only un-hide (so it prints) when a severe error exists
-    const critBox = $('ch-print-critical');
-    if (res.criticalWarnings.length > 0) {
-      critBox.classList.remove('hidden');
-      $('ch-print-critical-list').innerHTML = res.criticalWarnings.map((w) => `<li>${w}</li>`).join('');
-    } else {
-      critBox.classList.add('hidden');
-      $('ch-print-critical-list').innerHTML = '';
-    }
+    // CRITICAL summary box prints ONLY when the template is hidden (oversize). When the template
+    // DOES print, the critical band lives inside the SVG, so this HTML box stays hidden to avoid
+    // a duplicate. Screen users see criticals in the warnings region above.
+    const showCritBox = res.criticalWarnings.length > 0 && res.template.tooLargeForSheet;
+    writeListIfChanged('ch-print-critical-list', 'ch-print-critical', showCritBox ? res.criticalWarnings : []);
 
     // KPIs
     $('ch-kpi-holes').textContent = String(res.holes.length);
@@ -830,8 +868,12 @@ const jsonLd = [
     const tplCard = $('ch-template').closest('.blueprint-card');
     const tooLarge = res.template.tooLargeForSheet;
     $('ch-template-toolarge').classList.toggle('hidden', !tooLarge);
-    $('ch-toolarge-sheet').textContent = state.unit === 'metric' ? 'A4' : 'US Letter';
+    const sheetLabel = state.unit === 'metric' ? 'A4' : 'US Letter';
+    if ($('ch-toolarge-sheet').textContent !== sheetLabel) $('ch-toolarge-sheet').textContent = sheetLabel;
     if (tplCard) tplCard.classList.toggle('is-oversize', tooLarge);
+
+    // Keep print orientation/paper synced for Ctrl+P as well as the button.
+    syncPrintPage();
 
     // Coordinate table — measured from the reference corner/centerline (spec §2b), with
     // off-face holes shown as "outside face" rather than a misleading negative value.
@@ -886,17 +928,14 @@ const jsonLd = [
     return res.yReference === 'top' ? 'From Top Edge' : 'From Bottom Edge';
   }
   function holeRefX(res: CabinetHardwareResult, h: CabinetHardwareResult['holes'][number]): string {
-    if (h.offFace) return 'outside face';
-    if (res.xReference === 'center') {
-      const d = h.xIn - res.faceWidthIn / 2;
-      const side = Math.abs(d) < 1e-6 ? '' : d > 0 ? ' (R)' : ' (L)';
-      return formatDualLength(Math.abs(d), state.unit) + side;
-    }
-    return formatDualLength(res.xReference === 'right' ? h.fromRightIn : h.fromLeftIn, state.unit);
+    const d = holeReferenceX(res, h);
+    if (d === null) return 'outside face';
+    const side = holeCenterSide(res, h);
+    return formatDualLength(d, state.unit) + (side ? ` (${side})` : '');
   }
   function holeRefY(res: CabinetHardwareResult, h: CabinetHardwareResult['holes'][number]): string {
-    if (h.offFace) return 'outside face';
-    return formatDualLength(res.yReference === 'top' ? h.fromTopIn : h.fromBottomIn, state.unit);
+    const d = holeReferenceY(res, h);
+    return d === null ? 'outside face' : formatDualLength(d, state.unit);
   }
 
   // ---------- Toggle helpers ----------
@@ -1138,15 +1177,9 @@ const jsonLd = [
     });
   });
 
-  // Print — orientation follows the engine's fit result; margins per unit.
+  // Print — @page is already kept current by syncPrintPage() on every render (so Ctrl+P matches too).
   $('ch-btn-print').addEventListener('click', () => {
-    let ps = document.getElementById('dynamic-print-page');
-    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
-    const sheet = state.unit === 'metric' ? 'A4' : 'letter';
-    const margin = state.unit === 'metric' ? '12mm' : '0.45in';
-    // 'none' (too large for any single sheet) → portrait; the coordinate table carries the drill info.
-    const orient = latest && latest.template.printOrientation === 'landscape' ? 'landscape' : 'portrait';
-    ps.textContent = `@page { size: ${sheet} ${orient}; margin: ${margin}; }`;
+    syncPrintPage();
     window.print();
   });
 
@@ -1195,7 +1228,7 @@ const jsonLd = [
 <style>
   .hidden { display: none !important; }
   .stack-sm { display: flex; flex-direction: column; gap: 0.75rem; }
-  .print-header { display: none; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #1c242b; }
+  .print-header { display: none; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 5px; margin-bottom: 8px; border-bottom: 1.5px solid #1c242b; }
   @media print { .print-header { display: flex !important; } }
   .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
   .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
@@ -1204,8 +1237,13 @@ const jsonLd = [
   .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
   .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
   .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
-  /* Active state gets a ≥3:1 ring (not colour alone) so the selection is perceivable (C6). */
-  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
+  /* Active state gets a ≥3:1 ring (blueprint ≈8.6:1, not colour alone) so selection is clear (C6-c). */
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm), inset 0 0 0 2px var(--blueprint); }
+  /* In forced-colors the box-shadow is dropped, so give the active chip a real outline. */
+  @media (forced-colors: active) {
+    .seg-btn.active { outline: 2px solid Highlight; outline-offset: -2px; }
+    .toggle-card.active { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
   .segmented.small .seg-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
   .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
   .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
@@ -1215,6 +1253,8 @@ const jsonLd = [
   .workspace-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
   .controls-col, .output-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
   .output-col { scroll-margin-top: 88px; }
+  /* Mobile header is ~126px tall; keep the jump anchor clear of it (C-mobile-1). */
+  @media (max-width: 760px) { .output-col { scroll-margin-top: 138px; } }
   .control-card { display: flex; flex-direction: column; gap: 0.9rem; }
   .control-card h2 { margin: 0; font-size: 0.96rem; letter-spacing: -0.01em; }
   .muted-xs { font-size: 0.76rem; color: var(--ink-muted); }
@@ -1269,16 +1309,7 @@ const jsonLd = [
     border-bottom: 1px solid var(--warning-border);
   }
   .template-toolarge.hidden { display: none; }
-  .info-note {
-    padding: 0.6rem 0.9rem;
-    border-radius: var(--radius-md);
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    color: var(--ink-muted);
-    font-size: 0.8rem;
-  }
-  .info-note ul { margin: 0; padding-left: 1.1rem; }
-  .info-note li + li { margin-top: 0.25rem; }
+  /* .info-note rules moved to global.css so injected <li> cells get the spacing (rule #2). */
 
   @media print {
     .workspace-grid { display: block !important; }
