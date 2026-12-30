@@ -9,3 +9,4 @@
 
 ## 待老闆／主管決策
 - **Tool #4 方向**：研究員建議先做 A 案（櫥櫃鑽孔模板）。待拍板 → 開 REQ-003 派工給計算器工程師（需先啟動該分支）。
+- **規格檔已搬進 repo**：`docs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md`，供 Antigravity（主管）審閱後決定 A/B。
