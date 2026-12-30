@@ -24,7 +24,7 @@ const jsonLd = [
         name: 'How do I print a drilling template at actual size (1:1)?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'In your print dialog, turn off "Fit to Page" or "Scale to fit" and set the scale to 100% / Actual Size. Print one page, then measure the calibration box with a ruler before you drill — it must read exactly 1 inch (25 mm). If it is off, your printer is still scaling and every hole will be wrong.',
+          text: 'In your print dialog, turn off \u201CFit to Page\u201D or \u201CScale to fit\u201D and set the scale to 100% / Actual Size. Print one page, then measure the calibration box with a ruler before you drill — it must read exactly 1 inch (25 mm). If it is off, your printer is still scaling and every hole will be wrong.',
         },
       },
       {
@@ -74,12 +74,6 @@ const jsonLd = [
       <div id="ch-print-summary">—</div>
       <div id="ch-print-date">Generated locally</div>
     </div>
-  </div>
-
-  <!-- Print-only CRITICAL placement-error summary — hidden on screen; prints only when a severe error exists -->
-  <div id="ch-print-critical" class="print-only print-critical print-break-avoid hidden" role="alert">
-    <strong>⚠ CRITICAL — DO NOT DRILL until fixed:</strong>
-    <ul id="ch-print-critical-list"></ul>
   </div>
 
   <!-- Screen Hero Header -->
@@ -222,22 +216,23 @@ const jsonLd = [
           </label>
         </div>
 
+        <!-- Front style — applies to both doors and drawer fronts (Shaker fronts have a recessed panel) -->
+        <div id="ch-style-row" class="field divider-top">
+          <span>Door / drawer front style</span>
+          <div class="toggle-pair" role="group" aria-label="Front style">
+            <button id="ch-style-slab" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Slab</strong>
+              <small>Flat face</small>
+            </button>
+            <button id="ch-style-shaker" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Shaker</strong>
+              <small>5-piece frame</small>
+            </button>
+          </div>
+        </div>
+
         <!-- Door-only placement -->
         <div id="ch-door-fields" class="stack-sm divider-top">
-          <div class="field">
-            <span>Door style</span>
-            <div class="toggle-pair" role="group" aria-label="Door style">
-              <button id="ch-style-slab" type="button" class="toggle-card active" aria-pressed="true">
-                <strong>Slab</strong>
-                <small>Flat face</small>
-              </button>
-              <button id="ch-style-shaker" type="button" class="toggle-card" aria-pressed="false">
-                <strong>Shaker</strong>
-                <small>5-piece frame</small>
-              </button>
-            </div>
-          </div>
-
           <div class="field-grid-2">
             <div class="field">
               <span>Cabinet position</span>
@@ -314,13 +309,17 @@ const jsonLd = [
     <section id="ch-output-section" class="output-col">
       <h2 class="sr-only">Calculated Cabinet Hardware Drilling Template and Hole Coordinates</h2>
 
-      <div id="ch-warnings" class="validation-banner no-print hidden" role="alert">
+      <div id="ch-warnings" class="validation-banner no-print hidden" role="status" aria-live="polite">
         <strong>Placement Notice</strong>
         <ul id="ch-warnings-list"></ul>
       </div>
 
-      <!-- KPI Strip -->
-      <div class="kpi-grid print-break-avoid">
+      <div id="ch-notes" class="info-note no-print hidden">
+        <ul id="ch-notes-list"></ul>
+      </div>
+
+      <!-- KPI Strip (screen only — the print should be the template + coordinates) -->
+      <div class="kpi-grid print-break-avoid no-print">
         <div class="card kpi-card">
           <span class="kpi-label">Holes to Drill</span>
           <strong id="ch-kpi-holes" class="kpi-val mono">—</strong>
@@ -363,7 +362,18 @@ const jsonLd = [
         <div class="template-calibration-note">
           <strong>Before you drill:</strong> print this page at <strong>100% / Actual Size</strong> (turn off “Fit to Page”), then measure the calibration box with a tape — it must read exactly <span id="ch-calib-text">1 inch / 25.4 mm</span>.
         </div>
-        <div class="template-stage">
+        <!-- CRITICAL placement-error summary — prints with the template so it can't be missed -->
+        <div id="ch-print-critical" class="print-only print-critical print-break-avoid hidden" role="alert">
+          <strong>⚠ CRITICAL — DO NOT DRILL until fixed:</strong>
+          <ul id="ch-print-critical-list"></ul>
+        </div>
+        <!-- Shown (print + screen) only when the 1:1 template is larger than one sheet -->
+        <div id="ch-template-toolarge" class="template-toolarge print-break-avoid hidden" role="alert">
+          <strong>This template is larger than one sheet.</strong> A true 1:1 printout will not fit on
+          <span id="ch-toolarge-sheet">US Letter</span>. Drill from the <strong>Hole Coordinates</strong> table
+          below instead — measure each hole from the reference corner with a tape.
+        </div>
+        <div id="ch-template-stage" class="template-stage">
           <div id="ch-template" class="blueprint-wrap"></div>
         </div>
       </div>
@@ -385,8 +395,8 @@ const jsonLd = [
               <thead>
                 <tr>
                   <th>Hole</th>
-                  <th>From Left Edge</th>
-                  <th>From Bottom Edge</th>
+                  <th id="ch-th-x">From Reference Edge</th>
+                  <th id="ch-th-y">From Reference Edge</th>
                   <th>Nearest-Edge Clearance</th>
                 </tr>
               </thead>
@@ -426,7 +436,7 @@ const jsonLd = [
 
     <h3>How do I print a drilling template at actual size (1:1)?</h3>
     <p>
-      In your print dialog, turn off “Fit to Page” or “Scale to fit” and set the scale to <strong>100% / Actual Size</strong>. Print one page, then measure the calibration box with a ruler before you drill — it must read exactly <strong>1 inch (25 mm)</strong>. If it’s off, your printer is still scaling and every hole will be wrong.
+      In your print dialog, turn off “Fit to Page” or “Scale to fit” and set the scale to <strong>100% / Actual Size</strong>. Print one page, then measure the calibration box with a ruler before you drill — it must read exactly <strong>1 inch (25 mm)</strong>. If it is off, your printer is still scaling and every hole will be wrong.
     </p>
 
     <h3>What does “center-to-center” (CC) mean on a cabinet pull?</h3>
@@ -441,7 +451,7 @@ const jsonLd = [
 
     <h3>Is a 3-inch pull the same as a 96 mm pull?</h3>
     <p>
-      No. <strong>3 inches = 76.2 mm</strong>, while <strong>96 mm ≈ 3-25/32 inches</strong> — they are not interchangeable. Cabinet hardware is sold in both inch and millimeter standards, so confirm which unit your pull is spec’d in before you set the template, or the holes won’t line up.
+      No. <strong>3 inches = 76.2 mm</strong>, while <strong>96 mm ≈ 3-25/32 inches</strong> — they are not interchangeable. Cabinet hardware is sold in both inch and millimeter standards, so confirm which unit your pull is spec’d in before you set the template, or the holes will not line up.
     </p>
 
     <p style="margin-top: 1.5rem;">
@@ -562,14 +572,22 @@ const jsonLd = [
       s += `<line x1="${cx.toFixed(1)}" y1="${(cy - r - 6).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + r + 6).toFixed(1)}" stroke="#a34d2b" stroke-width="0.8"/>`;
     }
 
-    // CC dimension between the two holes
+    // CC dimension between the two holes — label offset to the SIDE of the hole line so it
+    // never covers the holes (vertical pull → label right of the line; horizontal → above).
     if (res.holes.length === 2) {
       const a = res.holes[0], b = res.holes[1];
       const ax = fx(a.xIn), ay = fy(a.yIn), bx = fx(b.xIn), by = fy(b.yIn);
       s += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#1f4e79" stroke-width="1" stroke-dasharray="3 2"/>`;
-      const mx = (ax + bx) / 2, my = (ay + by) / 2;
       const lbl = `CC ${formatDualLength(res.spanIn, state.unit)}`;
       const pw = lbl.length * 5.6 + 10;
+      const isVertical = Math.abs(ay - by) > Math.abs(ax - bx);
+      let mx = (ax + bx) / 2;
+      let my = (ay + by) / 2;
+      if (isVertical) {
+        mx = Math.min(x0 + drawW - pw / 2 - 2, (ax + bx) / 2 + pw / 2 + 8); // push right of the line
+      } else {
+        my = (ay + by) / 2 - 16; // push above the line
+      }
       s += `<rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${pw.toFixed(1)}" height="16" rx="3" fill="#ffffff" stroke="#1f4e79" stroke-width="0.7"/>`;
       s += `<text x="${mx.toFixed(1)}" y="${(my + 3).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="9.5" font-family="monospace" font-weight="700">${lbl}</text>`;
     }
@@ -596,80 +614,58 @@ const jsonLd = [
       : `${(inches * IN_TO_CM).toFixed(1)} cm`;
   }
 
-  // ---------- 1:1 Printable template (true physical px) ----------
+  // ---------- 1:1 Printable template (true physical px; ALL geometry from the engine) ----------
   function renderTemplate(res: CabinetHardwareResult): string {
-    const pad = 0.75; // in, matches engine
-    const bandH = 1.35; // in, calibration strip
-    const tplW = res.templateWidthIn;
-    const tplH = res.templateHeightIn;
-    const svgWin = Math.max(tplW, 3.3);
-    const svgHin = bandH + tplH;
-    const W = svgWin * PX;
-    const H = svgHin * PX;
-    const offX = ((svgWin - tplW) / 2) * PX; // center template region
-    const offY = bandH * PX;
-
-    const vertOnLeft = res.xReference !== 'right';
-    const horizOnTop = res.yReference === 'top';
-
-    // local (in) → svg px within template region
-    const lx = (inX: number) => offX + inX * PX;
-    const ly = (inY: number) => offY + inY * PX;
+    const t = res.template;
+    const W = t.svgWidthIn * PX;
+    const H = t.svgHeightIn * PX;
+    // region-local inches → svg px
+    const rx = (inX: number) => (t.regionOffsetXIn + inX) * PX;
+    const ry = (inY: number) => (t.regionOffsetYIn + inY) * PX;
 
     let s = `<svg class="template-svg" width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Actual size 1 to 1 cabinet hardware drilling template">`;
 
-    // Calibration box (band)
-    const boxIn = state.unit === 'metric' ? 50 / IN_TO_MM : 1;
-    const bx = 0.25 * PX, by = 0.25 * PX, bs = boxIn * PX;
-    s += `<rect x="${bx}" y="${by}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" fill="none" stroke="#a34d2b" stroke-width="1.5"/>`;
-    const calLabel = state.unit === 'metric' ? 'This box = 50 mm (1.97")' : 'This box = 1 inch (25.4 mm)';
-    s += `<text x="${(bx + bs + 10).toFixed(1)}" y="${(by + 16).toFixed(1)}" fill="#1c242b" font-size="12" font-family="sans-serif" font-weight="700">CALIBRATION — measure before drilling</text>`;
-    s += `<text x="${(bx + bs + 10).toFixed(1)}" y="${(by + 33).toFixed(1)}" fill="#a34d2b" font-size="12" font-family="monospace" font-weight="700">${calLabel} · Print at 100% / Actual Size</text>`;
+    // Calibration box in its own left column, with two label lines beneath (never clipped).
+    const bx = t.calibrationOriginXIn * PX, by = t.calibrationOriginYIn * PX, bs = t.calibrationBoxIn * PX;
+    s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" fill="none" stroke="#a34d2b" stroke-width="1.5"/>`;
+    const calLabel = state.unit === 'metric' ? '50 mm (1.97")' : '1 inch (25.4 mm)';
+    s += `<text x="${bx.toFixed(1)}" y="${(by + bs + 14).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">= ${calLabel}</text>`;
+    s += `<text x="${bx.toFixed(1)}" y="${(by + bs + 27).toFixed(1)}" fill="#1c242b" font-size="9" font-family="sans-serif">Print 100% · measure</text>`;
 
-    // Template border
-    s += `<rect x="${offX.toFixed(1)}" y="${offY.toFixed(1)}" width="${(tplW * PX).toFixed(1)}" height="${(tplH * PX).toFixed(1)}" fill="#ffffff" stroke="#c7bdb0" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+    // Template region border
+    s += `<rect x="${rx(0).toFixed(1)}" y="${ry(0).toFixed(1)}" width="${(t.regionWidthIn * PX).toFixed(1)}" height="${(t.regionHeightIn * PX).toFixed(1)}" fill="#ffffff" stroke="#c7bdb0" stroke-width="0.8" stroke-dasharray="3 3"/>`;
 
     // Reference guide(s)
     const guideColor = '#1c242b';
-    if (res.xReference === 'center') {
-      const cxPx = lx(tplW / 2);
-      s += `<line x1="${cxPx.toFixed(1)}" y1="${offY.toFixed(1)}" x2="${cxPx.toFixed(1)}" y2="${(offY + tplH * PX).toFixed(1)}" stroke="#a34d2b" stroke-width="1.2" stroke-dasharray="5 3"/>`;
-      s += `<text x="${(cxPx + 4).toFixed(1)}" y="${(offY + 14).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="sans-serif" font-weight="600">Align to drawer centerline</text>`;
+    if (t.verticalGuide.kind === 'centerline') {
+      const cxPx = rx(t.verticalGuide.xIn);
+      s += `<line x1="${cxPx.toFixed(1)}" y1="${ry(0).toFixed(1)}" x2="${cxPx.toFixed(1)}" y2="${ry(t.regionHeightIn).toFixed(1)}" stroke="#a34d2b" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+      s += `<text x="${(cxPx + 4).toFixed(1)}" y="${(ry(0) + 14).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="sans-serif" font-weight="600">Align to drawer centerline</text>`;
     } else {
-      const vx = vertOnLeft ? lx(pad) : lx(tplW - pad);
-      s += `<line x1="${vx.toFixed(1)}" y1="${offY.toFixed(1)}" x2="${vx.toFixed(1)}" y2="${(offY + tplH * PX).toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
+      const vx = rx(t.verticalGuide.xIn);
+      s += `<line x1="${vx.toFixed(1)}" y1="${ry(0).toFixed(1)}" x2="${vx.toFixed(1)}" y2="${ry(t.regionHeightIn).toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
     }
-    const hy = horizOnTop ? ly(pad) : ly(tplH - pad);
-    s += `<line x1="${offX.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${(offX + tplW * PX).toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
+    const horizOnTop = res.yReference === 'top';
+    const hy = ry(t.horizontalGuideYIn);
+    s += `<line x1="${rx(0).toFixed(1)}" y1="${hy.toFixed(1)}" x2="${rx(t.regionWidthIn).toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
     const edgeLabel = res.mountSurface === 'door' ? 'Align to door corner' : `Align to ${horizOnTop ? 'top' : 'bottom'} edge`;
-    s += `<text x="${(offX + 6).toFixed(1)}" y="${(horizOnTop ? hy + 14 : hy - 6).toFixed(1)}" fill="${guideColor}" font-size="10" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
+    s += `<text x="${(rx(0) + 6).toFixed(1)}" y="${(horizOnTop ? hy + 14 : hy - 6).toFixed(1)}" fill="${guideColor}" font-size="10" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
 
-    // Holes
-    for (const h of res.holes) {
-      const dx = res.xReference === 'center'
-        ? (h.xIn - res.faceWidthIn / 2) + tplW / 2
-        : (vertOnLeft ? pad + h.fromLeftIn : tplW - pad - h.fromRightIn);
-      const dyNear = horizOnTop ? h.fromTopIn : h.fromBottomIn;
-      const dy = horizOnTop ? pad + dyNear : tplH - pad - dyNear;
-      const cx = lx(dx), cy = ly(dy);
-      const r = (res.boreDiameterIn / 2) * PX;
-      // bore circle (actual size)
+    // Holes (bore circle = actual size, crosshair, center punch dot)
+    const r = (res.boreDiameterIn / 2) * PX;
+    for (const h of t.holes) {
+      const cx = rx(h.xIn), cy = ry(h.yIn);
       s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="none" stroke="#a34d2b" stroke-width="1"/>`;
-      // crosshair
       s += `<line x1="${(cx - 16).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(cx + 16).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#a34d2b" stroke-width="1"/>`;
       s += `<line x1="${cx.toFixed(1)}" y1="${(cy - 16).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + 16).toFixed(1)}" stroke="#a34d2b" stroke-width="1"/>`;
-      // center punch dot
       s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.3" fill="#a34d2b"/>`;
       s += `<text x="${(cx + 6).toFixed(1)}" y="${(cy - 6).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">${h.id}</text>`;
     }
 
     // CC dimension for pulls
-    if (res.holes.length === 2) {
-      const h0 = res.holes[0], h1 = res.holes[1];
-      const p0x = lx(res.xReference === 'center' ? (h0.xIn - res.faceWidthIn / 2) + tplW / 2 : (vertOnLeft ? pad + h0.fromLeftIn : tplW - pad - h0.fromRightIn));
-      const p1x = lx(res.xReference === 'center' ? (h1.xIn - res.faceWidthIn / 2) + tplW / 2 : (vertOnLeft ? pad + h1.fromLeftIn : tplW - pad - h1.fromRightIn));
-      const p0y = ly(horizOnTop ? pad + h0.fromTopIn : tplH - pad - h0.fromBottomIn);
-      const p1y = ly(horizOnTop ? pad + h1.fromTopIn : tplH - pad - h1.fromBottomIn);
+    if (t.ccDimension) {
+      const p0x = rx(t.ccDimension.x1In), p0y = ry(t.ccDimension.y1In);
+      const p1x = rx(t.ccDimension.x2In), p1y = ry(t.ccDimension.y2In);
       const mx = (p0x + p1x) / 2, my = (p0y + p1y) / 2;
       const lbl = `CC = ${formatDualLength(res.spanIn, state.unit)}`;
       const pw = lbl.length * 6.2 + 12;
@@ -755,7 +751,8 @@ const jsonLd = [
     const isDoor = state.mountSurface === 'door';
     $('ch-door-fields').classList.toggle('hidden', !isDoor);
     $('ch-drawer-fields').classList.toggle('hidden', isDoor);
-    $('ch-stile-row').classList.toggle('hidden', !(isDoor && state.doorStyle === 'shaker'));
+    // Shaker stile/rail applies to doors AND drawer fronts (recessed panel either way).
+    $('ch-stile-row').classList.toggle('hidden', state.doorStyle !== 'shaker');
     $('ch-cc-row').classList.toggle('hidden', state.hardwareType !== 'pull');
     $('ch-orient-row').classList.toggle('hidden', !(isDoor && state.hardwareType === 'pull'));
   }
@@ -775,6 +772,16 @@ const jsonLd = [
       $('ch-warnings-list').innerHTML = res.warnings.map((w) => `<li>${w}</li>`).join('');
     } else {
       warnBox.classList.add('hidden');
+    }
+
+    // Informational notes from the engine (e.g. Shaker centering guidance) — screen only.
+    const notesBox = $('ch-notes');
+    if (res.notes.length > 0) {
+      notesBox.classList.remove('hidden');
+      $('ch-notes-list').innerHTML = res.notes.map((n) => `<li>${n}</li>`).join('');
+    } else {
+      notesBox.classList.add('hidden');
+      $('ch-notes-list').innerHTML = '';
     }
 
     // Print-only CRITICAL summary — only un-hide (so it prints) when a severe error exists
@@ -800,10 +807,13 @@ const jsonLd = [
     $('ch-kpi-bore').textContent = boreDualLabel(res.boreDiameterIn).split(' · ')[0];
     $('ch-kpi-bore-sub').textContent = res.screwSpec;
     $('ch-kpi-tpl').textContent = `${fmtTpl(res.templateWidthIn)} × ${fmtTpl(res.templateHeightIn)}`;
-    const fits = state.unit === 'metric' ? res.fitsA4Portrait : res.fitsLetterPortrait;
-    $('ch-kpi-tpl-sub').textContent = fits
-      ? `Fits one ${state.unit === 'metric' ? 'A4' : 'US Letter'} sheet`
-      : 'Print landscape / tile';
+    const sheetName = state.unit === 'metric' ? 'A4' : 'US Letter';
+    $('ch-kpi-tpl-sub').textContent =
+      res.template.printOrientation === 'portrait'
+        ? `Fits one ${sheetName} sheet`
+        : res.template.printOrientation === 'landscape'
+          ? `Fits one ${sheetName} (landscape)`
+          : `Larger than one ${sheetName} — use coordinates`;
 
     $('ch-mob-1').textContent = `${res.holes.length} hole${res.holes.length === 1 ? '' : 's'}`;
     $('ch-mob-2').textContent = res.hardwareType === 'pull' ? `CC ${formatDualLength(res.spanIn, state.unit)}` : 'knob';
@@ -815,14 +825,25 @@ const jsonLd = [
       : 'single knob hole';
     $('ch-template').innerHTML = renderTemplate(res);
 
-    // Coordinate table
+    // Oversize handling (A2): when the 1:1 template exceeds one sheet, surface a notice and
+    // suppress the template on print (a shrunk printout would NOT be true 1:1).
+    const tplCard = $('ch-template').closest('.blueprint-card');
+    const tooLarge = res.template.tooLargeForSheet;
+    $('ch-template-toolarge').classList.toggle('hidden', !tooLarge);
+    $('ch-toolarge-sheet').textContent = state.unit === 'metric' ? 'A4' : 'US Letter';
+    if (tplCard) tplCard.classList.toggle('is-oversize', tooLarge);
+
+    // Coordinate table — measured from the reference corner/centerline (spec §2b), with
+    // off-face holes shown as "outside face" rather than a misleading negative value.
     $('ch-table-ref').textContent = `Reference: ${res.referenceCornerLabel}`;
+    $('ch-th-x').textContent = refXHeader(res);
+    $('ch-th-y').textContent = refYHeader(res);
     $('ch-coords-tbody').innerHTML = res.holes
       .map(
         (h) => `<tr class="${h.offFace || h.onShakerPanel ? 'row-warn' : ''}">
           <td class="sans-cell">Hole ${h.id} — ${h.label}</td>
-          <td class="mark-highlight nowrap">${formatDualLength(h.fromLeftIn, state.unit)}</td>
-          <td class="mark-highlight nowrap">${formatDualLength(h.fromBottomIn, state.unit)}</td>
+          <td class="mark-highlight nowrap">${holeRefX(res, h)}</td>
+          <td class="mark-highlight nowrap">${holeRefY(res, h)}</td>
           <td class="nowrap">${h.offFace ? 'outside face' : formatDualLength(h.edgeClearanceIn, state.unit)}</td>
         </tr>`,
       )
@@ -840,13 +861,42 @@ const jsonLd = [
     $('ch-print-mirror').innerHTML =
       `<div>Reference corner: ${res.referenceCornerLabel}</div>` +
       res.holes
-        .map((h) => `<div>• Hole ${h.id} (${h.label}): ${formatDualLength(h.fromLeftIn, state.unit)} from left, ${formatDualLength(h.fromBottomIn, state.unit)} from bottom</div>`)
+        .map((h) =>
+          h.offFace
+            ? `<div>• Hole ${h.id} (${h.label}): falls outside the face — adjust your inputs</div>`
+            : `<div>• Hole ${h.id} (${h.label}): ${holeRefX(res, h)} ${refXHeader(res).toLowerCase()}, ${holeRefY(res, h)} ${refYHeader(res).toLowerCase()}</div>`,
+        )
         .join('') +
       `<div style="margin-top:6px;">Bore: ${boreDualLabel(res.boreDiameterIn)} for ${res.screwSpec} screws</div>`;
   }
 
   function fmtTpl(inches: number): string {
     return state.unit === 'imperial' ? `${(Math.round(inches * 16) / 16)}"` : `${(inches * IN_TO_CM).toFixed(1)}cm`;
+  }
+
+  // ---------- Reference-corner coordinate labels (A3) ----------
+  function refXHeader(res: CabinetHardwareResult): string {
+    return res.xReference === 'center'
+      ? 'From Centerline'
+      : res.xReference === 'right'
+        ? 'From Right Edge'
+        : 'From Left Edge';
+  }
+  function refYHeader(res: CabinetHardwareResult): string {
+    return res.yReference === 'top' ? 'From Top Edge' : 'From Bottom Edge';
+  }
+  function holeRefX(res: CabinetHardwareResult, h: CabinetHardwareResult['holes'][number]): string {
+    if (h.offFace) return 'outside face';
+    if (res.xReference === 'center') {
+      const d = h.xIn - res.faceWidthIn / 2;
+      const side = Math.abs(d) < 1e-6 ? '' : d > 0 ? ' (R)' : ' (L)';
+      return formatDualLength(Math.abs(d), state.unit) + side;
+    }
+    return formatDualLength(res.xReference === 'right' ? h.fromRightIn : h.fromLeftIn, state.unit);
+  }
+  function holeRefY(res: CabinetHardwareResult, h: CabinetHardwareResult['holes'][number]): string {
+    if (h.offFace) return 'outside face';
+    return formatDualLength(res.yReference === 'top' ? h.fromTopIn : h.fromBottomIn, state.unit);
   }
 
   // ---------- Toggle helpers ----------
@@ -1088,11 +1138,15 @@ const jsonLd = [
     });
   });
 
-  // Print
+  // Print — orientation follows the engine's fit result; margins per unit.
   $('ch-btn-print').addEventListener('click', () => {
     let ps = document.getElementById('dynamic-print-page');
     if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
-    ps.textContent = state.unit === 'metric' ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: letter portrait; margin: 0.45in; }';
+    const sheet = state.unit === 'metric' ? 'A4' : 'letter';
+    const margin = state.unit === 'metric' ? '12mm' : '0.45in';
+    // 'none' (too large for any single sheet) → portrait; the coordinate table carries the drill info.
+    const orient = latest && latest.template.printOrientation === 'landscape' ? 'landscape' : 'portrait';
+    ps.textContent = `@page { size: ${sheet} ${orient}; margin: ${margin}; }`;
     window.print();
   });
 
@@ -1103,8 +1157,10 @@ const jsonLd = [
       'TapeMark DIY — Cabinet Hardware Drilling Template',
       `${latest.mountSurface} · ${latest.hardwareType}${latest.hardwareType === 'pull' ? ` · CC ${formatDualLength(latest.spanIn, state.unit)}` : ''}`,
       `Reference corner: ${latest.referenceCornerLabel}`,
-      ...latest.holes.map(
-        (h) => `- Hole ${h.id} (${h.label}): ${formatDualLength(h.fromLeftIn, state.unit)} from left, ${formatDualLength(h.fromBottomIn, state.unit)} from bottom`,
+      ...latest.holes.map((h) =>
+        h.offFace
+          ? `- Hole ${h.id} (${h.label}): falls outside the face — adjust your inputs`
+          : `- Hole ${h.id} (${h.label}): ${holeRefX(latest!, h)} ${refXHeader(latest!).toLowerCase()}, ${holeRefY(latest!, h)} ${refYHeader(latest!).toLowerCase()}`,
       ),
       `Bore ${boreDualLabel(latest.boreDiameterIn)} for ${latest.screwSpec} screws`,
     ];
@@ -1121,8 +1177,12 @@ const jsonLd = [
   if (bp && mob && 'IntersectionObserver' in window) {
     new IntersectionObserver(
       (entries) => {
-        mob.style.opacity = entries[0].isIntersecting ? '0' : '1';
-        mob.style.pointerEvents = entries[0].isIntersecting ? 'none' : 'auto';
+        const hidden = entries[0].isIntersecting;
+        mob.style.opacity = hidden ? '0' : '1';
+        mob.style.pointerEvents = hidden ? 'none' : 'auto';
+        // Keep the faded bar out of the tab order & off the a11y tree while invisible (C6).
+        mob.toggleAttribute('inert', hidden);
+        mob.setAttribute('aria-hidden', hidden ? 'true' : 'false');
       },
       { threshold: 0.12 },
     ).observe(bp);
@@ -1144,7 +1204,8 @@ const jsonLd = [
   .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
   .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
   .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
-  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  /* Active state gets a ≥3:1 ring (not colour alone) so the selection is perceivable (C6). */
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
   .segmented.small .seg-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
   .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
   .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
@@ -1185,16 +1246,14 @@ const jsonLd = [
   .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.7rem; }
   .table-panel h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
   .table-scroll { overflow-x: auto; }
-  .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
-  .data-table th { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border-strong); color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
-  .data-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border); }
+  /* .data-table rules moved to global.css so injected <td> cells are styled (rule #2). */
   .print-mirror { padding: 0.85rem 1.25rem; border-top: 1px solid #cbd5e1; font-size: 0.78rem; }
   @media (max-width: 960px) {
     .workspace-grid { grid-template-columns: 1fr; }
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .mobile-jump-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-      position: sticky; top: 84px; z-index: 20; background: var(--surface);
+      position: sticky; top: 126px; z-index: 20; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius-md);
       padding: 0.5rem 0.75rem; margin-bottom: 1rem; box-shadow: var(--shadow-md);
       transition: opacity 0.18s ease;
@@ -1202,9 +1261,32 @@ const jsonLd = [
     .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
     .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
   }
+  .template-toolarge {
+    padding: 0.7rem 1rem;
+    font-size: 0.82rem;
+    color: var(--warning-ink);
+    background: var(--warning-bg);
+    border-bottom: 1px solid var(--warning-border);
+  }
+  .template-toolarge.hidden { display: none; }
+  .info-note {
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+  }
+  .info-note ul { margin: 0; padding-left: 1.1rem; }
+  .info-note li + li { margin-top: 0.25rem; }
+
   @media print {
     .workspace-grid { display: block !important; }
     .template-stage { background: #ffffff !important; padding: 0 !important; overflow: visible !important; }
     .blueprint-stage { background: #ffffff !important; }
+    .template-toolarge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* A true 1:1 printout of an oversize template can't fit a sheet — hide it; the notice
+       and the coordinate table carry the drilling info instead. */
+    .blueprint-card.is-oversize #ch-template-stage { display: none !important; }
   }
 </style>

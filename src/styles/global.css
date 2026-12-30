@@ -671,6 +671,28 @@ a:hover {
   margin-bottom: 0.35rem;
 }
 
+/* Data tables live in global.css so JS-injected <tbody><tr><td> rows receive full styling
+   (scoped Astro <style> only matches build-time elements, never innerHTML-injected cells). */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.data-table th {
+  padding: 0.5rem 0.55rem;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 0.5rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+}
+
 /* Print-only CRITICAL placement-error summary (Tool #4). Hidden on screen via .print-only;
    JS toggles .hidden so it prints ONLY when a severe placement error exists. */
 .print-critical {

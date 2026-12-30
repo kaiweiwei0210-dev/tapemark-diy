@@ -89,6 +89,39 @@ export interface DrillHole {
   offFace: boolean;
 }
 
+/** One hole positioned inside the 1:1 template region (origin = region TOP-LEFT, +y DOWN, inches). */
+export interface TemplateHoleLayout {
+  id: string;
+  label: string;
+  xIn: number;
+  yIn: number;
+}
+
+/** Everything the page needs to draw the 1:1 template by mapping inches → px, with no math. */
+export interface TemplateLayout {
+  /** Calibration square side (in): 1" imperial, 50 mm metric. */
+  calibrationBoxIn: number;
+  /** Top-left origin of the calibration box within the SVG (in). */
+  calibrationOriginXIn: number;
+  calibrationOriginYIn: number;
+  regionWidthIn: number;
+  regionHeightIn: number;
+  svgWidthIn: number;
+  svgHeightIn: number;
+  regionOffsetXIn: number;
+  regionOffsetYIn: number;
+  /** Edge guide (door) or centerline (drawer), x within the region. */
+  verticalGuide: { kind: 'edge' | 'centerline'; xIn: number };
+  /** Near horizontal edge guide, y within the region. */
+  horizontalGuideYIn: number;
+  holes: TemplateHoleLayout[];
+  ccDimension: { x1In: number; y1In: number; x2In: number; y2In: number } | null;
+  fitsPortrait: boolean;
+  fitsLandscape: boolean;
+  printOrientation: 'portrait' | 'landscape' | 'none';
+  tooLargeForSheet: boolean;
+}
+
 export interface CabinetHardwareResult {
   unit: UnitSystem;
   mountSurface: MountSurface;
@@ -122,6 +155,8 @@ export interface CabinetHardwareResult {
   templateHeightIn: number;
   fitsLetterPortrait: boolean;
   fitsA4Portrait: boolean;
+  /** Full renderable 1:1 template layout (all coordinate math done here, not in the page). */
+  template: TemplateLayout;
   screwSpec: string;
   warnings: string[];
   /** Severe placement errors (off-face, too-close-to-edge, Shaker-panel) — a subset of warnings. */
@@ -140,7 +175,7 @@ const LETTER_PRINT_HEIGHT_IN = 11 - 2 * 0.45; // 10.1"
 const A4_PRINT_WIDTH_IN = 210 / IN_TO_MM - 2 * (12 / IN_TO_MM); // ~7.33"
 const A4_PRINT_HEIGHT_IN = 297 / IN_TO_MM - 2 * (12 / IN_TO_MM); // ~10.75"
 
-const TEMPLATE_PAD_IN = 0.75;
+const TEMPLATE_PAD_IN = 0.5;
 
 export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHardwareResult {
   const warnings: string[] = [];
@@ -164,66 +199,86 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
   const setbackXIn = clamp(input.setbackXIn, 0.25, Math.max(0.25, faceWidthIn - 0.25));
   const setbackYIn = clamp(input.setbackYIn, 0.25, Math.max(0.25, faceHeightIn - 0.25));
 
-  if (input.faceWidthIn < 4) warnings.push('Face width clamped to 4" minimum.');
-  if (input.faceWidthIn > 48) warnings.push('Face width capped at 48".');
-  if (input.faceHeightIn > 60) warnings.push('Face height capped at 60".');
+  // Clamping must never be silent: warn (non-critical) whenever a value was changed or
+  // was not a number, with dual inch/mm text so metric users see a value they recognize.
+  const clampNote = (raw: number, used: number, what: string) => {
+    if (!Number.isFinite(raw)) {
+      warnings.push(`${what} was not a valid number — using ${formatDualLength(used, unit)}.`);
+    } else if (Math.abs(raw - used) > 1e-6) {
+      warnings.push(`${what} adjusted to the allowed range (now ${formatDualLength(used, unit)}).`);
+    }
+  };
+  clampNote(input.faceWidthIn, faceWidthIn, 'Face width');
+  clampNote(input.faceHeightIn, faceHeightIn, 'Face height');
+  if (hardwareType === 'pull') clampNote(input.ccIn, ccIn, 'Center-to-center');
+  clampNote(input.boreDiameterIn, boreDiameterIn, 'Bore diameter');
+  clampNote(input.setbackXIn, setbackXIn, 'Side-edge setback');
+  clampNote(input.setbackYIn, setbackYIn, 'Near-edge setback');
+  clampNote(input.minEdgeSetbackIn, minEdgeSetbackIn, 'Minimum edge clearance');
+  if (doorStyle === 'shaker' || (mountSurface === 'drawer' && input.drawerVertical === 'top-rail')) {
+    clampNote(input.stileWidthIn, stileWidthIn, 'Stile / rail width');
+  }
 
   // Drawer pulls are always mounted horizontally; a door pull honors the chosen orientation.
   const pullOrientation: PullOrientation =
     mountSurface === 'drawer' ? 'horizontal' : pullOrientationRaw;
 
-  // ---- Hardware group center in face coordinates (origin bottom-left, +y up) ----
-  let centerXIn: number;
-  let centerYIn: number;
-  let xReference: 'left' | 'right' | 'center';
-  let yReference: 'top' | 'bottom';
-
-  if (mountSurface === 'door') {
-    // Hardware goes on the corner OPPOSITE the hinge.
-    if (hingeSide === 'left') {
-      centerXIn = faceWidthIn - setbackXIn; // near the right edge
-      xReference = 'right';
-    } else {
-      centerXIn = setbackXIn; // near the left edge
-      xReference = 'left';
-    }
-    if (cabinetPosition === 'upper') {
-      centerYIn = setbackYIn; // bottom corner
-      yReference = 'bottom';
-    } else {
-      centerYIn = faceHeightIn - setbackYIn; // top corner
-      yReference = 'top';
-    }
-  } else {
-    // Drawer: horizontally centered.
-    centerXIn = faceWidthIn / 2;
-    xReference = 'center';
-    if (input.drawerVertical === 'top-rail') {
-      centerYIn = faceHeightIn - stileWidthIn / 2; // centered on the top rail
-      yReference = 'top';
-    } else if (input.drawerVertical === 'upper-third') {
-      centerYIn = (2 / 3) * faceHeightIn;
-      yReference = 'top';
-    } else {
-      centerYIn = faceHeightIn / 2; // dead center
-      yReference = 'bottom';
-    }
-  }
-
   const drawerVertical: DrawerVertical =
     mountSurface === 'drawer' ? input.drawerVertical : 'center';
 
-  // ---- Hole coordinates ----
+  // ---- Hole coordinates (origin bottom-left, +y up) ----
+  // Setback is measured from the near reference edge to the NEAREST hole (not the group
+  // center). Along the spread axis the pull extends inward by CC to the far hole; along the
+  // shared axis the setback lands the row of holes directly. This keeps standard CC pulls
+  // off the far edge (fixes CC >= 2*setback pushing a hole past the edge).
+  let xReference: 'left' | 'right' | 'center';
+  let yReference: 'top' | 'bottom';
   const rawHoles: Array<{ id: string; label: string; xIn: number; yIn: number }> = [];
-  if (hardwareType === 'knob') {
-    rawHoles.push({ id: 'A', label: 'Center hole', xIn: centerXIn, yIn: centerYIn });
-  } else if (pullOrientation === 'vertical') {
-    rawHoles.push({ id: 'A', label: 'Upper hole', xIn: centerXIn, yIn: centerYIn + ccIn / 2 });
-    rawHoles.push({ id: 'B', label: 'Lower hole', xIn: centerXIn, yIn: centerYIn - ccIn / 2 });
+
+  if (mountSurface === 'door') {
+    const nearRight = hingeSide === 'left'; // hardware goes opposite the hinge
+    xReference = nearRight ? 'right' : 'left';
+    const nearBottom = cabinetPosition === 'upper'; // upper cabinet → bottom corner
+    yReference = nearBottom ? 'bottom' : 'top';
+    const sharedX = nearRight ? faceWidthIn - setbackXIn : setbackXIn;
+    const sharedY = nearBottom ? setbackYIn : faceHeightIn - setbackYIn;
+
+    if (hardwareType === 'knob') {
+      rawHoles.push({ id: 'A', label: 'Center hole', xIn: sharedX, yIn: sharedY });
+    } else if (pullOrientation === 'vertical') {
+      const farY = nearBottom ? setbackYIn + ccIn : faceHeightIn - setbackYIn - ccIn;
+      rawHoles.push({ id: 'A', label: 'Upper hole', xIn: sharedX, yIn: Math.max(sharedY, farY) });
+      rawHoles.push({ id: 'B', label: 'Lower hole', xIn: sharedX, yIn: Math.min(sharedY, farY) });
+    } else {
+      const farX = nearRight ? faceWidthIn - setbackXIn - ccIn : setbackXIn + ccIn;
+      rawHoles.push({ id: 'A', label: 'Left hole', xIn: Math.min(sharedX, farX), yIn: sharedY });
+      rawHoles.push({ id: 'B', label: 'Right hole', xIn: Math.max(sharedX, farX), yIn: sharedY });
+    }
   } else {
-    rawHoles.push({ id: 'A', label: 'Left hole', xIn: centerXIn - ccIn / 2, yIn: centerYIn });
-    rawHoles.push({ id: 'B', label: 'Right hole', xIn: centerXIn + ccIn / 2, yIn: centerYIn });
+    // Drawer: horizontally centered; setbackX is not used.
+    xReference = 'center';
+    const centerX = faceWidthIn / 2;
+    let rowY: number;
+    if (drawerVertical === 'top-rail') {
+      rowY = faceHeightIn - stileWidthIn / 2; // centered on the top rail
+      yReference = 'top';
+    } else if (drawerVertical === 'upper-third') {
+      rowY = (2 / 3) * faceHeightIn;
+      yReference = 'top';
+    } else {
+      rowY = faceHeightIn / 2; // dead center
+      yReference = 'bottom';
+    }
+    if (hardwareType === 'knob') {
+      rawHoles.push({ id: 'A', label: 'Center hole', xIn: centerX, yIn: rowY });
+    } else {
+      rawHoles.push({ id: 'A', label: 'Left hole', xIn: centerX - ccIn / 2, yIn: rowY });
+      rawHoles.push({ id: 'B', label: 'Right hole', xIn: centerX + ccIn / 2, yIn: rowY });
+    }
   }
+
+  const centerXIn = rawHoles.reduce((s, h) => s + h.xIn, 0) / rawHoles.length;
+  const centerYIn = rawHoles.reduce((s, h) => s + h.yIn, 0) / rawHoles.length;
 
   const inPanelZone = (x: number, y: number): boolean => {
     if (doorStyle !== 'shaker') return false;
@@ -291,12 +346,13 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
     !anyOffFace &&
     Number.isFinite(minHoleEdgeClearanceIn) &&
     minHoleEdgeClearanceIn >= 0 &&
-    minHoleEdgeClearanceIn < minEdgeSetbackIn
+    minHoleEdgeClearanceIn < minEdgeSetbackIn - 1e-6
   ) {
     pushCritical(
-      `A hole sits only ${roundIn(minHoleEdgeClearanceIn)}" from an edge (min ${roundIn(
+      `A hole sits only ${formatDualLength(minHoleEdgeClearanceIn, unit)} from an edge (min ${formatDualLength(
         minEdgeSetbackIn,
-      )}"). Move it inward to avoid blowing out the edge.`,
+        unit,
+      )}). Move it inward to avoid blowing out the edge.`,
     );
   }
   if (holes.some((h) => h.onShakerPanel)) {
@@ -332,12 +388,35 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
   const fitsA4Portrait =
     templateWidthIn <= A4_PRINT_WIDTH_IN && templateHeightIn <= A4_PRINT_HEIGHT_IN;
 
-  const pageFits = unit === 'metric' ? fitsA4Portrait : fitsLetterPortrait;
-  if (!pageFits) {
+  // Full renderable 1:1 layout (calibration band, guides, local hole coords, true-scale fit).
+  // Built in the engine so the page performs NO coordinate math (rule #1) and the fit test
+  // accounts for the calibration band + page header (fixes the over-optimistic "fits" check).
+  const template = buildTemplateLayout({
+    unit,
+    mountSurface,
+    hardwareType,
+    xReference,
+    yReference,
+    faceWidthIn,
+    templateWidthIn,
+    templateHeightIn,
+    holes,
+  });
+
+  const pageName = unit === 'metric' ? 'A4' : 'US Letter';
+  if (template.printOrientation === 'landscape') {
     warnings.push(
-      `The 1:1 template (${roundIn(templateWidthIn)}" × ${roundIn(
+      `The 1:1 template (${formatDualLength(templateWidthIn, unit)} × ${formatDualLength(
         templateHeightIn,
-      )}") is larger than one ${unit === 'metric' ? 'A4' : 'US Letter'} sheet. Print in landscape or tile across two pages, then re-check the calibration box.`,
+        unit,
+      )}) only prints at actual size on ${pageName} in landscape — the print button switches to landscape automatically.`,
+    );
+  } else if (template.printOrientation === 'none') {
+    pushCritical(
+      `The 1:1 template (${formatDualLength(templateWidthIn, unit)} × ${formatDualLength(
+        templateHeightIn,
+        unit,
+      )}) does not fit one ${pageName} sheet at actual size. Do NOT trust a scaled printout — mark the holes from the coordinate table, or print on a larger sheet / plotter.`,
     );
   }
 
@@ -391,10 +470,109 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
     templateHeightIn,
     fitsLetterPortrait,
     fitsA4Portrait,
+    template,
     screwSpec: SCREW_SPEC,
     warnings,
     criticalWarnings,
     notes,
+  };
+}
+
+interface TemplateLayoutParams {
+  unit: UnitSystem;
+  mountSurface: MountSurface;
+  hardwareType: HardwareType;
+  xReference: 'left' | 'right' | 'center';
+  yReference: 'top' | 'bottom';
+  faceWidthIn: number;
+  templateWidthIn: number;
+  templateHeightIn: number;
+  holes: DrillHole[];
+}
+
+/**
+ * Builds the renderable 1:1 template layout. Origin of all region coords is the region's
+ * TOP-LEFT with +y DOWN (SVG convention), so the page can map inches → px directly.
+ */
+export function buildTemplateLayout(p: TemplateLayoutParams): TemplateLayout {
+  const pad = TEMPLATE_PAD_IN;
+  const tplW = p.templateWidthIn;
+  const tplH = p.templateHeightIn;
+  const vertOnLeft = p.xReference !== 'right';
+  const horizOnTop = p.yReference === 'top';
+
+  const localX = (h: DrillHole): number => {
+    if (p.xReference === 'center') return h.xIn - p.faceWidthIn / 2 + tplW / 2;
+    return vertOnLeft ? pad + h.fromLeftIn : tplW - pad - h.fromRightIn;
+  };
+  const localY = (h: DrillHole): number =>
+    horizOnTop ? pad + h.fromTopIn : tplH - pad - h.fromBottomIn;
+
+  const holes: TemplateHoleLayout[] = p.holes.map((h) => ({
+    id: h.id,
+    label: h.label,
+    xIn: localX(h),
+    yIn: localY(h),
+  }));
+
+  const verticalGuide =
+    p.xReference === 'center'
+      ? { kind: 'centerline' as const, xIn: tplW / 2 }
+      : { kind: 'edge' as const, xIn: vertOnLeft ? pad : tplW - pad };
+  const horizontalGuideYIn = horizOnTop ? pad : tplH - pad;
+
+  const ccDimension =
+    holes.length === 2
+      ? { x1In: holes[0].xIn, y1In: holes[0].yIn, x2In: holes[1].xIn, y2In: holes[1].yIn }
+      : null;
+
+  // Calibration box lives in its OWN left-hand column (not a top band), so it never overlaps
+  // the template region and adds no height — keeping normal corner pulls within one sheet.
+  const calibrationBoxIn = p.unit === 'metric' ? 50 / IN_TO_MM : 1;
+  const calibrationOriginXIn = 0.1;
+  const calibrationOriginYIn = 0.25;
+  const calibLabelHeightIn = 0.5; // two label lines beneath the box
+  const calibColumnWidthIn = calibrationBoxIn + 0.35; // box + gap to template region
+  const calibColumnHeightIn = calibrationOriginYIn + calibrationBoxIn + calibLabelHeightIn;
+
+  const svgWidthIn = tplW + calibColumnWidthIn;
+  const svgHeightIn = Math.max(tplH, calibColumnHeightIn);
+  const regionOffsetXIn = calibColumnWidthIn;
+  const regionOffsetYIn = Math.max(0, (svgHeightIn - tplH) / 2);
+
+  // Fit test includes the calibration column AND the printed page header (the previous check
+  // ignored both, so it falsely claimed oversize templates fit).
+  const pageW = p.unit === 'metric' ? A4_PRINT_WIDTH_IN : LETTER_PRINT_WIDTH_IN;
+  const pageH = p.unit === 'metric' ? A4_PRINT_HEIGHT_IN : LETTER_PRINT_HEIGHT_IN;
+  const HEADER_ALLOWANCE_IN = 0.55;
+  const contentW = svgWidthIn;
+  const contentH = svgHeightIn + HEADER_ALLOWANCE_IN;
+  const fitsPortrait = contentW <= pageW && contentH <= pageH;
+  const fitsLandscape = contentW <= pageH && contentH <= pageW;
+  const printOrientation: 'portrait' | 'landscape' | 'none' = fitsPortrait
+    ? 'portrait'
+    : fitsLandscape
+      ? 'landscape'
+      : 'none';
+
+  return {
+    calibrationBoxIn,
+    calibrationOriginXIn,
+    calibrationOriginYIn,
+    regionWidthIn: tplW,
+    regionHeightIn: tplH,
+    svgWidthIn,
+    svgHeightIn,
+    regionOffsetXIn,
+    regionOffsetYIn,
+    verticalGuide,
+    horizontalGuideYIn,
+    holes,
+    ccDimension,
+    fitsPortrait,
+    fitsLandscape,
+    printOrientation,
+    tooLargeForSheet: printOrientation === 'none',
   };
 }
 
