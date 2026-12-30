@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | REQ-001 | 橋梁通道連通性測試 | （橋梁自處理） | ✅ 完成 | outbox/REQ-001-report.md | 2026-12-30 |
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
-| REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發 | 計算器與 SVG 工程師 | 🔧 派工中（實作中） | （完工後產出） | 2026-12-30 |
+| REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發 | 計算器與 SVG 工程師 → UI/UX 驗收 | ✅ 開發完成（複核過）· 🔍 UI/UX 驗收中 | outbox/REQ-003-report.md | 2026-12-30 |
 
 ## 進行中
-- **REQ-003**：規格已入庫 `docs/specs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md`；開發任務已派給計算器工程師分支、該分支已啟動實作中。完工後它會 push 程式並留完工信號，橋梁複核後產出 `outbox/REQ-003-report.md` 交 UI/UX 設計師驗收。
+- **REQ-003 UI/UX 驗收**：工程師已完工並經橋梁複核（測試 26 綠、build 11 頁 0 錯，commit `d78f1ed`）；驗收已派給 UI/UX 設計師分支依 5 條紅線逐條複核。設計師小修直接 push、需返工的列清單；完成後留 `_bridge/inbox/REQ-003-UIUX-DONE.md`，橋梁複核後回報主管。
