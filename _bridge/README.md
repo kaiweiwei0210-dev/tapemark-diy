@@ -59,6 +59,12 @@ _bridge/
 - **誰都不要在對話串等老闆回覆——老闆不會回**。一律走此鏈自主推進。
 - 分支完工／驗收信號一律寫 `_bridge/inbox/REQ-<編號>-…-DONE.md` 並 push。
 
+## 完工後 QA 關卡（老闆 2026-12-30 定規）
+分支回報完工（`*-DONE.md`）後，橋梁**先不上報主管**，先過 QA：**開 10 個 subagent 分面向測試**該產出（例：計算引擎正確性、單位換算與 CC 陷阱、邊界防呆、1:1 列印、SVG 渲染、無障礙、手機 RWD、列印分離、FAQ/JSON-LD/SEO、程式碼品質與鐵則）。
+- **全部無問題** → 才寫 `outbox/REQ-*-report.md` 上報主管。
+- **有問題** → 橋梁整理後退回該分支（該員工）修正（`send_message` 或寫回 inbox），修完重跑 QA，循環到乾淨為止。
+這 10 個 subagent 就是 QA；基本 `npm test`／`npm run build` 複核仍照跑，QA 是其上的加強關卡。
+
 ## 自動監看（兩側都是 git 輪詢）
 - 橋梁側 `watchers/poll_inbox.ps1`（v2）：本機 app 背景執行，每隔數秒 `git fetch`＋ff-only pull（讓雲端 REQ 落地），並**輪詢 `inbox/` 的檔案清單**，出現沒看過的 `REQ-*.md`（含分支的 `*-DONE.md`／`*-ASK.md`）就結束 → 喚醒 Claude Code → 處理完重啟它。**注意**：四分支與橋梁共用同一 clone，分支 commit 時本機 HEAD 與 origin 同步前進、本機不會落後，故不能用「HEAD<origin」偵測分支完工，必須輪詢檔案清單。橋梁處理完一律把該檔搬 archive，inbox 保持乾淨。
 - Antigravity 側：主要靠 repo 根 `GEMINI.md` 的「每回合先 pull 並檢查 outbox」規則；若雲端能常駐背景程序，可另跑 `watchers/poll_outbox.sh`。
