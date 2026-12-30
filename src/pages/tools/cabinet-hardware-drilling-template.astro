@@ -1,0 +1,1194 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Cabinet Hardware Drilling Template — 1:1 Printable Knob & Pull Guide';
+const pageDescription =
+  'Free 1:1 printable cabinet hardware drilling template. Get exact knob and pull hole coordinates with center-to-center (CC) spacing, #8-32 screw bore sizes, and inch + millimeter dual marks for doors and drawers.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'TapeMark Cabinet Hardware Drilling Template',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Web Browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How do I print a drilling template at actual size (1:1)?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'In your print dialog, turn off "Fit to Page" or "Scale to fit" and set the scale to 100% / Actual Size. Print one page, then measure the calibration box with a ruler before you drill — it must read exactly 1 inch (25 mm). If it is off, your printer is still scaling and every hole will be wrong.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What does "center-to-center" (CC) mean on a cabinet pull?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Center-to-center is the distance between the centers of the two mounting holes — not the overall length of the pull and not edge-to-edge. A 3-inch pull has holes drilled 3 inches apart, even though the pull itself is longer. Always drill to the CC spec, never to the overall length.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Where should knobs and pulls go on cabinet doors and drawers?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'As a standard, place knobs 2½–3 inches in from the corner opposite the hinge — the bottom corner on upper cabinets, the top corner on lower cabinets. Drawer pulls go centered left-to-right, and either centered top-to-bottom on standard drawers or on the top rail for deep (pot) drawers and 5-piece Shaker fronts.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Is a 3-inch pull the same as a 96 mm pull?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. 3 inches = 76.2 mm, while 96 mm ≈ 3-25/32 inches — they are not interchangeable. Cabinet hardware is sold in both inch and millimeter standards, so confirm which unit your pull is spec\u2019d in before you set the template, or the holes will not line up.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tools/cabinet-hardware-drilling-template/"
+  jsonLd={jsonLd}
+>
+  <!-- Print-Only Title Block -->
+  <div class="print-only print-header">
+    <div>
+      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        TapeMark DIY · 1:1 Cabinet Hardware Drilling Template
+      </div>
+      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Knob &amp; Pull Hole Template</div>
+    </div>
+    <div class="mono" style="text-align: right; font-size: 11px; color: #475569;">
+      <div id="ch-print-summary">—</div>
+      <div id="ch-print-date">Generated locally</div>
+    </div>
+  </div>
+
+  <!-- Screen Hero Header -->
+  <div class="no-print tool-header">
+    <div>
+      <nav class="breadcrumb mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <span>Cabinet Hardware Drilling Template</span>
+      </nav>
+      <h1>Cabinet Hardware Drilling Template</h1>
+      <p class="tool-subtitle">
+        Lay out knobs and pulls on doors and drawers with exact center-to-center (CC) hole spacing, #8-32 screw bore sizes, and a 1:1 printable template with a calibration box — in true inch (1/16&Prime;) and millimeter marks.
+      </p>
+    </div>
+
+    <div class="header-tools">
+      <div class="segmented" role="group" aria-label="Unit system">
+        <button id="ch-unit-imp" type="button" class="seg-btn active" aria-pressed="true">US (in)</button>
+        <button id="ch-unit-met" type="button" class="seg-btn" aria-pressed="false">Metric (mm)</button>
+      </div>
+      <button id="ch-btn-print" type="button" class="btn btn-primary">Print 1:1 US Letter Template</button>
+    </div>
+  </div>
+
+  <!-- Quick Presets -->
+  <div class="no-print preset-bar">
+    <span class="mono preset-label">Presets:</span>
+    <button type="button" class="chip" data-ch-preset="upper-knob">Upper Door Knob</button>
+    <button type="button" class="chip" data-ch-preset="base-pull">Base Door Pull (Vertical)</button>
+    <button type="button" class="chip" data-ch-preset="drawer-pull">Drawer Pull (Centered)</button>
+    <button type="button" class="chip" data-ch-preset="shaker-5pc">5-Piece Shaker Drawer</button>
+  </div>
+
+  <!-- Mobile Sticky Summary -->
+  <div id="ch-mobile-jump" class="no-print mobile-jump-bar">
+    <div class="mobile-jump-stats mono">
+      <strong id="ch-mob-1">—</strong>
+      <span>·</span>
+      <strong id="ch-mob-2">—</strong>
+    </div>
+    <a href="#ch-output-section" class="btn btn-primary mobile-jump-btn">Template ↓</a>
+  </div>
+
+  <!-- Workspace Grid -->
+  <div class="workspace-grid">
+    <!-- Left Controls -->
+    <aside class="no-print controls-col">
+      <!-- 1. Hardware -->
+      <section class="card card-pad control-card">
+        <h2>1. Hardware &amp; Mount</h2>
+
+        <div class="field">
+          <span>What are you drilling?</span>
+          <div class="toggle-pair" role="group" aria-label="Mount surface">
+            <button id="ch-mount-door" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Cabinet Door</strong>
+              <small>Corner opposite hinge</small>
+            </button>
+            <button id="ch-mount-drawer" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Drawer Front</strong>
+              <small>Centered left-to-right</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Hardware type</span>
+          <div class="toggle-pair" role="group" aria-label="Hardware type">
+            <button id="ch-hw-pull" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Pull</strong>
+              <small>Two holes · CC spacing</small>
+            </button>
+            <button id="ch-hw-knob" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Knob</strong>
+              <small>Single hole</small>
+            </button>
+          </div>
+        </div>
+
+        <div id="ch-cc-row" class="field">
+          <div class="range-label">
+            <span>Center-to-Center (CC)</span>
+            <strong id="ch-cc-readout" class="mono">—</strong>
+          </div>
+          <div class="field-grid-2">
+            <div class="input-wrap">
+              <select id="ch-cc-select" class="mono select-input" aria-label="Standard center-to-center size"></select>
+            </div>
+            <div class="input-wrap">
+              <input id="ch-cc-custom" type="number" step="0.0625" min="1" value="4" class="mono" aria-label="Custom center-to-center" />
+              <span class="unit-suffix ch-unit-cc mono">in</span>
+            </div>
+          </div>
+          <span class="muted-xs">Inch and mm CC are separate standards — 3&Prime; ≠ 96 mm. Pick the unit your pull is actually spec&rsquo;d in.</span>
+        </div>
+
+        <div class="field">
+          <span>Face clearance bore (for #8-32 screw)</span>
+          <div class="input-wrap">
+            <select id="ch-bore" class="mono select-input" aria-label="Clearance bore diameter"></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Face & Placement -->
+      <section class="card card-pad control-card">
+        <h2>2. Face Size &amp; Placement</h2>
+
+        <!-- Imperial face -->
+        <div id="ch-imp-face" class="field-grid-2">
+          <label class="field">
+            <span>Face Width</span>
+            <div class="input-wrap">
+              <input id="ch-fw-in" type="number" step="0.0625" min="4" max="48" value="15" class="mono" />
+              <span class="unit-suffix mono">in</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Face Height</span>
+            <div class="input-wrap">
+              <input id="ch-fh-in" type="number" step="0.0625" min="2" max="60" value="30" class="mono" />
+              <span class="unit-suffix mono">in</span>
+            </div>
+          </label>
+        </div>
+        <!-- Metric face -->
+        <div id="ch-met-face" class="field-grid-2 hidden">
+          <label class="field">
+            <span>Face Width</span>
+            <div class="input-wrap">
+              <input id="ch-fw-cm" type="number" step="0.1" min="10" max="122" value="38.1" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+          <label class="field">
+            <span>Face Height</span>
+            <div class="input-wrap">
+              <input id="ch-fh-cm" type="number" step="0.1" min="5" max="152" value="76.2" class="mono" />
+              <span class="unit-suffix mono">cm</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Door-only placement -->
+        <div id="ch-door-fields" class="stack-sm divider-top">
+          <div class="field">
+            <span>Door style</span>
+            <div class="toggle-pair" role="group" aria-label="Door style">
+              <button id="ch-style-slab" type="button" class="toggle-card active" aria-pressed="true">
+                <strong>Slab</strong>
+                <small>Flat face</small>
+              </button>
+              <button id="ch-style-shaker" type="button" class="toggle-card" aria-pressed="false">
+                <strong>Shaker</strong>
+                <small>5-piece frame</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <span>Cabinet position</span>
+              <div class="segmented small" role="group" aria-label="Cabinet position">
+                <button id="ch-pos-upper" type="button" class="seg-btn active" aria-pressed="true">Upper</button>
+                <button id="ch-pos-lower" type="button" class="seg-btn" aria-pressed="false">Base</button>
+              </div>
+            </div>
+            <div class="field">
+              <span>Hinge side</span>
+              <div class="segmented small" role="group" aria-label="Hinge side">
+                <button id="ch-hinge-left" type="button" class="seg-btn active" aria-pressed="true">Left</button>
+                <button id="ch-hinge-right" type="button" class="seg-btn" aria-pressed="false">Right</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <label class="field">
+              <span>Setback from side edge</span>
+              <div class="input-wrap">
+                <input id="ch-setx" type="number" step="0.0625" value="1.5" class="mono" />
+                <span class="unit-suffix ch-unit-small mono">in</span>
+              </div>
+            </label>
+            <label class="field">
+              <span>Setback from near edge</span>
+              <div class="input-wrap">
+                <input id="ch-sety" type="number" step="0.0625" value="3" class="mono" />
+                <span class="unit-suffix ch-unit-small mono">in</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="ch-orient-row" class="field">
+            <span>Pull orientation</span>
+            <div class="segmented small" role="group" aria-label="Pull orientation">
+              <button id="ch-orient-vert" type="button" class="seg-btn active" aria-pressed="true">Vertical</button>
+              <button id="ch-orient-horiz" type="button" class="seg-btn" aria-pressed="false">Horizontal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drawer-only placement -->
+        <div id="ch-drawer-fields" class="field divider-top hidden">
+          <span>Drawer vertical placement</span>
+          <div class="segmented small" role="group" aria-label="Drawer vertical placement">
+            <button id="ch-dv-center" type="button" class="seg-btn active" aria-pressed="true">Centered</button>
+            <button id="ch-dv-top" type="button" class="seg-btn" aria-pressed="false">Top Rail</button>
+            <button id="ch-dv-third" type="button" class="seg-btn" aria-pressed="false">Upper ⅓</button>
+          </div>
+        </div>
+
+        <!-- Shaker-only stile -->
+        <label id="ch-stile-row" class="field divider-top hidden">
+          <span>Shaker stile / rail width</span>
+          <div class="input-wrap">
+            <input id="ch-stile" type="number" step="0.0625" value="2.25" class="mono" />
+            <span class="unit-suffix ch-unit-small mono">in</span>
+          </div>
+        </label>
+
+        <label class="field divider-top">
+          <span>Minimum hole-to-edge clearance</span>
+          <div class="input-wrap">
+            <input id="ch-minedge" type="number" step="0.0625" value="0.5" class="mono" />
+            <span class="unit-suffix ch-unit-small mono">in</span>
+          </div>
+        </label>
+      </section>
+    </aside>
+
+    <!-- Right Outputs -->
+    <section id="ch-output-section" class="output-col">
+      <h2 class="sr-only">Calculated Cabinet Hardware Drilling Template and Hole Coordinates</h2>
+
+      <div id="ch-warnings" class="validation-banner hidden" role="alert">
+        <strong>Placement Notice</strong>
+        <ul id="ch-warnings-list"></ul>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid print-break-avoid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Holes to Drill</span>
+          <strong id="ch-kpi-holes" class="kpi-val mono">—</strong>
+          <span id="ch-kpi-holes-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span id="ch-kpi-cc-lbl" class="kpi-label">Hole Spacing (CC)</span>
+          <strong id="ch-kpi-cc" class="kpi-val mono">—</strong>
+          <span id="ch-kpi-cc-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Bore / Screw</span>
+          <strong id="ch-kpi-bore" class="kpi-val mono">—</strong>
+          <span id="ch-kpi-bore-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">1:1 Template</span>
+          <strong id="ch-kpi-tpl" class="kpi-val mono">—</strong>
+          <span id="ch-kpi-tpl-sub" class="kpi-sub">—</span>
+        </div>
+      </div>
+
+      <!-- Scaled Schematic -->
+      <div class="card blueprint-card print-break-avoid no-print">
+        <div class="blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Face Placement Schematic (scaled)</strong>
+          <span id="ch-schematic-caption" class="mono muted-xs">—</span>
+        </div>
+        <div class="blueprint-stage">
+          <div id="ch-schematic" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <!-- 1:1 Printable Template -->
+      <div class="card blueprint-card print-break-avoid">
+        <div class="blueprint-toolbar no-print">
+          <strong style="font-size: 0.85rem;">1:1 Printable Drilling Template</strong>
+          <span class="mono muted-xs">Print at 100% — verify the calibration box</span>
+        </div>
+        <div class="template-calibration-note">
+          <strong>Before you drill:</strong> print this page at <strong>100% / Actual Size</strong> (turn off “Fit to Page”), then measure the calibration box with a tape — it must read exactly <span id="ch-calib-text">1 inch / 25.4 mm</span>.
+        </div>
+        <div class="template-stage">
+          <div id="ch-template" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Coordinate Table -->
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Hole Coordinates</strong>
+          <button id="ch-btn-copy" type="button" class="btn">Copy Hole List</button>
+        </div>
+        <div class="table-panel">
+          <div class="panel-head">
+            <h3>Drill Coordinates (inch 1/16&Prime; + mm)</h3>
+            <span id="ch-table-ref" class="muted-xs">—</span>
+          </div>
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all columns →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hole</th>
+                  <th>From Left Edge</th>
+                  <th>From Bottom Edge</th>
+                  <th>Nearest-Edge Clearance</th>
+                </tr>
+              </thead>
+              <tbody id="ch-coords-tbody" class="mono"></tbody>
+            </table>
+          </div>
+
+          <div class="supplies-box no-print">
+            <h3>Essential Tools &amp; Supplies</h3>
+            <ul class="supplies-list">
+              <li><strong>Cordless Drill</strong> + brad-point or <span id="ch-bit-label">3/16&Prime;</span> bit</li>
+              <li><strong>Center Punch / Awl</strong> (dimple each crosshair so the bit cannot wander)</li>
+              <li><strong>Painter&rsquo;s Tape</strong> (tape the template to the face; tape the exit side vs tear-out)</li>
+              <li><strong>Backer Board</strong> (clamp scrap behind the face &amp; slow down before breakthrough)</li>
+              <li><strong><span id="ch-screw-label">#8-32</span> machine screws</strong> sized to door thickness + hardware</li>
+              <li><strong>Steel Ruler / Tape</strong> (verify the printed calibration box reads true)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="print-only print-mirror print-break-avoid">
+          <h3>Hole Coordinate Summary</h3>
+          <div id="ch-print-mirror" class="mono"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native US DIY Guide & Visible FAQs (match JSON-LD FAQPage) -->
+  <article class="prose no-print" style="margin-top: 2.5rem;">
+    <h2>How to Drill Cabinet Hardware Holes Without Ruining a Door</h2>
+    <p>
+      Getting new knobs and pulls perfectly aligned comes down to three habits: <strong>drill to the center-to-center (CC) spec</strong>, not the overall length of the pull; <strong>keep one consistent reference corner</strong> across every door and drawer so the hardware lines up at the same visual height; and <strong>always print this template at 100% and verify the calibration box</strong> with a tape before a single hole is drilled. Back the face with a scrap board and ease off the trigger right before the bit breaks through to avoid blowing out the finished side.
+    </p>
+
+    <h2>Frequently Asked Questions</h2>
+
+    <h3>How do I print a drilling template at actual size (1:1)?</h3>
+    <p>
+      In your print dialog, turn off “Fit to Page” or “Scale to fit” and set the scale to <strong>100% / Actual Size</strong>. Print one page, then measure the calibration box with a ruler before you drill — it must read exactly <strong>1 inch (25 mm)</strong>. If it’s off, your printer is still scaling and every hole will be wrong.
+    </p>
+
+    <h3>What does “center-to-center” (CC) mean on a cabinet pull?</h3>
+    <p>
+      Center-to-center is the distance between the <strong>centers of the two mounting holes</strong> — not the overall length of the pull and not edge-to-edge. A 3-inch pull has holes drilled 3 inches apart, even though the pull itself is longer. Always drill to the CC spec, never to the overall length.
+    </p>
+
+    <h3>Where should knobs and pulls go on cabinet doors and drawers?</h3>
+    <p>
+      As a standard, place <strong>knobs 2½–3 inches in from the corner opposite the hinge</strong> — the bottom corner on upper cabinets, the top corner on lower cabinets. <strong>Drawer pulls go centered left-to-right</strong>, and either centered top-to-bottom on standard drawers or <strong>on the top rail</strong> for deep (pot) drawers and 5-piece Shaker fronts.
+    </p>
+
+    <h3>Is a 3-inch pull the same as a 96 mm pull?</h3>
+    <p>
+      No. <strong>3 inches = 76.2 mm</strong>, while <strong>96 mm ≈ 3-25/32 inches</strong> — they are not interchangeable. Cabinet hardware is sold in both inch and millimeter standards, so confirm which unit your pull is spec’d in before you set the template, or the holes won’t line up.
+    </p>
+
+    <p style="margin-top: 1.5rem;">
+      Explore our other wall planners: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<script>
+  import { IN_TO_CM, IN_TO_MM, formatSixteenth, type UnitSystem } from '../../lib/imperial';
+  import {
+    calculateCabinetHardware,
+    formatDualLength,
+    CC_PRESETS_IMPERIAL_IN,
+    CC_PRESETS_METRIC_MM,
+    BORE_PRESETS,
+    type CabinetHardwareInput,
+    type CabinetHardwareResult,
+    type HardwareType,
+    type MountSurface,
+    type DoorStyle,
+    type CabinetPosition,
+    type HingeSide,
+    type PullOrientation,
+    type DrawerVertical,
+  } from '../../lib/cabinetHardware';
+
+  const PX = 96; // CSS px per inch → 1:1 at 100% print scale
+
+  const state: CabinetHardwareInput = {
+    unit: 'imperial',
+    mountSurface: 'door',
+    hardwareType: 'pull',
+    ccIn: 4,
+    boreDiameterIn: 0.1875,
+    faceWidthIn: 15,
+    faceHeightIn: 30,
+    doorStyle: 'slab',
+    cabinetPosition: 'upper',
+    hingeSide: 'left',
+    stileWidthIn: 2.25,
+    setbackXIn: 1.5,
+    setbackYIn: 3,
+    pullOrientation: 'vertical',
+    drawerVertical: 'center',
+    minEdgeSetbackIn: 0.5,
+  };
+
+  let latest: CabinetHardwareResult | null = null;
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const inputEl = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const selectEl = (id: string) => document.getElementById(id) as HTMLSelectElement;
+
+  // Small-length unit: inches (imperial) or mm (metric).
+  const smallToDisp = (inches: number) =>
+    state.unit === 'imperial' ? Number(inches.toFixed(4)) : Math.round(inches * IN_TO_MM * 10) / 10;
+  const smallFromDisp = (v: number) => (state.unit === 'imperial' ? v : v / IN_TO_MM);
+
+  function boreDualLabel(diameterIn: number): string {
+    const preset = BORE_PRESETS.find((b) => Math.abs(b.diameterIn - diameterIn) < 0.001);
+    const inPart = preset ? preset.label.split(' ')[0] : `${Number(diameterIn.toFixed(3))}"`;
+    const mm = Math.round(diameterIn * IN_TO_MM * 10) / 10;
+    return `${inPart} · ${mm.toFixed(1)} mm`;
+  }
+
+  // ---------- Scaled schematic (whole face, origin bottom-left; SVG is y-down) ----------
+  function renderSchematic(res: CabinetHardwareResult): string {
+    const padL = 56, padR = 44, padT = 42, padB = 48;
+    const scale = Math.min(360 / res.faceWidthIn, 300 / res.faceHeightIn);
+    const drawW = res.faceWidthIn * scale;
+    const drawH = res.faceHeightIn * scale;
+    const innerW = Math.max(360, drawW);
+    const x0 = padL + (innerW - drawW) / 2;
+    const y0 = padT;
+    const svgW = innerW + padL + padR;
+    const svgH = drawH + padT + padB;
+    // face coord → svg px (y flips)
+    const fx = (xIn: number) => x0 + xIn * scale;
+    const fy = (yIn: number) => y0 + (res.faceHeightIn - yIn) * scale;
+
+    let s = `<svg class="blueprint-svg" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled cabinet ${res.mountSurface} face with drill hole positions">`;
+    // Face
+    s += `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="#fbf9f5" stroke="#1c242b" stroke-width="1.5" rx="2"/>`;
+
+    // Shaker frame
+    if (res.doorStyle === 'shaker') {
+      const sw = res.stileWidthIn * scale;
+      if (drawW > sw * 2.2 && drawH > sw * 2.2) {
+        s += `<rect x="${(x0 + sw).toFixed(1)}" y="${(y0 + sw).toFixed(1)}" width="${(drawW - 2 * sw).toFixed(1)}" height="${(drawH - 2 * sw).toFixed(1)}" fill="#f3efe6" stroke="#c7bdb0" stroke-width="1"/>`;
+      }
+    }
+
+    // Hinge indicator
+    if (res.mountSurface === 'door') {
+      const hingeX = res.hingeSide === 'left' ? x0 : x0 + drawW;
+      const sgn = res.hingeSide === 'left' ? 1 : -1;
+      for (const frac of [0.2, 0.5, 0.8]) {
+        const hy = y0 + drawH * frac;
+        s += `<rect x="${(hingeX - (sgn < 0 ? 6 : 0)).toFixed(1)}" y="${(hy - 8).toFixed(1)}" width="6" height="16" fill="#dbeafe" stroke="#1f4e79" stroke-width="0.8"/>`;
+      }
+      s += `<text x="${(hingeX + sgn * 12).toFixed(1)}" y="${(y0 + drawH / 2).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="9" font-family="sans-serif" transform="rotate(${sgn * -90} ${(hingeX + sgn * 12).toFixed(1)} ${(y0 + drawH / 2).toFixed(1)})">HINGE</text>`;
+    }
+
+    // Reference corner / centerline guide
+    if (res.xReference === 'center') {
+      const cx = fx(res.faceWidthIn / 2);
+      s += `<line x1="${cx.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(y0 + drawH).toFixed(1)}" stroke="#a34d2b" stroke-width="0.9" stroke-dasharray="4 3"/>`;
+    }
+
+    // Holes
+    for (const h of res.holes) {
+      const cx = fx(h.xIn);
+      const cy = fy(h.yIn);
+      const r = Math.max(2.5, (res.boreDiameterIn / 2) * scale);
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#ffffff" stroke="#a34d2b" stroke-width="1.4"/>`;
+      s += `<line x1="${(cx - r - 6).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(cx + r + 6).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#a34d2b" stroke-width="0.8"/>`;
+      s += `<line x1="${cx.toFixed(1)}" y1="${(cy - r - 6).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + r + 6).toFixed(1)}" stroke="#a34d2b" stroke-width="0.8"/>`;
+    }
+
+    // CC dimension between the two holes
+    if (res.holes.length === 2) {
+      const a = res.holes[0], b = res.holes[1];
+      const ax = fx(a.xIn), ay = fy(a.yIn), bx = fx(b.xIn), by = fy(b.yIn);
+      s += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#1f4e79" stroke-width="1" stroke-dasharray="3 2"/>`;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const lbl = `CC ${formatDualLength(res.spanIn, state.unit)}`;
+      const pw = lbl.length * 5.6 + 10;
+      s += `<rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${pw.toFixed(1)}" height="16" rx="3" fill="#ffffff" stroke="#1f4e79" stroke-width="0.7"/>`;
+      s += `<text x="${mx.toFixed(1)}" y="${(my + 3).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="9.5" font-family="monospace" font-weight="700">${lbl}</text>`;
+    }
+
+    // Width & height dims
+    const dimY = y0 - 16;
+    s += `<line x1="${x0.toFixed(1)}" y1="${dimY}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY}" stroke="#1c242b" stroke-width="1"/>`;
+    s += `<line x1="${x0.toFixed(1)}" y1="${dimY - 4}" x2="${x0.toFixed(1)}" y2="${dimY + 4}" stroke="#1c242b" stroke-width="1"/>`;
+    s += `<line x1="${(x0 + drawW).toFixed(1)}" y1="${dimY - 4}" x2="${(x0 + drawW).toFixed(1)}" y2="${dimY + 4}" stroke="#1c242b" stroke-width="1"/>`;
+    s += `<text x="${(x0 + drawW / 2).toFixed(1)}" y="${(dimY - 5)}" text-anchor="middle" fill="#1c242b" font-size="10.5" font-family="monospace" font-weight="600">${fmtDim(res.faceWidthIn)}</text>`;
+    const hx = x0 - 16;
+    s += `<line x1="${hx.toFixed(1)}" y1="${y0}" x2="${hx.toFixed(1)}" y2="${(y0 + drawH)}" stroke="#1c242b" stroke-width="1"/>`;
+    s += `<text x="${(hx - 7).toFixed(1)}" y="${(y0 + drawH / 2).toFixed(1)}" text-anchor="middle" fill="#1c242b" font-size="10.5" font-family="monospace" transform="rotate(-90 ${(hx - 7).toFixed(1)} ${(y0 + drawH / 2).toFixed(1)})">${fmtDim(res.faceHeightIn)}</text>`;
+
+    // Caption
+    s += `<text x="${(svgW / 2).toFixed(1)}" y="${(y0 + drawH + 32).toFixed(1)}" text-anchor="middle" fill="#58636e" font-size="10" font-family="sans-serif">Reference: ${res.referenceCornerLabel}</text>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  function fmtDim(inches: number): string {
+    return state.unit === 'imperial'
+      ? formatSixteenth(inches)
+      : `${(inches * IN_TO_CM).toFixed(1)} cm`;
+  }
+
+  // ---------- 1:1 Printable template (true physical px) ----------
+  function renderTemplate(res: CabinetHardwareResult): string {
+    const pad = 0.75; // in, matches engine
+    const bandH = 1.35; // in, calibration strip
+    const tplW = res.templateWidthIn;
+    const tplH = res.templateHeightIn;
+    const svgWin = Math.max(tplW, 3.3);
+    const svgHin = bandH + tplH;
+    const W = svgWin * PX;
+    const H = svgHin * PX;
+    const offX = ((svgWin - tplW) / 2) * PX; // center template region
+    const offY = bandH * PX;
+
+    const vertOnLeft = res.xReference !== 'right';
+    const horizOnTop = res.yReference === 'top';
+
+    // local (in) → svg px within template region
+    const lx = (inX: number) => offX + inX * PX;
+    const ly = (inY: number) => offY + inY * PX;
+
+    let s = `<svg class="template-svg" width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Actual size 1 to 1 cabinet hardware drilling template">`;
+
+    // Calibration box (band)
+    const boxIn = state.unit === 'metric' ? 50 / IN_TO_MM : 1;
+    const bx = 0.25 * PX, by = 0.25 * PX, bs = boxIn * PX;
+    s += `<rect x="${bx}" y="${by}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" fill="none" stroke="#a34d2b" stroke-width="1.5"/>`;
+    const calLabel = state.unit === 'metric' ? 'This box = 50 mm (1.97")' : 'This box = 1 inch (25.4 mm)';
+    s += `<text x="${(bx + bs + 10).toFixed(1)}" y="${(by + 16).toFixed(1)}" fill="#1c242b" font-size="12" font-family="sans-serif" font-weight="700">CALIBRATION — measure before drilling</text>`;
+    s += `<text x="${(bx + bs + 10).toFixed(1)}" y="${(by + 33).toFixed(1)}" fill="#a34d2b" font-size="12" font-family="monospace" font-weight="700">${calLabel} · Print at 100% / Actual Size</text>`;
+
+    // Template border
+    s += `<rect x="${offX.toFixed(1)}" y="${offY.toFixed(1)}" width="${(tplW * PX).toFixed(1)}" height="${(tplH * PX).toFixed(1)}" fill="#ffffff" stroke="#c7bdb0" stroke-width="0.8" stroke-dasharray="3 3"/>`;
+
+    // Reference guide(s)
+    const guideColor = '#1c242b';
+    if (res.xReference === 'center') {
+      const cxPx = lx(tplW / 2);
+      s += `<line x1="${cxPx.toFixed(1)}" y1="${offY.toFixed(1)}" x2="${cxPx.toFixed(1)}" y2="${(offY + tplH * PX).toFixed(1)}" stroke="#a34d2b" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+      s += `<text x="${(cxPx + 4).toFixed(1)}" y="${(offY + 14).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="sans-serif" font-weight="600">Align to drawer centerline</text>`;
+    } else {
+      const vx = vertOnLeft ? lx(pad) : lx(tplW - pad);
+      s += `<line x1="${vx.toFixed(1)}" y1="${offY.toFixed(1)}" x2="${vx.toFixed(1)}" y2="${(offY + tplH * PX).toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
+    }
+    const hy = horizOnTop ? ly(pad) : ly(tplH - pad);
+    s += `<line x1="${offX.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${(offX + tplW * PX).toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${guideColor}" stroke-width="2"/>`;
+    const edgeLabel = res.mountSurface === 'door' ? 'Align to door corner' : `Align to ${horizOnTop ? 'top' : 'bottom'} edge`;
+    s += `<text x="${(offX + 6).toFixed(1)}" y="${(horizOnTop ? hy + 14 : hy - 6).toFixed(1)}" fill="${guideColor}" font-size="10" font-family="sans-serif" font-weight="600">${edgeLabel}</text>`;
+
+    // Holes
+    for (const h of res.holes) {
+      const dx = res.xReference === 'center'
+        ? (h.xIn - res.faceWidthIn / 2) + tplW / 2
+        : (vertOnLeft ? pad + h.fromLeftIn : tplW - pad - h.fromRightIn);
+      const dyNear = horizOnTop ? h.fromTopIn : h.fromBottomIn;
+      const dy = horizOnTop ? pad + dyNear : tplH - pad - dyNear;
+      const cx = lx(dx), cy = ly(dy);
+      const r = (res.boreDiameterIn / 2) * PX;
+      // bore circle (actual size)
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="none" stroke="#a34d2b" stroke-width="1"/>`;
+      // crosshair
+      s += `<line x1="${(cx - 16).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(cx + 16).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#a34d2b" stroke-width="1"/>`;
+      s += `<line x1="${cx.toFixed(1)}" y1="${(cy - 16).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + 16).toFixed(1)}" stroke="#a34d2b" stroke-width="1"/>`;
+      // center punch dot
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.3" fill="#a34d2b"/>`;
+      s += `<text x="${(cx + 6).toFixed(1)}" y="${(cy - 6).toFixed(1)}" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">${h.id}</text>`;
+    }
+
+    // CC dimension for pulls
+    if (res.holes.length === 2) {
+      const h0 = res.holes[0], h1 = res.holes[1];
+      const p0x = lx(res.xReference === 'center' ? (h0.xIn - res.faceWidthIn / 2) + tplW / 2 : (vertOnLeft ? pad + h0.fromLeftIn : tplW - pad - h0.fromRightIn));
+      const p1x = lx(res.xReference === 'center' ? (h1.xIn - res.faceWidthIn / 2) + tplW / 2 : (vertOnLeft ? pad + h1.fromLeftIn : tplW - pad - h1.fromRightIn));
+      const p0y = ly(horizOnTop ? pad + h0.fromTopIn : tplH - pad - h0.fromBottomIn);
+      const p1y = ly(horizOnTop ? pad + h1.fromTopIn : tplH - pad - h1.fromBottomIn);
+      const mx = (p0x + p1x) / 2, my = (p0y + p1y) / 2;
+      const lbl = `CC = ${formatDualLength(res.spanIn, state.unit)}`;
+      const pw = lbl.length * 6.2 + 12;
+      s += `<rect x="${(mx - pw / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${pw.toFixed(1)}" height="18" rx="3" fill="#ffffff" stroke="#1f4e79" stroke-width="0.8"/>`;
+      s += `<text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="11" font-family="monospace" font-weight="700">${lbl}</text>`;
+    }
+
+    s += `</svg>`;
+    return s;
+  }
+
+  // ---------- CC + bore selects ----------
+  function populateCcSelect() {
+    const sel = selectEl('ch-cc-select');
+    const presets = state.unit === 'imperial' ? CC_PRESETS_IMPERIAL_IN : CC_PRESETS_METRIC_MM;
+    const unitTxt = state.unit === 'imperial' ? '"' : ' mm';
+    const currentDisp = state.unit === 'imperial' ? state.ccIn : state.ccIn * IN_TO_MM;
+    sel.innerHTML =
+      presets.map((v) => `<option value="${v}">${v}${unitTxt} CC</option>`).join('') +
+      `<option value="custom">Custom…</option>`;
+    // select matching preset if close, else custom
+    const match = presets.find((v) => Math.abs(v - currentDisp) < 0.01);
+    sel.value = match !== undefined ? String(match) : 'custom';
+  }
+
+  function populateBoreSelect() {
+    const sel = selectEl('ch-bore');
+    sel.innerHTML = BORE_PRESETS.map(
+      (b) => `<option value="${b.diameterIn}">${boreDualLabel(b.diameterIn)}</option>`,
+    ).join('');
+    const match = BORE_PRESETS.find((b) => Math.abs(b.diameterIn - state.boreDiameterIn) < 0.001);
+    if (match) sel.value = String(match.diameterIn);
+  }
+
+  // ---------- Input sync (values + min/max per unit, rule #4) ----------
+  function syncInputs() {
+    const isImp = state.unit === 'imperial';
+    $('ch-imp-face').classList.toggle('hidden', !isImp);
+    $('ch-met-face').classList.toggle('hidden', isImp);
+
+    if (isImp) {
+      inputEl('ch-fw-in').value = String(Number(state.faceWidthIn.toFixed(4)));
+      inputEl('ch-fh-in').value = String(Number(state.faceHeightIn.toFixed(4)));
+    } else {
+      inputEl('ch-fw-cm').value = String((state.faceWidthIn * IN_TO_CM).toFixed(1));
+      inputEl('ch-fh-cm').value = String((state.faceHeightIn * IN_TO_CM).toFixed(1));
+    }
+
+    // small-length inputs: setbacks, stile, min edge, custom CC
+    const small: Array<[string, number, number, number]> = [
+      // id, value(in), min(in), max(in)
+      ['ch-setx', state.setbackXIn, 0.25, 24],
+      ['ch-sety', state.setbackYIn, 0.25, 24],
+      ['ch-stile', state.stileWidthIn, 0.75, 4],
+      ['ch-minedge', state.minEdgeSetbackIn, 0.1875, 4],
+    ];
+    for (const [id, valIn, mnIn, mxIn] of small) {
+      const el = inputEl(id);
+      el.value = String(smallToDisp(valIn));
+      el.min = String(smallToDisp(mnIn));
+      el.max = String(smallToDisp(mxIn));
+      el.step = isImp ? '0.0625' : '0.5';
+    }
+
+    // custom CC input
+    const ccEl = inputEl('ch-cc-custom');
+    ccEl.value = String(smallToDisp(state.ccIn));
+    ccEl.min = isImp ? '1' : '25';
+    ccEl.max = isImp ? '20' : '510';
+    ccEl.step = isImp ? '0.0625' : '1';
+
+    // unit suffixes
+    document.querySelectorAll('.ch-unit-small').forEach((e) => (e.textContent = isImp ? 'in' : 'mm'));
+    document.querySelectorAll('.ch-unit-cc').forEach((e) => (e.textContent = isImp ? 'in' : 'mm'));
+
+    $('ch-btn-print').textContent = isImp ? 'Print 1:1 US Letter Template' : 'Print 1:1 A4 Template';
+    $('ch-calib-text').textContent = isImp ? '1 inch / 25.4 mm' : '50 mm / 1.97"';
+
+    populateCcSelect();
+    populateBoreSelect();
+
+    // conditional sections
+    const isDoor = state.mountSurface === 'door';
+    $('ch-door-fields').classList.toggle('hidden', !isDoor);
+    $('ch-drawer-fields').classList.toggle('hidden', isDoor);
+    $('ch-stile-row').classList.toggle('hidden', !(isDoor && state.doorStyle === 'shaker'));
+    $('ch-cc-row').classList.toggle('hidden', state.hardwareType !== 'pull');
+    $('ch-orient-row').classList.toggle('hidden', !(isDoor && state.hardwareType === 'pull'));
+  }
+
+  // ---------- Render ----------
+  function updateAll() {
+    const res = calculateCabinetHardware(state);
+    latest = res;
+
+    // CC readout
+    $('ch-cc-readout').textContent = state.hardwareType === 'pull' ? formatDualLength(res.spanIn, state.unit) : 'n/a (knob)';
+
+    // Warnings
+    const warnBox = $('ch-warnings');
+    if (res.warnings.length > 0) {
+      warnBox.classList.remove('hidden');
+      $('ch-warnings-list').innerHTML = res.warnings.map((w) => `<li>${w}</li>`).join('');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+
+    // KPIs
+    $('ch-kpi-holes').textContent = String(res.holes.length);
+    $('ch-kpi-holes-sub').textContent = `${res.hardwareType} · ${res.mountSurface}`;
+    if (res.hardwareType === 'pull') {
+      $('ch-kpi-cc').textContent = formatDualLength(res.spanIn, state.unit);
+      $('ch-kpi-cc-sub').textContent = res.pullOrientation;
+    } else {
+      $('ch-kpi-cc').textContent = '—';
+      $('ch-kpi-cc-sub').textContent = 'single hole';
+    }
+    $('ch-kpi-bore').textContent = boreDualLabel(res.boreDiameterIn).split(' · ')[0];
+    $('ch-kpi-bore-sub').textContent = res.screwSpec;
+    $('ch-kpi-tpl').textContent = `${fmtTpl(res.templateWidthIn)} × ${fmtTpl(res.templateHeightIn)}`;
+    const fits = state.unit === 'metric' ? res.fitsA4Portrait : res.fitsLetterPortrait;
+    $('ch-kpi-tpl-sub').textContent = fits
+      ? `Fits one ${state.unit === 'metric' ? 'A4' : 'US Letter'} sheet`
+      : 'Print landscape / tile';
+
+    $('ch-mob-1').textContent = `${res.holes.length} hole${res.holes.length === 1 ? '' : 's'}`;
+    $('ch-mob-2').textContent = res.hardwareType === 'pull' ? `CC ${formatDualLength(res.spanIn, state.unit)}` : 'knob';
+
+    // Schematic + template
+    $('ch-schematic').innerHTML = renderSchematic(res);
+    $('ch-schematic-caption').textContent = res.hardwareType === 'pull'
+      ? `${res.pullOrientation} pull · CC ${formatDualLength(res.spanIn, state.unit)}`
+      : 'single knob hole';
+    $('ch-template').innerHTML = renderTemplate(res);
+
+    // Coordinate table
+    $('ch-table-ref').textContent = `Reference: ${res.referenceCornerLabel}`;
+    $('ch-coords-tbody').innerHTML = res.holes
+      .map(
+        (h) => `<tr>
+          <td class="sans-cell">Hole ${h.id} — ${h.label}</td>
+          <td class="mark-highlight nowrap">${formatDualLength(h.fromLeftIn, state.unit)}</td>
+          <td class="mark-highlight nowrap">${formatDualLength(h.fromBottomIn, state.unit)}</td>
+          <td class="nowrap">${formatDualLength(h.edgeClearanceIn, state.unit)}</td>
+        </tr>`,
+      )
+      .join('');
+
+    // Supplies labels
+    $('ch-bit-label').textContent = boreDualLabel(res.boreDiameterIn).split(' · ')[0];
+    $('ch-screw-label').textContent = res.screwSpec;
+
+    // Print summary + mirror
+    const faceTxt = `${fmtDim(res.faceWidthIn)} × ${fmtDim(res.faceHeightIn)}`;
+    $('ch-print-summary').textContent =
+      `${res.mountSurface} · ${res.hardwareType}${res.hardwareType === 'pull' ? ` · CC ${formatDualLength(res.spanIn, state.unit)}` : ''} · Face ${faceTxt}`;
+    $('ch-print-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    $('ch-print-mirror').innerHTML =
+      `<div>Reference corner: ${res.referenceCornerLabel}</div>` +
+      res.holes
+        .map((h) => `<div>• Hole ${h.id} (${h.label}): ${formatDualLength(h.fromLeftIn, state.unit)} from left, ${formatDualLength(h.fromBottomIn, state.unit)} from bottom</div>`)
+        .join('') +
+      `<div style="margin-top:6px;">Bore: ${boreDualLabel(res.boreDiameterIn)} for ${res.screwSpec} screws</div>`;
+  }
+
+  function fmtTpl(inches: number): string {
+    return state.unit === 'imperial' ? `${(Math.round(inches * 16) / 16)}"` : `${(inches * IN_TO_CM).toFixed(1)}cm`;
+  }
+
+  // ---------- Toggle helpers ----------
+  function setActive(onId: string, offIds: string[]) {
+    $(onId).classList.add('active');
+    $(onId).setAttribute('aria-pressed', 'true');
+    for (const o of offIds) {
+      $(o).classList.remove('active');
+      $(o).setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  // Mount
+  $('ch-mount-door').addEventListener('click', () => {
+    state.mountSurface = 'door';
+    setActive('ch-mount-door', ['ch-mount-drawer']);
+    syncInputs();
+    updateAll();
+  });
+  $('ch-mount-drawer').addEventListener('click', () => {
+    state.mountSurface = 'drawer';
+    setActive('ch-mount-drawer', ['ch-mount-door']);
+    syncInputs();
+    updateAll();
+  });
+
+  // Hardware type
+  $('ch-hw-pull').addEventListener('click', () => {
+    state.hardwareType = 'pull';
+    setActive('ch-hw-pull', ['ch-hw-knob']);
+    syncInputs();
+    updateAll();
+  });
+  $('ch-hw-knob').addEventListener('click', () => {
+    state.hardwareType = 'knob';
+    setActive('ch-hw-knob', ['ch-hw-pull']);
+    syncInputs();
+    updateAll();
+  });
+
+  // Door style
+  $('ch-style-slab').addEventListener('click', () => {
+    state.doorStyle = 'slab';
+    setActive('ch-style-slab', ['ch-style-shaker']);
+    syncInputs();
+    updateAll();
+  });
+  $('ch-style-shaker').addEventListener('click', () => {
+    state.doorStyle = 'shaker';
+    setActive('ch-style-shaker', ['ch-style-slab']);
+    syncInputs();
+    updateAll();
+  });
+
+  // Position
+  $('ch-pos-upper').addEventListener('click', () => {
+    state.cabinetPosition = 'upper';
+    setActive('ch-pos-upper', ['ch-pos-lower']);
+    updateAll();
+  });
+  $('ch-pos-lower').addEventListener('click', () => {
+    state.cabinetPosition = 'lower';
+    setActive('ch-pos-lower', ['ch-pos-upper']);
+    updateAll();
+  });
+
+  // Hinge
+  $('ch-hinge-left').addEventListener('click', () => {
+    state.hingeSide = 'left';
+    setActive('ch-hinge-left', ['ch-hinge-right']);
+    updateAll();
+  });
+  $('ch-hinge-right').addEventListener('click', () => {
+    state.hingeSide = 'right';
+    setActive('ch-hinge-right', ['ch-hinge-left']);
+    updateAll();
+  });
+
+  // Pull orientation
+  $('ch-orient-vert').addEventListener('click', () => {
+    state.pullOrientation = 'vertical';
+    setActive('ch-orient-vert', ['ch-orient-horiz']);
+    updateAll();
+  });
+  $('ch-orient-horiz').addEventListener('click', () => {
+    state.pullOrientation = 'horizontal';
+    setActive('ch-orient-horiz', ['ch-orient-vert']);
+    updateAll();
+  });
+
+  // Drawer vertical
+  $('ch-dv-center').addEventListener('click', () => {
+    state.drawerVertical = 'center';
+    setActive('ch-dv-center', ['ch-dv-top', 'ch-dv-third']);
+    updateAll();
+  });
+  $('ch-dv-top').addEventListener('click', () => {
+    state.drawerVertical = 'top-rail';
+    setActive('ch-dv-top', ['ch-dv-center', 'ch-dv-third']);
+    updateAll();
+  });
+  $('ch-dv-third').addEventListener('click', () => {
+    state.drawerVertical = 'upper-third';
+    setActive('ch-dv-third', ['ch-dv-center', 'ch-dv-top']);
+    updateAll();
+  });
+
+  // Unit
+  function setUnit(u: UnitSystem) {
+    state.unit = u;
+    setActive(u === 'imperial' ? 'ch-unit-imp' : 'ch-unit-met', [u === 'imperial' ? 'ch-unit-met' : 'ch-unit-imp']);
+    syncInputs();
+    updateAll();
+  }
+  $('ch-unit-imp').addEventListener('click', () => setUnit('imperial'));
+  $('ch-unit-met').addEventListener('click', () => setUnit('metric'));
+
+  // Face inputs
+  inputEl('ch-fw-in').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.faceWidthIn = v; updateAll(); }
+  });
+  inputEl('ch-fh-in').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.faceHeightIn = v; updateAll(); }
+  });
+  inputEl('ch-fw-cm').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.faceWidthIn = v / IN_TO_CM; updateAll(); }
+  });
+  inputEl('ch-fh-cm').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.faceHeightIn = v / IN_TO_CM; updateAll(); }
+  });
+
+  // Small-length inputs
+  const smallBinds: Array<[string, keyof CabinetHardwareInput]> = [
+    ['ch-setx', 'setbackXIn'],
+    ['ch-sety', 'setbackYIn'],
+    ['ch-stile', 'stileWidthIn'],
+    ['ch-minedge', 'minEdgeSetbackIn'],
+  ];
+  for (const [id, key] of smallBinds) {
+    inputEl(id).addEventListener('input', (e) => {
+      const v = parseFloat((e.target as HTMLInputElement).value);
+      if (Number.isFinite(v)) {
+        (state as Record<string, unknown>)[key] = smallFromDisp(v);
+        updateAll();
+      }
+    });
+  }
+
+  // CC select + custom
+  selectEl('ch-cc-select').addEventListener('change', (e) => {
+    const val = (e.target as HTMLSelectElement).value;
+    if (val === 'custom') return;
+    const num = parseFloat(val);
+    state.ccIn = state.unit === 'imperial' ? num : num / IN_TO_MM;
+    inputEl('ch-cc-custom').value = String(smallToDisp(state.ccIn));
+    updateAll();
+  });
+  inputEl('ch-cc-custom').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) {
+      state.ccIn = smallFromDisp(v);
+      // reflect in select (preset or custom)
+      const presets = state.unit === 'imperial' ? CC_PRESETS_IMPERIAL_IN : CC_PRESETS_METRIC_MM;
+      const disp = state.unit === 'imperial' ? state.ccIn : state.ccIn * IN_TO_MM;
+      const match = presets.find((p) => Math.abs(p - disp) < 0.01);
+      selectEl('ch-cc-select').value = match !== undefined ? String(match) : 'custom';
+      updateAll();
+    }
+  });
+
+  // Bore select
+  selectEl('ch-bore').addEventListener('change', (e) => {
+    state.boreDiameterIn = parseFloat((e.target as HTMLSelectElement).value);
+    updateAll();
+  });
+
+  // Presets
+  document.querySelectorAll<HTMLButtonElement>('[data-ch-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.chPreset;
+      const isM = state.unit === 'metric';
+      if (p === 'upper-knob') {
+        Object.assign(state, {
+          mountSurface: 'door', hardwareType: 'knob', doorStyle: 'slab',
+          cabinetPosition: 'upper', hingeSide: 'left',
+          faceWidthIn: isM ? 38.1 / IN_TO_CM : 15, faceHeightIn: isM ? 76.2 / IN_TO_CM : 30,
+          setbackXIn: isM ? 64 / IN_TO_MM : 2.5, setbackYIn: isM ? 64 / IN_TO_MM : 2.5,
+        } as Partial<CabinetHardwareInput>);
+        setActive('ch-mount-door', ['ch-mount-drawer']);
+        setActive('ch-hw-knob', ['ch-hw-pull']);
+        setActive('ch-style-slab', ['ch-style-shaker']);
+        setActive('ch-pos-upper', ['ch-pos-lower']);
+        setActive('ch-hinge-left', ['ch-hinge-right']);
+      } else if (p === 'base-pull') {
+        Object.assign(state, {
+          mountSurface: 'door', hardwareType: 'pull', doorStyle: 'shaker',
+          cabinetPosition: 'lower', hingeSide: 'left', pullOrientation: 'vertical',
+          ccIn: isM ? 128 / IN_TO_MM : 5,
+          faceWidthIn: isM ? 38.1 / IN_TO_CM : 15, faceHeightIn: isM ? 76.2 / IN_TO_CM : 30,
+          stileWidthIn: isM ? 57 / IN_TO_MM : 2.25,
+          setbackXIn: isM ? 57 / IN_TO_MM / 2 : 1.125, setbackYIn: isM ? 64 / IN_TO_MM : 2.5,
+        } as Partial<CabinetHardwareInput>);
+        setActive('ch-mount-door', ['ch-mount-drawer']);
+        setActive('ch-hw-pull', ['ch-hw-knob']);
+        setActive('ch-style-shaker', ['ch-style-slab']);
+        setActive('ch-pos-lower', ['ch-pos-upper']);
+        setActive('ch-hinge-left', ['ch-hinge-right']);
+        setActive('ch-orient-vert', ['ch-orient-horiz']);
+      } else if (p === 'drawer-pull') {
+        Object.assign(state, {
+          mountSurface: 'drawer', hardwareType: 'pull', doorStyle: 'slab',
+          drawerVertical: 'center',
+          ccIn: isM ? 128 / IN_TO_MM : 5,
+          faceWidthIn: isM ? 61 / IN_TO_CM : 24, faceHeightIn: isM ? 15 / IN_TO_CM : 6,
+        } as Partial<CabinetHardwareInput>);
+        setActive('ch-mount-drawer', ['ch-mount-door']);
+        setActive('ch-hw-pull', ['ch-hw-knob']);
+        setActive('ch-style-slab', ['ch-style-shaker']);
+        setActive('ch-dv-center', ['ch-dv-top', 'ch-dv-third']);
+      } else if (p === 'shaker-5pc') {
+        Object.assign(state, {
+          mountSurface: 'drawer', hardwareType: 'pull', doorStyle: 'shaker',
+          drawerVertical: 'top-rail',
+          ccIn: isM ? 96 / IN_TO_MM : 3,
+          faceWidthIn: isM ? 61 / IN_TO_CM : 24, faceHeightIn: isM ? 28 / IN_TO_CM : 11,
+          stileWidthIn: isM ? 57 / IN_TO_MM : 2.25,
+        } as Partial<CabinetHardwareInput>);
+        setActive('ch-mount-drawer', ['ch-mount-door']);
+        setActive('ch-hw-pull', ['ch-hw-knob']);
+        setActive('ch-style-shaker', ['ch-style-slab']);
+        setActive('ch-dv-top', ['ch-dv-center', 'ch-dv-third']);
+      }
+      syncInputs();
+      updateAll();
+    });
+  });
+
+  // Print
+  $('ch-btn-print').addEventListener('click', () => {
+    let ps = document.getElementById('dynamic-print-page');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
+    ps.textContent = state.unit === 'metric' ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: letter portrait; margin: 0.45in; }';
+    window.print();
+  });
+
+  // Copy
+  $('ch-btn-copy').addEventListener('click', () => {
+    if (!latest) return;
+    const lines = [
+      'TapeMark DIY — Cabinet Hardware Drilling Template',
+      `${latest.mountSurface} · ${latest.hardwareType}${latest.hardwareType === 'pull' ? ` · CC ${formatDualLength(latest.spanIn, state.unit)}` : ''}`,
+      `Reference corner: ${latest.referenceCornerLabel}`,
+      ...latest.holes.map(
+        (h) => `- Hole ${h.id} (${h.label}): ${formatDualLength(h.fromLeftIn, state.unit)} from left, ${formatDualLength(h.fromBottomIn, state.unit)} from bottom`,
+      ),
+      `Bore ${boreDualLabel(latest.boreDiameterIn)} for ${latest.screwSpec} screws`,
+    ];
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      const btn = $('ch-btn-copy');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Hole List'; }, 1500);
+    });
+  });
+
+  // Mobile jump visibility
+  const bp = $('ch-output-section');
+  const mob = $('ch-mobile-jump');
+  if (bp && mob && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        mob.style.opacity = entries[0].isIntersecting ? '0' : '1';
+        mob.style.pointerEvents = entries[0].isIntersecting ? 'none' : 'auto';
+      },
+      { threshold: 0.12 },
+    ).observe(bp);
+  }
+
+  syncInputs();
+  updateAll();
+</script>
+
+<style>
+  .hidden { display: none !important; }
+  .stack-sm { display: flex; flex-direction: column; gap: 0.75rem; }
+  .print-header { display: none; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #1c242b; }
+  @media print { .print-header { display: flex !important; } }
+  .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
+  .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tool-header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .tool-subtitle { margin: 0.35rem 0 0; max-width: 680px; font-size: 0.92rem; color: var(--ink-muted); }
+  .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+  .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .segmented.small .seg-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
+  .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-height: 36px; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; font-family: inherit; cursor: pointer; }
+  .chip:hover { border-color: var(--blueprint); background: var(--blueprint-soft); }
+  .mobile-jump-bar { display: none; }
+  .workspace-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
+  .controls-col, .output-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .output-col { scroll-margin-top: 88px; }
+  .control-card { display: flex; flex-direction: column; gap: 0.9rem; }
+  .control-card h2 { margin: 0; font-size: 0.96rem; letter-spacing: -0.01em; }
+  .muted-xs { font-size: 0.76rem; color: var(--ink-muted); }
+  .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .divider-top { padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--ink-muted); }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; padding: 0.48rem 2rem 0.48rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 0.9rem; }
+  .select-input { width: 100%; padding: 0.48rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 0.86rem; }
+  .unit-suffix { position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; color: var(--ink-muted); pointer-events: none; }
+  .toggle-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .toggle-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .toggle-card small { font-weight: 400; font-size: 0.72rem; }
+  .toggle-card.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .range-label { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+  .validation-banner { padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-ink); font-size: 0.82rem; }
+  .validation-banner ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .kpi-card { padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 2px; }
+  .kpi-label { font-size: 0.74rem; color: var(--ink-muted); }
+  .kpi-val { font-size: 1.1rem; color: var(--ink); white-space: nowrap; }
+  .kpi-sub { font-size: 0.73rem; color: var(--ink-muted); }
+  .blueprint-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .blueprint-stage { padding: 0.85rem; background: var(--surface-alt); overflow-x: auto; }
+  .template-stage { padding: 0.85rem; background: #ffffff; overflow-x: auto; }
+  .blueprint-wrap { width: 100%; }
+  .template-calibration-note { padding: 0.7rem 1rem; font-size: 0.82rem; color: var(--warning-ink); background: var(--warning-bg); border-bottom: 1px solid var(--warning-border); }
+  .table-panel { padding: 1rem 1.15rem 1.25rem; }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.7rem; }
+  .table-panel h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+  .table-scroll { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+  .data-table th { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border-strong); color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
+  .data-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--border); }
+  .print-mirror { padding: 0.85rem 1.25rem; border-top: 1px solid #cbd5e1; font-size: 0.78rem; }
+  @media (max-width: 960px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mobile-jump-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      position: sticky; top: 84px; z-index: 20; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem; margin-bottom: 1rem; box-shadow: var(--shadow-md);
+      transition: opacity 0.18s ease;
+    }
+    .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+    .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  }
+  @media print {
+    .workspace-grid { display: block !important; }
+    .template-stage { background: #ffffff !important; padding: 0 !important; overflow: visible !important; }
+    .blueprint-stage { background: #ffffff !important; }
+  }
+</style>

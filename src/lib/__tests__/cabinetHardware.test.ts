@@ -1,0 +1,201 @@
+import { describe, it, expect } from 'vitest';
+import { IN_TO_MM } from '../imperial';
+import {
+  calculateCabinetHardware,
+  formatDualLength,
+  CC_PRESETS_IMPERIAL_IN,
+  CC_PRESETS_METRIC_MM,
+  SCREW_SPEC,
+  type CabinetHardwareInput,
+} from '../cabinetHardware';
+
+const BASE_DOOR_PULL: CabinetHardwareInput = {
+  unit: 'imperial',
+  mountSurface: 'door',
+  hardwareType: 'pull',
+  ccIn: 3,
+  boreDiameterIn: 0.1875,
+  faceWidthIn: 15,
+  faceHeightIn: 30,
+  doorStyle: 'slab',
+  cabinetPosition: 'upper',
+  hingeSide: 'left',
+  stileWidthIn: 2.25,
+  setbackXIn: 2.5,
+  setbackYIn: 3,
+  pullOrientation: 'vertical',
+  drawerVertical: 'center',
+  minEdgeSetbackIn: 0.5,
+};
+
+describe('Tool #4: Cabinet Hardware Drilling Template — geometry', () => {
+  it('places a vertical door pull with the two holes exactly CC apart', () => {
+    const res = calculateCabinetHardware(BASE_DOOR_PULL);
+    expect(res.holes.length).toBe(2);
+    // Hinge left → hardware near right edge: 15 - 2.5 = 12.5
+    expect(res.centerXIn).toBeCloseTo(12.5, 6);
+    expect(res.xReference).toBe('right');
+    // Upper cabinet → bottom corner: centerY = setbackY = 3
+    expect(res.centerYIn).toBeCloseTo(3, 6);
+    expect(res.yReference).toBe('bottom');
+    expect(res.holes[0].yIn).toBeCloseTo(4.5, 6);
+    expect(res.holes[1].yIn).toBeCloseTo(1.5, 6);
+    expect(res.spanIn).toBeCloseTo(3, 6); // span == CC exactly
+    expect(res.screwSpec).toBe(SCREW_SPEC);
+  });
+
+  it('drops a knob to a single center hole with zero span', () => {
+    const res = calculateCabinetHardware({ ...BASE_DOOR_PULL, hardwareType: 'knob' });
+    expect(res.holes.length).toBe(1);
+    expect(res.spanIn).toBe(0);
+    expect(res.holes[0].xIn).toBeCloseTo(12.5, 6);
+    expect(res.holes[0].yIn).toBeCloseTo(3, 6);
+  });
+
+  it('respects the CC trap: 3 inch and 96 mm are NOT the same span', () => {
+    const inchPull = calculateCabinetHardware({ ...BASE_DOOR_PULL, ccIn: 3 });
+    const mmPull = calculateCabinetHardware({ ...BASE_DOOR_PULL, unit: 'metric', ccIn: 96 / IN_TO_MM });
+    expect(inchPull.spanIn).toBeCloseTo(3, 6);
+    expect(mmPull.spanIn).toBeCloseTo(96 / IN_TO_MM, 6); // ~3.7795"
+    expect(Math.abs(inchPull.spanIn - mmPull.spanIn)).toBeGreaterThan(0.75);
+    // 3" = 76.2 mm, which is far from the 96 mm euro standard.
+    expect(CC_PRESETS_IMPERIAL_IN).toContain(3);
+    expect(CC_PRESETS_METRIC_MM).toContain(96);
+    expect(Math.abs(3 * IN_TO_MM - 96)).toBeGreaterThan(15);
+  });
+
+  it('flips the Y reference corner between upper and lower cabinets', () => {
+    const upper = calculateCabinetHardware({ ...BASE_DOOR_PULL, cabinetPosition: 'upper' });
+    const lower = calculateCabinetHardware({ ...BASE_DOOR_PULL, cabinetPosition: 'lower' });
+    expect(upper.yReference).toBe('bottom');
+    expect(upper.centerYIn).toBeCloseTo(3, 6);
+    expect(lower.yReference).toBe('top');
+    expect(lower.centerYIn).toBeCloseTo(27, 6); // 30 - 3
+  });
+
+  it('flips the X reference edge with the hinge side', () => {
+    const hingeLeft = calculateCabinetHardware({ ...BASE_DOOR_PULL, hingeSide: 'left' });
+    const hingeRight = calculateCabinetHardware({ ...BASE_DOOR_PULL, hingeSide: 'right' });
+    expect(hingeLeft.xReference).toBe('right');
+    expect(hingeLeft.centerXIn).toBeCloseTo(12.5, 6);
+    expect(hingeRight.xReference).toBe('left');
+    expect(hingeRight.centerXIn).toBeCloseTo(2.5, 6);
+  });
+
+  it('centers a drawer knob and a drawer pull horizontally', () => {
+    const knob = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      mountSurface: 'drawer',
+      hardwareType: 'knob',
+      faceWidthIn: 24,
+      faceHeightIn: 6,
+      drawerVertical: 'center',
+    });
+    expect(knob.xReference).toBe('center');
+    expect(knob.holes[0].xIn).toBeCloseTo(12, 6);
+    expect(knob.holes[0].yIn).toBeCloseTo(3, 6);
+
+    const pull = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      mountSurface: 'drawer',
+      hardwareType: 'pull',
+      ccIn: 5,
+      faceWidthIn: 24,
+      faceHeightIn: 6,
+      drawerVertical: 'center',
+    });
+    expect(pull.pullOrientation).toBe('horizontal'); // drawer pulls forced horizontal
+    expect(pull.holes[0].xIn).toBeCloseTo(9.5, 6);
+    expect(pull.holes[1].xIn).toBeCloseTo(14.5, 6);
+    expect(pull.spanIn).toBeCloseTo(5, 6);
+  });
+
+  it('positions a deep-drawer pull on the top rail', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      mountSurface: 'drawer',
+      hardwareType: 'pull',
+      ccIn: 5,
+      faceWidthIn: 30,
+      faceHeightIn: 11,
+      stileWidthIn: 2.25,
+      drawerVertical: 'top-rail',
+    });
+    expect(res.yReference).toBe('top');
+    expect(res.centerYIn).toBeCloseTo(11 - 1.125, 6); // 9.875
+  });
+});
+
+describe('Tool #4: boundary防呆 & placement warnings', () => {
+  it('warns when a hole is closer to an edge than the minimum setback', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      hardwareType: 'knob',
+      setbackXIn: 0.3,
+      minEdgeSetbackIn: 0.5,
+    });
+    expect(res.minHoleEdgeClearanceIn).toBeCloseTo(0.3, 6);
+    expect(res.warnings.some((w) => /from an edge/i.test(w))).toBe(true);
+  });
+
+  it('warns when a Shaker drawer pull lands on the recessed panel', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      mountSurface: 'drawer',
+      hardwareType: 'pull',
+      ccIn: 5,
+      faceWidthIn: 24,
+      faceHeightIn: 10,
+      doorStyle: 'shaker',
+      stileWidthIn: 2.25,
+      drawerVertical: 'center',
+    });
+    expect(res.holes.some((h) => h.onShakerPanel)).toBe(true);
+    expect(res.warnings.some((w) => /Shaker panel/i.test(w))).toBe(true);
+  });
+
+  it('does NOT warn when a Shaker knob is centered on the stile', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      hardwareType: 'knob',
+      doorStyle: 'shaker',
+      hingeSide: 'right',
+      cabinetPosition: 'upper',
+      stileWidthIn: 2.25,
+      setbackXIn: 1.125, // centered on the stile
+      setbackYIn: 1.125,
+      minEdgeSetbackIn: 0.5,
+    });
+    expect(res.holes.some((h) => h.onShakerPanel)).toBe(false);
+    expect(res.warnings.some((w) => /Shaker panel/i.test(w))).toBe(false);
+  });
+
+  it('clamps oversize face inputs and reports it', () => {
+    const res = calculateCabinetHardware({ ...BASE_DOOR_PULL, faceWidthIn: 100, ccIn: 50 });
+    expect(res.faceWidthIn).toBe(48);
+    expect(res.ccIn).toBe(20);
+    expect(res.warnings.some((w) => /48/.test(w))).toBe(true);
+  });
+
+  it('flags a template too large for a single sheet (18" appliance pull)', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      mountSurface: 'drawer',
+      hardwareType: 'pull',
+      ccIn: 18,
+      faceWidthIn: 36,
+      faceHeightIn: 8,
+      drawerVertical: 'center',
+    });
+    expect(res.fitsLetterPortrait).toBe(false);
+    expect(res.warnings.some((w) => /larger than one/i.test(w))).toBe(true);
+  });
+});
+
+describe('Tool #4: dual inch / mm coordinate formatting (CC trap-safe)', () => {
+  it('shows both units with the selected system first and keeps them distinct', () => {
+    expect(formatDualLength(3, 'imperial')).toBe('3" / 76.2 mm');
+    expect(formatDualLength(96 / IN_TO_MM, 'metric')).toMatch(/^96\.0 mm \//);
+    expect(formatDualLength(2.5, 'imperial')).toBe('2 1/2" / 63.5 mm');
+  });
+});

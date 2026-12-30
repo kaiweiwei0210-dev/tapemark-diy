@@ -25,6 +25,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a href="/tools/picture-frame-molding-calculator/" class="btn">
           Picture Frame Molding →
         </a>
+        <a href="/tools/cabinet-hardware-drilling-template/" class="btn">
+          Cabinet Hardware Template →
+        </a>
       </div>
       <p class="trust-note">Runs privately in your browser · Nothing uploaded · Prints on US Letter &amp; A4</p>
     </div>
@@ -137,6 +140,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           Open Picture Frame Molding →
         </a>
       </article>
+
+      <article class="card card-pad tool-card">
+        <span class="status-live mono">CABINET KNOBS &amp; PULLS</span>
+        <h3>Cabinet Hardware Drilling Template</h3>
+        <p>
+          Lay out knobs and pulls on doors and drawers with exact center-to-center (CC) hole spacing, #8-32 screw bore sizes, and a 1:1 printable template with a calibration box so every hole lands true.
+        </p>
+        <ul class="tool-bullets">
+          <li>Knob (single) or pull (two-hole CC) on doors &amp; drawers</li>
+          <li>1:1 printable template + calibration box &amp; crosshairs</li>
+          <li>Inch (1/16&Prime;) + mm dual marks — never equates 3&Prime; with 96 mm</li>
+        </ul>
+        <a href="/tools/cabinet-hardware-drilling-template/" class="btn btn-accent" style="margin-top:auto;">
+          Open Cabinet Hardware →
+        </a>
+      </article>
     </div>
   </section>
 
@@ -241,7 +260,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   .tools-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 1.15rem;
   }
   .tool-card {
@@ -295,6 +314,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     margin: 0;
     font-size: 0.88rem;
     color: var(--ink-muted);
+  }
+  @media (max-width: 1150px) {
+    .tools-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
   @media (max-width: 900px) {
     .hero-grid,

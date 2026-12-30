@@ -577,6 +577,28 @@ a:hover {
   user-select: none;
 }
 
+/* 1:1 printable drilling template — must keep its intrinsic px size on paper (96px = 1in),
+   so it is NOT forced to 100% width like the scaled schematic. Scaled down on screen only. */
+.template-svg {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.template-svg text {
+  user-select: none;
+}
+
+@media print {
+  .template-svg {
+    max-width: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;
