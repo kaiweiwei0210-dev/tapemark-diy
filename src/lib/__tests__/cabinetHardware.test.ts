@@ -198,8 +198,10 @@ describe('Tool #4: boundary防呆 & placement warnings', () => {
     expect(res.fitsLetterPortrait).toBe(false);
     expect(res.template.printOrientation).toBe('none');
     expect(res.template.tooLargeForSheet).toBe(true);
-    expect(res.warnings.some((w) => /does not fit one/i.test(w))).toBe(true);
-    expect(res.criticalWarnings.some((w) => /does not fit one/i.test(w))).toBe(true);
+    // Oversize is a plain warning, NOT a drilling CRITICAL (REQ-004 P5 — the red "DO NOT DRILL"
+    // band is reserved for holes placed somewhere unsafe, never for a page-size overflow).
+    expect(res.warnings.some((w) => /larger than one/i.test(w))).toBe(true);
+    expect(res.criticalWarnings.some((w) => /larger than one|does not fit/i.test(w))).toBe(false);
   });
 });
 
@@ -467,6 +469,87 @@ describe('Tool #4: A3 reference-corner offset logic (C-test-2 regression)', () =
   });
 });
 
+describe('Tool #4: mutation-resistant regression net (REQ-004 QA3-9)', () => {
+  const holeTriples = (t: { holes: Array<{ id: string; xIn: number; yIn: number }> }) =>
+    t.holes.map((h) => [h.id, round4(h.xIn), round4(h.yIn)]);
+
+  it('lower cabinet + right hinge: left-X / top-Y references (catches X-mirror AND Y-flip)', () => {
+    // base cabinet → yReference top; right hinge → xReference left. Both non-default branches.
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, cabinetPosition: 'base', hingeSide: 'right', ccIn: 3,
+      setbackXIn: 2.5, setbackYIn: 3,
+    });
+    expect(res.xReference).toBe('left');
+    expect(res.yReference).toBe('top');
+    const t = res.template;
+    // localX = pad + fromLeft = 0.5 + 2.5 = 3 (an X-mirror would give 0.5, not 3).
+    // localY = pad + fromTop: A(fromTop 3)→3.5, B(fromTop 6)→6.5 (a Y-flip makes B 0.5, not 6.5).
+    expect(holeTriples(t)).toEqual([
+      ['A', 3, 3.5],
+      ['B', 3, 6.5],
+    ]);
+    expect(t.verticalGuide).toEqual({ kind: 'edge', xIn: 0.5 }); // left edge, not right
+    expect(t.horizontalGuideYIn).toBeCloseTo(0.5, 6); // top reference line near the top
+    expect(t.svgWidthIn).toBeCloseTo(4.85, 6);
+    expect(t.svgHeightIn).toBeCloseTo(7, 6);
+  });
+
+  it('metric door pull: exact hole coords + 50 mm box (catches a 0.5" metric x-offset)', () => {
+    const res = calculateCabinetHardware({ ...BASE_DOOR_PULL, unit: 'metric', ccIn: 96 / IN_TO_MM });
+    const t = res.template;
+    expect(t.calibrationBoxIn).toBeCloseTo(50 / IN_TO_MM, 6);
+    // right/bottom references: A at the corner (0.5,0.5), B one CC (96 mm = 3.7795") up.
+    expect(holeTriples(t)).toEqual([
+      ['A', 0.5, 0.5],
+      ['B', 0.5, 4.2795],
+    ]);
+    expect(t.svgHeightIn).toBeCloseTo(7.7795276, 5);
+  });
+
+  it('knob template: single hole at the corner inset (catches knob coord mutations)', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, hardwareType: 'knob', setbackXIn: 2, setbackYIn: 2,
+    }).template;
+    expect(t.calibrationPlacement).toBe('top');
+    expect(holeTriples(t)).toEqual([['A', 0.5, 0.5]]);
+    expect(t.verticalGuide).toEqual({ kind: 'edge', xIn: 2.5 });
+    expect(t.svgHeightIn).toBeCloseTo(4.87, 6);
+  });
+
+  it('critical band pushes the region down and grows svgHeight (catches band mutations)', () => {
+    const t = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, hardwareType: 'knob', doorStyle: 'shaker', setbackXIn: 5, setbackYIn: 5,
+    }).template;
+    expect(t.criticalLines.length).toBe(3);
+    expect(t.criticalLines[0]).toBe('⚠ DO NOT DRILL until fixed:');
+    expect(t.criticalBandHeightIn).toBeCloseTo(0.65625, 5);
+    // region is offset by the critical band + the top calibration band…
+    expect(t.regionOffsetYIn).toBeCloseTo(2.52625, 5);
+    // …and svgHeight = template height (6) + that offset, so the band is NOT drawn over the holes.
+    expect(t.svgHeightIn).toBeCloseTo(8.52625, 5);
+  });
+
+  it('honest fit boundary — US Letter: 9.15" portrait, 9.2" none (catches allowance drift)', () => {
+    const portrait = calculateCabinetHardware({ ...BASE_DOOR_PULL, ccIn: 5, setbackYIn: 3.15 }).template;
+    expect(portrait.svgHeightIn).toBeCloseTo(9.15, 6);
+    expect(portrait.printOrientation).toBe('portrait');
+    const none = calculateCabinetHardware({ ...BASE_DOOR_PULL, ccIn: 5, setbackYIn: 3.2 }).template;
+    expect(none.svgHeightIn).toBeCloseTo(9.2, 6);
+    expect(none.printOrientation).toBe('none');
+  });
+
+  it('honest fit boundary — A4: 9.64" portrait, 9.84" none (metric, catches A4 allowance drift)', () => {
+    const portrait = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, unit: 'metric', ccIn: 128 / IN_TO_MM, setbackYIn: 3.6,
+    }).template;
+    expect(portrait.printOrientation).toBe('portrait');
+    const none = calculateCabinetHardware({
+      ...BASE_DOOR_PULL, unit: 'metric', ccIn: 128 / IN_TO_MM, setbackYIn: 3.8,
+    }).template;
+    expect(none.printOrientation).toBe('none');
+  });
+});
+
 describe('Tool #4: dual inch / mm coordinate formatting (CC trap-safe)', () => {
   it('shows both units with the selected system first and keeps them distinct', () => {
     expect(formatDualLength(3, 'imperial')).toBe('3" / 76.2 mm');
@@ -481,5 +564,7 @@ describe('Tool #4: dual inch / mm coordinate formatting (CC trap-safe)', () => {
     expect(formatDualLength(-0.5, 'imperial')).toBe('-1/2" / -12.7 mm');
     // rounds inches to the nearest 1/16 and mm to 0.1: 2.53" → 2 1/2" (40.48→40/16) & 64.3 mm
     expect(formatDualLength(2.53, 'imperial')).toBe('2 1/2" / 64.3 mm');
+    // rounds UP across a sixteenth: 2.54" → 40.64→41/16 = 2 9/16" & 64.5 mm (QA3 ⑤).
+    expect(formatDualLength(2.54, 'imperial')).toBe('2 9/16" / 64.5 mm');
   });
 });

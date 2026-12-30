@@ -66,7 +66,7 @@ const jsonLd = [
   <div class="print-only print-header">
     <div>
       <div style="font-size: 14px; font-weight: 700; line-height: 1.1;">TapeMark DIY · Cabinet Hardware Drilling Template</div>
-      <div class="mono" style="font-size: 10px; color: #a34d2b; font-weight: 700;">PRINT AT 100% / ACTUAL SIZE — turn off “Fit to Page”, then verify the 1″ box below</div>
+      <div id="ch-print-note" class="mono" style="font-size: 10px; color: #a34d2b; font-weight: 700;">PRINT AT 100% / ACTUAL SIZE — turn off “Fit to Page”, then measure the calibration box.</div>
     </div>
     <div class="mono" style="text-align: right; font-size: 10px; color: #58636e;">
       <div id="ch-print-summary">—</div>
@@ -307,9 +307,12 @@ const jsonLd = [
     <section id="ch-output-section" class="output-col">
       <h2 class="sr-only">Calculated Cabinet Hardware Drilling Template and Hole Coordinates</h2>
 
-      <div id="ch-warnings" class="validation-banner no-print hidden" role="status" aria-live="polite">
-        <strong>Placement Notice</strong>
-        <ul id="ch-warnings-list"></ul>
+      <!-- Persistent live region (stays in the a11y tree so the first warning is announced, P7). -->
+      <div class="no-print" role="status" aria-live="polite">
+        <div id="ch-warnings" class="validation-banner hidden">
+          <strong>Placement Notice</strong>
+          <ul id="ch-warnings-list"></ul>
+        </div>
       </div>
 
       <div id="ch-notes" class="info-note no-print hidden">
@@ -365,11 +368,14 @@ const jsonLd = [
           <strong>⚠ CRITICAL — DO NOT DRILL until fixed:</strong>
           <ul id="ch-print-critical-list"></ul>
         </div>
-        <!-- Shown (print + screen) only when the 1:1 template is larger than one sheet -->
-        <div id="ch-template-toolarge" class="template-toolarge print-break-avoid hidden" role="status" aria-live="polite">
-          <strong>This template is larger than one sheet.</strong> A true 1:1 printout will not fit on
-          <span id="ch-toolarge-sheet">US Letter</span>, so the template is left off the printout. Drill from the
-          <strong>Hole Coordinates</strong> table below instead — measure each hole from the reference corner with a tape.
+        <!-- Shown (print + screen) only when the 1:1 template is larger than one sheet.
+             Persistent role=status wrapper so the first appearance is announced (P7). -->
+        <div role="status" aria-live="polite">
+          <div id="ch-template-toolarge" class="template-toolarge print-break-avoid hidden">
+            <strong>This template is larger than one sheet.</strong> A true 1:1 printout will not fit on{' '}
+            <span id="ch-toolarge-sheet">US Letter</span>, so the template is left off the printout. Drill from the{' '}
+            <strong>Hole Coordinates</strong> table below instead — measure each hole from the reference corner with a tape.
+          </div>
         </div>
         <div id="ch-template-stage" class="template-stage">
           <div id="ch-template" class="blueprint-wrap"></div>
@@ -846,11 +852,14 @@ const jsonLd = [
     $('ch-kpi-bore-sub').textContent = res.screwSpec;
     $('ch-kpi-tpl').textContent = `${fmtTpl(res.templateWidthIn)} × ${fmtTpl(res.templateHeightIn)}`;
     const sheetName = state.unit === 'metric' ? 'A4' : 'US Letter';
+    // "Template fits" — the 1:1 template is on one sheet; the coordinate table may still flow to
+    // a second page, which is an accepted fallback, so the wording does not claim the whole printout
+    // is one page (QA3 semantics note).
     $('ch-kpi-tpl-sub').textContent =
       res.template.printOrientation === 'portrait'
-        ? `Fits one ${sheetName} sheet`
+        ? `Template fits one sheet (1:1)`
         : res.template.printOrientation === 'landscape'
-          ? `Fits one ${sheetName} (landscape)`
+          ? `Template fits one sheet (${sheetName} landscape, 1:1)`
           : `Larger than one ${sheetName} — use coordinates`;
 
     $('ch-mob-1').textContent = `${res.holes.length} hole${res.holes.length === 1 ? '' : 's'}`;
@@ -871,6 +880,14 @@ const jsonLd = [
     const sheetLabel = state.unit === 'metric' ? 'A4' : 'US Letter';
     if ($('ch-toolarge-sheet').textContent !== sheetLabel) $('ch-toolarge-sheet').textContent = sheetLabel;
     if (tplCard) tplCard.classList.toggle('is-oversize', tooLarge);
+
+    // Printed-header instruction (P4): never tell the reader to measure a "1 inch" box when the
+    // template is oversize (box hidden) or the unit is metric (50 mm box).
+    const boxSize = state.unit === 'metric' ? '50 mm' : '1 inch';
+    const printNote = tooLarge
+      ? 'PRINT AT 100% / ACTUAL SIZE — template exceeds one sheet; mark holes from the coordinate table.'
+      : `PRINT AT 100% / ACTUAL SIZE — turn off “Fit to Page”, then measure the ${boxSize} calibration box.`;
+    if ($('ch-print-note').textContent !== printNote) $('ch-print-note').textContent = printNote;
 
     // Keep print orientation/paper synced for Ctrl+P as well as the button.
     syncPrintPage();
@@ -1030,16 +1047,19 @@ const jsonLd = [
   $('ch-dv-center').addEventListener('click', () => {
     state.drawerVertical = 'center';
     setActive('ch-dv-center', ['ch-dv-top', 'ch-dv-third']);
+    syncInputs();
     updateAll();
   });
   $('ch-dv-top').addEventListener('click', () => {
     state.drawerVertical = 'top-rail';
     setActive('ch-dv-top', ['ch-dv-center', 'ch-dv-third']);
+    syncInputs();
     updateAll();
   });
   $('ch-dv-third').addEventListener('click', () => {
     state.drawerVertical = 'upper-third';
     setActive('ch-dv-third', ['ch-dv-center', 'ch-dv-top']);
+    syncInputs();
     updateAll();
   });
 
@@ -1243,6 +1263,11 @@ const jsonLd = [
   @media (forced-colors: active) {
     .seg-btn.active { outline: 2px solid Highlight; outline-offset: -2px; }
     .toggle-card.active { outline: 2px solid Highlight; outline-offset: -2px; }
+    /* Focus on an already-active chip must look different from the active ring itself,
+       or keyboard focus is invisible in forced-colors (WCAG 2.4.7, REQ-004 P6). More
+       specific than the .active rules above so it wins when the active chip is focused. */
+    .seg-btn.active:focus-visible,
+    .toggle-card.active:focus-visible { outline: 3px dashed Highlight; outline-offset: 2px; }
   }
   .segmented.small .seg-btn { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
   .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }

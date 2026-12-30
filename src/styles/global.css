@@ -756,8 +756,20 @@ a:hover {
   .skip-link {
     display: none !important;
   }
+  /* The entry layout sets inline top/bottom padding for screen reading; on paper it
+     must be zero so the fit estimate (PRINT_HEADER_ALLOWANCE_IN) is honest (REQ-004 P1). */
+  #main-content {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
   .print-only {
     display: block !important;
+  }
+  /* Keep the coordinate table (title + rows) from splitting across a page break
+     (REQ-004 P2 — no orphan "Drill Coordinates" heading, no split between holes). */
+  .tables-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .card {
     box-shadow: none !important;

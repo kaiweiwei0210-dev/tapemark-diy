@@ -420,11 +420,14 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
       )}) only prints at actual size on ${pageName} in landscape — the print button switches to landscape automatically.`,
     );
   } else if (template.printOrientation === 'none') {
-    pushCritical(
+    // Oversize is NOT a drilling error, so it must not raise the red CRITICAL band
+    // (that is reserved for holes placed somewhere unsafe). The template is simply left
+    // off the printout and the coordinate table is the fallback (REQ-004 P5).
+    warnings.push(
       `The 1:1 template (${formatDualLength(templateWidthIn, unit)} × ${formatDualLength(
         templateHeightIn,
         unit,
-      )}) does not fit one ${pageName} sheet at actual size. Do NOT trust a scaled printout — mark the holes from the coordinate table, or print on a larger sheet / plotter.`,
+      )}) is larger than one ${pageName} sheet, so it is left off the printout — mark the holes from the coordinate table below instead.`,
     );
   }
 
@@ -628,9 +631,12 @@ export function buildTemplateLayout(p: TemplateLayoutParams): TemplateLayout {
 const PX_PER_IN = 96;
 const CRIT_CHAR_W_PX = 6.3; // ~11px monospace advance
 const CRIT_LINE_H_PX = 15;
-// Compact print header (title block + "print at 100%" line) measured at ~0.8"; the calibration
-// note and critical box are inside the SVG, so they are NOT part of this allowance.
-const PRINT_HEADER_ALLOWANCE_IN = 0.85;
+// Vertical print chrome above the 1:1 SVG: the compact title header (~0.55" — two lines at
+// portrait width) plus the card/stage padding above the SVG. Measured 0.782" in-browser with
+// #main-content padding zeroed on print (see global.css @media print). Budget 0.95" so the
+// "fits one sheet" claim stays honest with margin for header wrapping / printer variance
+// (REQ-004 P1). The calibration note and critical band are inside the SVG, not in this allowance.
+const PRINT_HEADER_ALLOWANCE_IN = 0.95;
 // Horizontal chrome around the SVG on print: .container padding + card border.
 const PRINT_WIDTH_CHROME_IN = 0.35;
 
