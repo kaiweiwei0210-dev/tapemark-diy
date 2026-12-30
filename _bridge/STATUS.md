@@ -7,9 +7,16 @@
 | REQ-001 | 橋梁通道連通性測試 | （橋梁自處理） | ✅ 完成 | outbox/REQ-001-report.md | 2026-12-30 |
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
 | REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發＋驗收 | 計算器工程師 → UI/UX 設計師 | ✅ 完成（5 紅線 PASS）；⚠ 後續 QA 發現深層問題，併入 REQ-004 修 | outbox/REQ-003-FINAL-report.md | 2026-12-30 |
-| REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ 第 4 版 QA 通過（功能正確），已上報主管驗收；殘留低度 polish＋3 測試斷言待裁示 | outbox/REQ-004-report.md | 2026-12-30 |
+| REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
+| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | 🔧 派工中（已 dispatch，待 DONE → QA 關卡） | outbox/REQ-005-report.md（待建） | 2026-12-30 |
 
 ## 進行中
+- **REQ-005（Tool #4 收尾）**：已 dispatch 工程師（含 3 測試斷言＋D-polish 四項）。要求標 DONE 前自驗（PDF 實印＋突變驗證）。待 `REQ-005-DONE.md` → 開 QA 關卡複核 → 過了上報主管。
+  - ✅ **tiling 取向已裁示**（老闆拍板，`outbox/REQ-004-QA2-ASK.md` 收尾）：採 **(A) 座標為主**，超尺寸隱藏 1:1 模板、顯座標表＋提示；tiling 跨頁拼接未來另案。
+  - ✅ **REQ-004 已驗收結案**（老闆同意）；第 4 版（91c8841）功能正確、1:1 列印忠實、嚴重警示與模板同頁、誠實 fit 判定皆達標。
+
+<details><summary>REQ-004 歷程存查（已結案）</summary>
+
 - **REQ-004（第 2 輪 QA 退件）**：工程師第 2 版（`14c0307`）跑完第 2 輪 10-subagent QA，**未通過**。
   - ✅ 已真修：A1（setback 量到最近孔，四預設皆乾淨）、A3（參考角座標、1920 組 0 負數）、B2、C3、C4、C5、B4、C8(Q1/Q4)。
   - 🟥 仍阻斷：列印 ×3 —— ①CRITICAL 紅框與模板分頁（B1 未修好）②「Fits one sheet」謊報、base-pull 預設實印 3 頁（C7 未修好）③判「可印」仍靜默縮印 98%/89%、@page 只綁按鈕（A2 殘留）。
@@ -29,3 +36,5 @@
   - ✅ 功能無回歸（4 萬組輸入、618 螢幕狀態、console 0 error）；工程師這版**自己跑了 PDF 實印＋突變複驗**（回應前三版 overclaim）。
   - 🟦 殘留（不阻擋）：3 條回歸測試斷言（抽屜 top-rail/公制 res.holes/side 版面紅帶，非功能錯）＋低度 cosmetic（16px gap、超尺寸重複播報、SVG 標籤微重疊等）。
   - ✅ **已寫 `outbox/REQ-004-report.md` 上報主管驗收**。D-polish 與 tiling 取向待主管一句話。
+
+</details>
