@@ -671,6 +671,29 @@ a:hover {
   margin-bottom: 0.35rem;
 }
 
+/* Print-only CRITICAL placement-error summary (Tool #4). Hidden on screen via .print-only;
+   JS toggles .hidden so it prints ONLY when a severe placement error exists. */
+.print-critical {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--danger-ink);
+  border-radius: 6px;
+  background: #fef2f2;
+  color: var(--danger-ink);
+  font-size: 13px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.print-critical ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.print-critical li {
+  margin-bottom: 2px;
+}
+
 /* US Letter / A4 Print Stylesheet */
 @page {
   size: letter portrait;

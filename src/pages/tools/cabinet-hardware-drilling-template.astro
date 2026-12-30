@@ -76,6 +76,12 @@ const jsonLd = [
     </div>
   </div>
 
+  <!-- Print-only CRITICAL placement-error summary — hidden on screen; prints only when a severe error exists -->
+  <div id="ch-print-critical" class="print-only print-critical print-break-avoid hidden" role="alert">
+    <strong>⚠ CRITICAL — DO NOT DRILL until fixed:</strong>
+    <ul id="ch-print-critical-list"></ul>
+  </div>
+
   <!-- Screen Hero Header -->
   <div class="no-print tool-header">
     <div>
@@ -762,13 +768,23 @@ const jsonLd = [
     // CC readout
     $('ch-cc-readout').textContent = state.hardwareType === 'pull' ? formatDualLength(res.spanIn, state.unit) : 'n/a (knob)';
 
-    // Warnings
+    // Warnings (interactive, screen-only)
     const warnBox = $('ch-warnings');
     if (res.warnings.length > 0) {
       warnBox.classList.remove('hidden');
       $('ch-warnings-list').innerHTML = res.warnings.map((w) => `<li>${w}</li>`).join('');
     } else {
       warnBox.classList.add('hidden');
+    }
+
+    // Print-only CRITICAL summary — only un-hide (so it prints) when a severe error exists
+    const critBox = $('ch-print-critical');
+    if (res.criticalWarnings.length > 0) {
+      critBox.classList.remove('hidden');
+      $('ch-print-critical-list').innerHTML = res.criticalWarnings.map((w) => `<li>${w}</li>`).join('');
+    } else {
+      critBox.classList.add('hidden');
+      $('ch-print-critical-list').innerHTML = '';
     }
 
     // KPIs
@@ -803,11 +819,11 @@ const jsonLd = [
     $('ch-table-ref').textContent = `Reference: ${res.referenceCornerLabel}`;
     $('ch-coords-tbody').innerHTML = res.holes
       .map(
-        (h) => `<tr>
+        (h) => `<tr class="${h.offFace || h.onShakerPanel ? 'row-warn' : ''}">
           <td class="sans-cell">Hole ${h.id} — ${h.label}</td>
           <td class="mark-highlight nowrap">${formatDualLength(h.fromLeftIn, state.unit)}</td>
           <td class="mark-highlight nowrap">${formatDualLength(h.fromBottomIn, state.unit)}</td>
-          <td class="nowrap">${formatDualLength(h.edgeClearanceIn, state.unit)}</td>
+          <td class="nowrap">${h.offFace ? 'outside face' : formatDualLength(h.edgeClearanceIn, state.unit)}</td>
         </tr>`,
       )
       .join('');

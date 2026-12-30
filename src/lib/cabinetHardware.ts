@@ -124,6 +124,8 @@ export interface CabinetHardwareResult {
   fitsA4Portrait: boolean;
   screwSpec: string;
   warnings: string[];
+  /** Severe placement errors (off-face, too-close-to-edge, Shaker-panel) — a subset of warnings. */
+  criticalWarnings: string[];
   notes: string[];
 }
 
@@ -268,20 +270,37 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
   );
 
   // ---- Boundary & placement checks ----
-  if (holes.some((h) => h.offFace)) {
-    warnings.push(
-      'A hole falls outside the face — reduce the setback or the center-to-center size.',
+  // criticalWarnings is the subset of placement errors severe enough that drilling
+  // would ruin the part — surfaced prominently on screen AND on the printed sheet.
+  const criticalWarnings: string[] = [];
+  const pushCritical = (msg: string) => {
+    warnings.push(msg);
+    criticalWarnings.push(msg);
+  };
+
+  const anyOffFace = holes.some((h) => h.offFace);
+  if (anyOffFace) {
+    pushCritical(
+      'A hole falls outside the face — reduce the center-to-center size or the setback.',
     );
   }
-  if (Number.isFinite(minHoleEdgeClearanceIn) && minHoleEdgeClearanceIn < minEdgeSetbackIn) {
-    warnings.push(
+  // Only report an edge-clearance shortfall when the hole is still ON the face
+  // (clearance >= 0). A negative clearance means the hole is off the face, which the
+  // message above already covers — never emit a misleading "-6\" from an edge" value.
+  if (
+    !anyOffFace &&
+    Number.isFinite(minHoleEdgeClearanceIn) &&
+    minHoleEdgeClearanceIn >= 0 &&
+    minHoleEdgeClearanceIn < minEdgeSetbackIn
+  ) {
+    pushCritical(
       `A hole sits only ${roundIn(minHoleEdgeClearanceIn)}" from an edge (min ${roundIn(
         minEdgeSetbackIn,
       )}"). Move it inward to avoid blowing out the edge.`,
     );
   }
   if (holes.some((h) => h.onShakerPanel)) {
-    warnings.push(
+    pushCritical(
       'A hole lands on the recessed Shaker panel, not the solid frame. Center it on the stile, or (for drawers) use the top rail.',
     );
   }
@@ -374,6 +393,7 @@ export function calculateCabinetHardware(input: CabinetHardwareInput): CabinetHa
     fitsA4Portrait,
     screwSpec: SCREW_SPEC,
     warnings,
+    criticalWarnings,
     notes,
   };
 }

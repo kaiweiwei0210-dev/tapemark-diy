@@ -192,6 +192,55 @@ describe('Tool #4: boundary防呆 & placement warnings', () => {
   });
 });
 
+describe('Tool #4: extreme-CC negative-clearance防呆 (REQ-004)', () => {
+  it('reports "falls outside the face" — never a negative "-X from an edge" value', () => {
+    const res = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      hardwareType: 'pull',
+      pullOrientation: 'horizontal',
+      ccIn: 20, // huge pull on a narrow door
+      faceWidthIn: 12,
+      setbackXIn: 1.5,
+    });
+    expect(res.holes.some((h) => h.offFace)).toBe(true);
+    // The off-face message is present...
+    expect(res.warnings.some((w) => /falls outside the face/i.test(w))).toBe(true);
+    // ...and NO warning leaks a negative number like "-6\" from an edge".
+    expect(res.warnings.every((w) => !/-\s?\d/.test(w))).toBe(true);
+    expect(res.warnings.some((w) => /from an edge/i.test(w))).toBe(false);
+  });
+
+  it('exposes criticalWarnings as the severe placement subset, empty when placement is clean', () => {
+    const clean = calculateCabinetHardware(BASE_DOOR_PULL);
+    expect(clean.criticalWarnings.length).toBe(0);
+
+    const offFace = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      hardwareType: 'pull',
+      pullOrientation: 'horizontal',
+      ccIn: 20,
+      faceWidthIn: 12,
+    });
+    expect(offFace.criticalWarnings.some((w) => /falls outside the face/i.test(w))).toBe(true);
+    // every critical warning is also in the full warnings list
+    expect(offFace.criticalWarnings.every((w) => offFace.warnings.includes(w))).toBe(true);
+
+    const tooClose = calculateCabinetHardware({
+      ...BASE_DOOR_PULL,
+      hardwareType: 'knob',
+      setbackXIn: 0.3,
+      minEdgeSetbackIn: 0.5,
+    });
+    expect(tooClose.criticalWarnings.some((w) => /from an edge/i.test(w))).toBe(true);
+  });
+
+  it('keeps a non-critical clamp notice out of criticalWarnings', () => {
+    const res = calculateCabinetHardware({ ...BASE_DOOR_PULL, faceWidthIn: 100 });
+    expect(res.warnings.some((w) => /48/.test(w))).toBe(true);
+    expect(res.criticalWarnings.some((w) => /48/.test(w))).toBe(false);
+  });
+});
+
 describe('Tool #4: dual inch / mm coordinate formatting (CC trap-safe)', () => {
   it('shows both units with the selected system first and keeps them distinct', () => {
     expect(formatDualLength(3, 'imperial')).toBe('3" / 76.2 mm');
