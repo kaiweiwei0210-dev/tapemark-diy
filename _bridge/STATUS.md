@@ -13,9 +13,10 @@
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；QA 通過（sitemap 全 .com 無 /404、引擎未動、beacon 0） | outbox/REQ-007-report.md | 2026-12-31 |
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
 | REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
+| REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | 🔧 派工中（BaseLayout head 加 AdSense script＋ads.txt；pub-4147941357177914） | outbox/REQ-010-report.md（待建） | 2026-12-31 |
 
 ## 進行中
-- （目前無在製工單；等主管下一步 — Tool #6 或上線後 GSC 回填校正 REQ-008 數字）
+- **REQ-010（埋 AdSense 驗證碼＋ads.txt）**：🔧 **已 dispatch 工程師**（完整單 `archive/REQ-010.md`）。老闆已取得 pub-4147941357177914。2 最小改動：①`BaseLayout.astro` `<head>` 加 AdSense async script（全站生效）②新建 `public/ads.txt`（`google.com, pub-4147941357177914, DIRECT, f08c47fec0942fa0`）。自驗 npm test(72)/build 0 錯、實開 dist/ads.txt＋dist 各頁 head 含 ca-pub、不影響列印、不動 CF beacon。待 DONE → 橋梁 QA（dist/ads.txt 逐字、全頁 head 含 pub、test/build、列印無異）→ 上報主管。
 
 ## 已結案（近期）
 - **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：✅ **QA 通過，已上報主管**（`outbox/REQ-009-report.md` 頂部含橋梁 QA 簽核）。
