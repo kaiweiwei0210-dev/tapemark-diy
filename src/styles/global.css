@@ -453,6 +453,50 @@ a:hover {
   color: var(--ink-muted);
 }
 
+/* Gallery Wall (Tool #5) dynamic frame-list rows — injected via innerHTML, so these live
+   in global.css (not a page-scoped <style>) per the TapeMark CSS rule. */
+.gw-frame-row {
+  display: grid;
+  grid-template-columns: 1fr 58px 58px 32px;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+.gw-frame-row select,
+.gw-frame-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+}
+.gw-frame-row input {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+.gw-remove {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-radius: var(--radius-sm);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.gw-remove:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.gw-nail-dot {
+  fill: var(--accent);
+}
+
 .stock-card {
   border: 1px solid var(--border);
   background: var(--surface);

@@ -1,0 +1,816 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Gallery Wall Layout Calculator — Nail-Mark Blueprint';
+const pageDescription =
+  'Free gallery wall layout calculator with exact nail coordinates: grid, salon, or linear frame layouts, drop-adjusted hooks, and 1/16 in + mm marks.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'TapeMark Gallery Wall Layout Calculator',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Web Browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How high should you hang a gallery wall?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Center the whole arrangement at about 57 to 60 inches from the floor — 57 inches to the center of the grouping is the gallery/museum standard. Hang to that center line, not to your own height or the top of the sofa, so the wall reads at natural eye level.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Where do you put the nail when hanging a picture with a wire?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Not at the top of the frame. Lift the wire toward the top center until it\'s taut and forms a point, measure how far that point sits below the top of the frame (the "drop"), and subtract that distance. The nail goes lower than the frame top by exactly that amount, or the picture will hang too high.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How much space should there be between frames on a gallery wall?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Keep a consistent gap of 2 to 3 inches between frames (about 50–75 mm). Two inches is common for tight, modern grids. The key is that every gap matches — uneven spacing is what makes a gallery wall look crooked.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do you plan a gallery wall layout before putting holes in the wall?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Measure each frame\'s outer size and its hardware drop, decide the arrangement and the center height (around 57–60 inches), then calculate the exact coordinate for every nail before you drill. Marking each point from the floor and a single vertical reference line lets you hang the whole wall in one pass without trial-and-error holes.',
+        },
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Gallery Wall Layout Calculator', item: 'https://tapemarkdiy.com/tools/gallery-wall-layout-calculator/' },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tools/gallery-wall-layout-calculator/"
+  jsonLd={jsonLd}
+>
+  <!-- Print-Only Title Block (div, never a second h1) -->
+  <div class="print-only print-header">
+    <div>
+      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        TapeMark DIY · Gallery Wall Nail-Mark Blueprint
+      </div>
+      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Gallery Wall Layout &amp; Nail Coordinates</div>
+    </div>
+    <div class="mono" style="text-align: right; font-size: 11px; color: #475569;">
+      <div id="gw-print-summary">Center line 57&Prime; · 0 frames</div>
+      <div id="gw-print-date">Generated locally</div>
+    </div>
+  </div>
+
+  <!-- Screen Hero Header -->
+  <div class="no-print tool-header">
+    <div>
+      <nav class="breadcrumb mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <span>Gallery Wall Layout Calculator</span>
+      </nav>
+      <h1>Gallery Wall Layout Calculator</h1>
+      <p class="tool-subtitle">
+        Plan a grid, salon cluster, or linear row of frames, then get the exact nail coordinate for every frame — measured from the floor and one reference line, with the hardware drop already subtracted so nothing hangs too high.
+      </p>
+    </div>
+    <div class="header-tools">
+      <div class="segmented" role="group" aria-label="Unit system">
+        <button id="gw-unit-imp" type="button" class="seg-btn active" aria-pressed="true">US (in)</button>
+        <button id="gw-unit-met" type="button" class="seg-btn" aria-pressed="false">Metric (mm)</button>
+      </div>
+      <button id="gw-btn-print" type="button" class="btn btn-primary">Print US Letter Plan</button>
+    </div>
+  </div>
+
+  <!-- Quick Layout Presets -->
+  <div class="no-print preset-bar">
+    <span class="mono preset-label">Presets:</span>
+    <button type="button" class="chip" data-gw-preset="grid6">6-Frame 3×2 Grid (8×10)</button>
+    <button type="button" class="chip" data-gw-preset="salon5">5-Frame Salon Cluster</button>
+    <button type="button" class="chip" data-gw-preset="row3">3-Frame Linear Row</button>
+  </div>
+
+  <!-- Mobile Sticky Live Summary -->
+  <div id="gw-mobile-jump" class="no-print mobile-jump-bar">
+    <div class="mobile-jump-stats mono">
+      <strong id="gw-mob-1">—</strong>
+      <span>·</span>
+      <strong id="gw-mob-2">—</strong>
+    </div>
+    <a href="#gw-output" class="btn btn-primary mobile-jump-btn">Blueprint ↓</a>
+  </div>
+
+  <div class="workspace-grid">
+    <!-- Controls -->
+    <aside class="no-print controls-col">
+      <section class="card card-pad control-card">
+        <h2>1. Layout &amp; Wall</h2>
+        <div class="field">
+          <span>Arrangement</span>
+          <div class="toggle-tri" role="group" aria-label="Layout mode">
+            <button id="gw-layout-grid" type="button" class="toggle-card active" aria-pressed="true">
+              <strong>Grid</strong><small>Symmetric rows</small>
+            </button>
+            <button id="gw-layout-cluster" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Salon</strong><small>Cluster of sizes</small>
+            </button>
+            <button id="gw-layout-linear" type="button" class="toggle-card" aria-pressed="false">
+              <strong>Linear</strong><small>Single row</small>
+            </button>
+          </div>
+        </div>
+        <div id="gw-cols-field" class="field">
+          <div class="range-label"><span>Frames per row</span><strong id="gw-cols-readout" class="mono">3</strong></div>
+          <input id="gw-cols" type="range" min="1" max="8" step="1" value="3" aria-label="Frames per row" />
+        </div>
+        <label class="field">
+          <span>Wall width <span class="muted-xs">(optional — centers &amp; checks fit)</span></span>
+          <div class="input-wrap">
+            <input id="gw-wall" type="number" step="0.5" min="0" value="0" class="mono" aria-label="Wall width" />
+            <span class="unit-suffix gw-unit mono">in</span>
+          </div>
+        </label>
+      </section>
+
+      <section class="card card-pad control-card">
+        <h2>2. Frames</h2>
+        <div id="gw-frame-list"></div>
+        <button id="gw-add-frame" type="button" class="btn">+ Add frame</button>
+      </section>
+
+      <section class="card card-pad control-card">
+        <h2>3. Hanging Hardware</h2>
+        <div class="field">
+          <span>Hardware</span>
+          <div class="batten-grid" role="group" aria-label="Hanging hardware">
+            <button type="button" class="hw-btn active" data-hw="sawtooth" aria-pressed="true">Sawtooth</button>
+            <button type="button" class="hw-btn" data-hw="single-dring" aria-pressed="false">1 D-Ring</button>
+            <button type="button" class="hw-btn" data-hw="two-drings" aria-pressed="false">2 D-Rings</button>
+            <button type="button" class="hw-btn" data-hw="wire" aria-pressed="false">Wire</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Hook drop <span class="muted-xs">(frame top → hook load point)</span></span>
+          <div class="input-wrap">
+            <input id="gw-drop" type="number" step="0.0625" min="0" value="0.5" class="mono" aria-label="Hook drop" />
+            <span class="unit-suffix gw-unit mono">in</span>
+          </div>
+        </label>
+        <label id="gw-ring-field" class="field hidden">
+          <span>D-ring spacing <span class="muted-xs">(between the two rings)</span></span>
+          <div class="input-wrap">
+            <input id="gw-ring" type="number" step="0.25" min="0" value="6" class="mono" aria-label="D-ring spacing" />
+            <span class="unit-suffix gw-unit mono">in</span>
+          </div>
+        </label>
+        <label class="field">
+          <span>Gap between frames</span>
+          <div class="input-wrap">
+            <input id="gw-gap" type="number" step="0.25" min="0" value="2" class="mono" aria-label="Gap between frames" />
+            <span class="unit-suffix gw-unit mono">in</span>
+          </div>
+        </label>
+        <div class="field">
+          <div class="range-label"><span>Center line from floor</span><strong id="gw-center-readout" class="mono">57&Prime;</strong></div>
+          <input id="gw-center" type="range" min="40" max="72" step="0.5" value="57" aria-label="Center line height from floor" />
+          <p class="helper-hint">Gallery/museum standard is 57&Prime;–60&Prime; to the center of the whole grouping.</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Outputs -->
+    <section id="gw-output" class="output-col">
+      <h2 class="sr-only">Calculated Gallery Wall Blueprint and Nail Coordinates</h2>
+
+      <div id="gw-warnings" class="no-print validation-banner hidden" role="status" aria-live="polite">
+        <strong id="gw-warnings-title">Layout Notice</strong>
+        <ul id="gw-warnings-list"></ul>
+      </div>
+
+      <div class="kpi-grid print-break-avoid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Frames</span>
+          <strong id="gw-kpi-frames" class="kpi-val mono">—</strong>
+          <span id="gw-kpi-frames-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Nails to Mark</span>
+          <strong id="gw-kpi-nails" class="kpi-val mono">—</strong>
+          <span id="gw-kpi-nails-sub" class="kpi-sub">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Arrangement Size</span>
+          <strong id="gw-kpi-size" class="kpi-val mono">—</strong>
+          <span id="gw-kpi-size-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Center Line</span>
+          <strong id="gw-kpi-center" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">from floor</span>
+        </div>
+      </div>
+
+      <div class="card blueprint-card print-break-avoid">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Scaled Wall Elevation</strong>
+          <span class="mono muted-xs">Nails ●, center line ·—·, measured from floor</span>
+        </div>
+        <div class="blueprint-stage">
+          <div id="gw-svg-container" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Nail Coordinates</strong>
+          <button id="gw-btn-copy" type="button" class="btn">Copy Coordinates</button>
+        </div>
+        <div class="table-panel">
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all columns →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Frame</th>
+                  <th>Nail</th>
+                  <th>X from reference</th>
+                  <th>Y from floor</th>
+                  <th>Frame size</th>
+                </tr>
+              </thead>
+              <tbody id="gw-table-body" class="mono"></tbody>
+            </table>
+          </div>
+          <p class="helper-hint" style="margin-top:0.6rem;">
+            X is measured from a single vertical reference line (a wall corner or a plumb/laser line); Y is measured up from the floor. Mark every point, then hang in one pass.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DIY Guide & Visible FAQs (verbatim match to FAQPage JSON-LD) -->
+  <article class="prose no-print" style="margin-top: 2.5rem;">
+    <h2>Plan the Whole Gallery Wall Before You Drill</h2>
+    <p>
+      The three mistakes that make a gallery wall look wrong are always the same: hanging the group too high, nailing to the top of the frame instead of to where the hook actually carries the load, and letting the gaps drift uneven. This planner fixes all three — it centers the arrangement on a 57&Prime;–60&Prime; line, subtracts your hardware drop so the nail lands low enough, and keeps one consistent gap across the whole wall.
+    </p>
+
+    <h3>Essential Tools &amp; Supplies</h3>
+    <div class="supplies-box no-print">
+      <p class="affiliate-disclosure">As an Amazon Associate, TapeMark DIY may earn from qualifying purchases. Product suggestions below are editorial picks.</p>
+      <ul class="supplies-list">
+        <li><strong>Tape Measure &amp; Pencil</strong> (mark each coordinate on the wall)</li>
+        <li><strong>Laser Level or Long Level</strong> (set a plumb vertical reference line)</li>
+        <li><strong>Picture-Hanging Hooks / D-Rings</strong> rated for each frame&rsquo;s weight</li>
+        <li><strong>Painter&rsquo;s Tape</strong> (tape paper templates to dry-fit the layout first)</li>
+        <li><strong>Stud Finder</strong> (anchor heavy frames into studs or use wall anchors)</li>
+        <li><strong>Hammer or Drill</strong> (for nails, hooks, or anchors)</li>
+      </ul>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+
+    <h3>How high should you hang a gallery wall?</h3>
+    <p>Center the whole arrangement at about 57 to 60 inches from the floor — 57 inches to the center of the grouping is the gallery/museum standard. Hang to that center line, not to your own height or the top of the sofa, so the wall reads at natural eye level.</p>
+
+    <h3>Where do you put the nail when hanging a picture with a wire?</h3>
+    <p>Not at the top of the frame. Lift the wire toward the top center until it's taut and forms a point, measure how far that point sits below the top of the frame (the "drop"), and subtract that distance. The nail goes lower than the frame top by exactly that amount, or the picture will hang too high.</p>
+
+    <h3>How much space should there be between frames on a gallery wall?</h3>
+    <p>Keep a consistent gap of 2 to 3 inches between frames (about 50–75 mm). Two inches is common for tight, modern grids. The key is that every gap matches — uneven spacing is what makes a gallery wall look crooked.</p>
+
+    <h3>How do you plan a gallery wall layout before putting holes in the wall?</h3>
+    <p>Measure each frame's outer size and its hardware drop, decide the arrangement and the center height (around 57–60 inches), then calculate the exact coordinate for every nail before you drill. Marking each point from the floor and a single vertical reference line lets you hang the whole wall in one pass without trial-and-error holes.</p>
+
+    <p style="margin-top: 1.5rem;">
+      Explore our other DIY calculators: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a> · <a href="/tools/cabinet-hardware-drilling-template/">Cabinet Hardware Drilling Template</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<script>
+  import { IN_TO_MM, formatSixteenth, type UnitSystem } from '../../lib/imperial';
+  import {
+    calculateGalleryWall,
+    formatDual,
+    FRAME_PRESETS_IMPERIAL,
+    FRAME_PRESETS_METRIC,
+    type GalleryWallInput,
+    type GalleryLayout,
+    type HangHardware,
+    type GalleryWallResult,
+  } from '../../lib/galleryWall';
+
+  interface UiFrame { widthIn: number; heightIn: number; }
+
+  const state: {
+    unit: UnitSystem;
+    layout: GalleryLayout;
+    frames: UiFrame[];
+    columns: number;
+    gapIn: number;
+    centerHeightIn: number;
+    hardware: HangHardware;
+    dropIn: number;
+    ringSpacingIn: number;
+    wallWidthIn: number;
+  } = {
+    unit: 'imperial',
+    layout: 'grid',
+    frames: [
+      { widthIn: 8, heightIn: 10 },
+      { widthIn: 8, heightIn: 10 },
+      { widthIn: 8, heightIn: 10 },
+      { widthIn: 8, heightIn: 10 },
+      { widthIn: 8, heightIn: 10 },
+      { widthIn: 8, heightIn: 10 },
+    ],
+    columns: 3,
+    gapIn: 2,
+    centerHeightIn: 57,
+    hardware: 'sawtooth',
+    dropIn: 0.5,
+    ringSpacingIn: 6,
+    wallWidthIn: 0,
+  };
+
+  let latest: GalleryWallResult | null = null;
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const toDisp = (v: number) =>
+    state.unit === 'imperial' ? Number(v.toFixed(4)) : Number((v * IN_TO_MM).toFixed(1));
+  const fromDisp = (v: number) => (state.unit === 'imperial' ? v : v / IN_TO_MM);
+  const presets = () => (state.unit === 'imperial' ? FRAME_PRESETS_IMPERIAL : FRAME_PRESETS_METRIC);
+
+  function dim(v: number): string {
+    return state.unit === 'imperial'
+      ? formatSixteenth(v)
+      : `${(Math.round(v * IN_TO_MM * 10) / 10).toFixed(1)} mm`;
+  }
+
+  // ---- Frame list (dynamic; global .gw-* classes so innerHTML styling applies) ----
+  function renderFrameList() {
+    const list = $('gw-frame-list');
+    const opts = presets()
+      .map((p) => `<option value="${p.widthIn}x${p.heightIn}">${p.label}</option>`)
+      .join('');
+    list.innerHTML = state.frames
+      .map((f, i) => {
+        const w = toDisp(f.widthIn);
+        const h = toDisp(f.heightIn);
+        const match = presets().find(
+          (p) => Math.abs(p.widthIn - f.widthIn) < 0.01 && Math.abs(p.heightIn - f.heightIn) < 0.01,
+        );
+        return `<div class="gw-frame-row" data-i="${i}">
+          <select class="gw-preset" aria-label="Frame ${i + 1} preset size">
+            <option value="custom"${match ? '' : ' selected'}>Custom</option>
+            ${opts.replace(`value="${match ? `${match.widthIn}x${match.heightIn}` : '___'}"`, (m) => `${m} selected`)}
+          </select>
+          <input class="gw-w mono" type="number" step="0.25" min="1" value="${w}" aria-label="Frame ${i + 1} width" />
+          <input class="gw-h mono" type="number" step="0.25" min="1" value="${h}" aria-label="Frame ${i + 1} height" />
+          <button type="button" class="gw-remove" aria-label="Remove frame ${i + 1}" ${state.frames.length <= 1 ? 'disabled' : ''}>×</button>
+        </div>`;
+      })
+      .join('');
+
+    list.querySelectorAll<HTMLSelectElement>('.gw-preset').forEach((sel) => {
+      sel.addEventListener('change', (e) => {
+        const row = (e.target as HTMLElement).closest('.gw-frame-row') as HTMLElement;
+        const i = Number(row.dataset.i);
+        const val = (e.target as HTMLSelectElement).value;
+        if (val !== 'custom') {
+          const [w, h] = val.split('x').map(Number);
+          state.frames[i] = { widthIn: w, heightIn: h };
+          renderFrameList();
+          updateAll();
+        }
+      });
+    });
+    list.querySelectorAll<HTMLInputElement>('.gw-w').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const row = (e.target as HTMLElement).closest('.gw-frame-row') as HTMLElement;
+        const i = Number(row.dataset.i);
+        const v = parseFloat((e.target as HTMLInputElement).value);
+        if (Number.isFinite(v) && v > 0) { state.frames[i].widthIn = fromDisp(v); updateAll(); }
+      });
+    });
+    list.querySelectorAll<HTMLInputElement>('.gw-h').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const row = (e.target as HTMLElement).closest('.gw-frame-row') as HTMLElement;
+        const i = Number(row.dataset.i);
+        const v = parseFloat((e.target as HTMLInputElement).value);
+        if (Number.isFinite(v) && v > 0) { state.frames[i].heightIn = fromDisp(v); updateAll(); }
+      });
+    });
+    list.querySelectorAll<HTMLButtonElement>('.gw-remove').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const row = (e.target as HTMLElement).closest('.gw-frame-row') as HTMLElement;
+        const i = Number(row.dataset.i);
+        if (state.frames.length > 1) {
+          state.frames.splice(i, 1);
+          renderFrameList();
+          updateAll();
+        }
+      });
+    });
+  }
+
+  // ---- Scaled wall elevation SVG ----
+  function renderSVG(res: GalleryWallResult): string {
+    if (res.frames.length === 0) {
+      return '<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="No frames"><text x="200" y="95" text-anchor="middle" fill="#8a7f6e" font-size="13" font-family="sans-serif">Add a frame to see the blueprint</text></svg>';
+    }
+    const padL = 54, padR = 26, padT = 26, padB = 34;
+    const xMaxIn = Math.max(res.arrangementRightIn, res.wallWidthIn || 0) + 2;
+    const yTopIn = res.arrangementTopIn + 3; // from floor up to just above the top edge
+    const availW = 560, availH = 400;
+    const scale = Math.min(availW / Math.max(xMaxIn, 1), availH / Math.max(yTopIn, 1));
+    const svgW = xMaxIn * scale + padL + padR;
+    const svgH = yTopIn * scale + padT + padB;
+    const px = (xIn: number) => padL + xIn * scale;
+    const py = (yIn: number) => padT + (yTopIn - yIn) * scale;
+
+    let s = `<svg class="blueprint-svg" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled gallery wall elevation with ${res.frameCount} frames and nail positions">`;
+
+    // Wall bounds (if given)
+    if (res.wallWidthIn > 0) {
+      s += `<rect x="${px(0).toFixed(1)}" y="${py(yTopIn).toFixed(1)}" width="${(res.wallWidthIn * scale).toFixed(1)}" height="${(yTopIn * scale).toFixed(1)}" fill="#fbf9f5" stroke="#e3dccb" stroke-width="1"/>`;
+    }
+
+    // Floor line
+    s += `<line x1="${px(0).toFixed(1)}" y1="${py(0).toFixed(1)}" x2="${(svgW - padR).toFixed(1)}" y2="${py(0).toFixed(1)}" stroke="#1c242b" stroke-width="1.5"/>`;
+    s += `<text x="${(svgW - padR).toFixed(1)}" y="${(py(0) + 14).toFixed(1)}" text-anchor="end" fill="#58636e" font-size="10" font-family="monospace">Floor</text>`;
+
+    // Vertical reference line (X = 0)
+    s += `<line x1="${px(0).toFixed(1)}" y1="${py(yTopIn).toFixed(1)}" x2="${px(0).toFixed(1)}" y2="${py(0).toFixed(1)}" stroke="#1f4e79" stroke-width="1" stroke-dasharray="4 3"/>`;
+    s += `<text x="${(px(0) - 4).toFixed(1)}" y="${py(0).toFixed(1)}" text-anchor="end" fill="#1f4e79" font-size="9.5" font-family="monospace">ref 0</text>`;
+
+    // Center line (horizontal dashed, accent). The height callout goes in the LEFT gutter,
+    // rotated, so it never overlaps the frames the center line passes through.
+    const cy = py(res.centerHeightIn);
+    s += `<line x1="${px(0).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(svgW - padR).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#a34d2b" stroke-width="1" stroke-dasharray="6 4"/>`;
+    s += `<text x="13" y="${cy.toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="9.5" font-family="monospace" font-weight="700" transform="rotate(-90 13 ${cy.toFixed(1)})">Center ${dim(res.centerHeightIn)}</text>`;
+
+    // Frames
+    for (const f of res.frames) {
+      const x = px(f.leftIn);
+      const y = py(f.topIn);
+      const w = f.widthIn * scale;
+      const h = f.heightIn * scale;
+      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#ffffff" stroke="#1f4e79" stroke-width="1.4" rx="1.5"/>`;
+      // Frame index label, centered, only if it fits
+      if (w > 18 && h > 16) {
+        s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#9aa6b2" font-size="11" font-family="monospace">${f.index}</text>`;
+      }
+      // Nails
+      for (const nn of f.nails) {
+        const nx = px(nn.xIn);
+        const ny = py(nn.yIn);
+        s += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="2.6" class="gw-nail-dot" stroke="#ffffff" stroke-width="0.8"/>`;
+        s += `<text x="${(nx + 4).toFixed(1)}" y="${(ny - 4).toFixed(1)}" fill="#a34d2b" font-size="9" font-family="monospace" font-weight="700">${nn.id}</text>`;
+      }
+    }
+
+    // Width dimension along the top of the arrangement
+    const dimY = py(res.arrangementTopIn) - 10;
+    s += `<line x1="${px(res.arrangementLeftIn).toFixed(1)}" y1="${dimY.toFixed(1)}" x2="${px(res.arrangementRightIn).toFixed(1)}" y2="${dimY.toFixed(1)}" stroke="#1c242b" stroke-width="0.8"/>`;
+    s += `<text x="${((px(res.arrangementLeftIn) + px(res.arrangementRightIn)) / 2).toFixed(1)}" y="${(dimY - 4).toFixed(1)}" text-anchor="middle" fill="#1c242b" font-size="10" font-family="monospace">${dim(res.arrangementWidthIn)} wide</text>`;
+
+    s += `</svg>`;
+    return s;
+  }
+
+  function updateAll() {
+    const input: GalleryWallInput = {
+      unit: state.unit,
+      layout: state.layout,
+      frames: state.frames.map((f) => ({ widthIn: f.widthIn, heightIn: f.heightIn })),
+      columns: state.columns,
+      gapIn: state.gapIn,
+      centerHeightIn: state.centerHeightIn,
+      hardware: state.hardware,
+      dropIn: state.dropIn,
+      ringSpacingIn: state.ringSpacingIn,
+      wallWidthIn: state.wallWidthIn,
+    };
+    const res = calculateGalleryWall(input);
+    latest = res;
+
+    // KPIs
+    $('gw-kpi-frames').textContent = `${res.frameCount}`;
+    $('gw-kpi-frames-sub').textContent = res.layout === 'grid' ? `${res.columns}/row grid` : res.layout === 'cluster' ? 'salon cluster' : 'single row';
+    $('gw-kpi-nails').textContent = `${res.nailCount}`;
+    $('gw-kpi-nails-sub').textContent = res.hardware === 'two-drings' ? '2 per frame' : '1 per frame';
+    $('gw-kpi-size').textContent = `${dim(res.arrangementWidthIn)} × ${dim(res.arrangementHeightIn)}`;
+    $('gw-kpi-size-sub').textContent = 'W × H';
+    $('gw-kpi-center').textContent = dim(res.centerHeightIn);
+
+    $('gw-mob-1').textContent = `${res.frameCount} frames`;
+    $('gw-mob-2').textContent = `${res.nailCount} nails`;
+
+    // Warnings (dedupe critical first)
+    const box = $('gw-warnings');
+    const titleEl = $('gw-warnings-title');
+    if (res.warnings.length > 0) {
+      box.classList.remove('hidden');
+      const isCritical = res.criticalWarnings.length > 0;
+      box.setAttribute('role', isCritical ? 'alert' : 'status');
+      box.classList.toggle('is-critical', isCritical);
+      titleEl.textContent = isCritical ? 'Fix before drilling' : 'Layout Notice';
+      const ordered = [...res.criticalWarnings, ...res.warnings.filter((w) => !res.criticalWarnings.includes(w))];
+      $('gw-warnings-list').innerHTML = ordered.map((w) => `<li>${w}</li>`).join('');
+    } else {
+      box.classList.add('hidden');
+      box.classList.remove('is-critical');
+    }
+
+    // SVG
+    $('gw-svg-container').innerHTML = renderSVG(res);
+
+    // Table
+    const rows: string[] = [];
+    for (const f of res.frames) {
+      f.nails.forEach((nn, k) => {
+        rows.push(`<tr>
+          <td class="nowrap">${k === 0 ? `<strong>#${f.index}</strong>` : ''}</td>
+          <td class="nowrap">${nn.id}</td>
+          <td class="mark-highlight nowrap">${dim(nn.xIn)}</td>
+          <td class="nowrap">${dim(nn.yIn)}</td>
+          <td class="nowrap">${k === 0 ? `${dim(f.widthIn)} × ${dim(f.heightIn)}` : ''}</td>
+        </tr>`);
+      });
+    }
+    $('gw-table-body').innerHTML = rows.join('') || '<tr><td colspan="5" class="nowrap">Add a frame to generate nail coordinates.</td></tr>';
+
+    // Print header
+    $('gw-print-summary').textContent = `Center ${dim(res.centerHeightIn)} · ${res.frameCount} frames · ${res.nailCount} nails · ${res.layout}`;
+    $('gw-print-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  // ---- Sync unit-dependent UI ----
+  function syncUnitUI() {
+    const isImp = state.unit === 'imperial';
+    document.querySelectorAll('.gw-unit').forEach((el) => { el.textContent = isImp ? 'in' : 'mm'; });
+    ($('gw-drop') as HTMLInputElement).value = String(toDisp(state.dropIn));
+    ($('gw-ring') as HTMLInputElement).value = String(toDisp(state.ringSpacingIn));
+    ($('gw-gap') as HTMLInputElement).value = String(toDisp(state.gapIn));
+    ($('gw-wall') as HTMLInputElement).value = String(toDisp(state.wallWidthIn));
+    const center = $('gw-center') as HTMLInputElement;
+    center.min = isImp ? '40' : String(Math.round(40 * IN_TO_MM));
+    center.max = isImp ? '72' : String(Math.round(72 * IN_TO_MM));
+    center.step = isImp ? '0.5' : '5';
+    center.value = String(toDisp(state.centerHeightIn));
+    $('gw-center-readout').textContent = dim(state.centerHeightIn);
+    const drop = $('gw-drop') as HTMLInputElement; drop.step = isImp ? '0.0625' : '1';
+    const gap = $('gw-gap') as HTMLInputElement; gap.step = isImp ? '0.25' : '5';
+    const ring = $('gw-ring') as HTMLInputElement; ring.step = isImp ? '0.25' : '5';
+    const wall = $('gw-wall') as HTMLInputElement; wall.step = isImp ? '0.5' : '5';
+    $('gw-btn-print').textContent = isImp ? 'Print US Letter Plan' : 'Print A4 Plan';
+    renderFrameList();
+  }
+
+  // ---- Event wiring ----
+  function setLayout(l: GalleryLayout) {
+    state.layout = l;
+    const map: Record<GalleryLayout, string> = { grid: 'gw-layout-grid', cluster: 'gw-layout-cluster', linear: 'gw-layout-linear' };
+    (['grid', 'cluster', 'linear'] as GalleryLayout[]).forEach((k) => {
+      const el = $(map[k]);
+      el.classList.toggle('active', k === l);
+      el.setAttribute('aria-pressed', String(k === l));
+    });
+    $('gw-cols-field').classList.toggle('hidden', l === 'linear');
+    updateAll();
+  }
+  $('gw-layout-grid').addEventListener('click', () => setLayout('grid'));
+  $('gw-layout-cluster').addEventListener('click', () => setLayout('cluster'));
+  $('gw-layout-linear').addEventListener('click', () => setLayout('linear'));
+
+  function setHardware(hw: HangHardware) {
+    state.hardware = hw;
+    document.querySelectorAll<HTMLButtonElement>('.hw-btn').forEach((b) => {
+      const on = b.dataset.hw === hw;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $('gw-ring-field').classList.toggle('hidden', hw !== 'two-drings');
+    updateAll();
+  }
+  document.querySelectorAll<HTMLButtonElement>('.hw-btn').forEach((b) => {
+    b.addEventListener('click', () => setHardware(b.dataset.hw as HangHardware));
+  });
+
+  function setUnit(u: UnitSystem) {
+    state.unit = u;
+    $('gw-unit-imp').classList.toggle('active', u === 'imperial');
+    $('gw-unit-imp').setAttribute('aria-pressed', String(u === 'imperial'));
+    $('gw-unit-met').classList.toggle('active', u === 'metric');
+    $('gw-unit-met').setAttribute('aria-pressed', String(u === 'metric'));
+    syncUnitUI();
+    updateAll();
+  }
+  $('gw-unit-imp').addEventListener('click', () => setUnit('imperial'));
+  $('gw-unit-met').addEventListener('click', () => setUnit('metric'));
+
+  $('gw-cols').addEventListener('input', (e) => {
+    state.columns = parseInt((e.target as HTMLInputElement).value, 10);
+    $('gw-cols-readout').textContent = String(state.columns);
+    updateAll();
+  });
+  $('gw-drop').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.dropIn = fromDisp(v); updateAll(); }
+  });
+  $('gw-ring').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.ringSpacingIn = fromDisp(v); updateAll(); }
+  });
+  $('gw-gap').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.gapIn = fromDisp(v); updateAll(); }
+  });
+  $('gw-wall').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    state.wallWidthIn = Number.isFinite(v) && v > 0 ? fromDisp(v) : 0;
+    updateAll();
+  });
+  $('gw-center').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.centerHeightIn = fromDisp(v); $('gw-center-readout').textContent = dim(state.centerHeightIn); updateAll(); }
+  });
+
+  $('gw-add-frame').addEventListener('click', () => {
+    const last = state.frames[state.frames.length - 1] || { widthIn: 8, heightIn: 10 };
+    state.frames.push({ widthIn: last.widthIn, heightIn: last.heightIn });
+    renderFrameList();
+    updateAll();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gw-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.gwPreset;
+      if (p === 'grid6') {
+        state.frames = Array.from({ length: 6 }, () => ({ widthIn: 8, heightIn: 10 }));
+        state.columns = 3; state.gapIn = 2;
+        setLayout('grid');
+      } else if (p === 'salon5') {
+        state.frames = [
+          { widthIn: 16, heightIn: 20 }, { widthIn: 8, heightIn: 10 }, { widthIn: 11, heightIn: 14 },
+          { widthIn: 8, heightIn: 10 }, { widthIn: 5, heightIn: 7 },
+        ];
+        state.columns = 3; state.gapIn = 2.5;
+        setLayout('cluster');
+      } else if (p === 'row3') {
+        state.frames = [
+          { widthIn: 11, heightIn: 14 }, { widthIn: 11, heightIn: 14 }, { widthIn: 11, heightIn: 14 },
+        ];
+        state.gapIn = 3;
+        setLayout('linear');
+      }
+      ($('gw-cols') as HTMLInputElement).value = String(state.columns);
+      $('gw-cols-readout').textContent = String(state.columns);
+      syncUnitUI();
+      updateAll();
+    });
+  });
+
+  $('gw-btn-print').addEventListener('click', () => {
+    let ps = document.getElementById('dynamic-print-page');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
+    ps.textContent = state.unit === 'metric' ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: letter portrait; margin: 0.5in; }';
+    window.print();
+  });
+
+  $('gw-btn-copy').addEventListener('click', () => {
+    if (!latest) return;
+    const lines = [
+      `TapeMark DIY — Gallery Wall Nail Coordinates`,
+      `Layout: ${latest.layout} · ${latest.frameCount} frames · center ${dim(latest.centerHeightIn)} from floor`,
+      `(X from reference line, Y from floor)`,
+      ...latest.frames.flatMap((f) =>
+        f.nails.map((nn) => `#${f.index} nail ${nn.id}: X ${dim(nn.xIn)}, Y ${dim(nn.yIn)}`),
+      ),
+    ];
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      const b = $('gw-btn-copy');
+      b.textContent = 'Copied!';
+      setTimeout(() => { b.textContent = 'Copy Coordinates'; }, 1500);
+    });
+  });
+
+  // Hide mobile jump bar once the output scrolls into view
+  const out = document.getElementById('gw-output');
+  const bar = document.getElementById('gw-mobile-jump');
+  if (out && bar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        bar.style.opacity = entries[0].isIntersecting ? '0' : '1';
+        bar.style.pointerEvents = entries[0].isIntersecting ? 'none' : 'auto';
+      },
+      { threshold: 0.12 },
+    ).observe(out);
+  }
+
+  syncUnitUI();
+  updateAll();
+</script>
+
+<style>
+  .hidden { display: none !important; }
+  .print-header { display: none; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #1c242b; }
+  @media print { .print-header { display: flex !important; } }
+  .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
+  .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tool-header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .tool-subtitle { margin: 0.35rem 0 0; max-width: 680px; font-size: 0.92rem; color: var(--ink-muted); }
+  .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+  .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
+  .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-height: 36px; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; font-family: inherit; cursor: pointer; }
+  .chip:hover { border-color: var(--blueprint); background: var(--blueprint-soft); font-weight: 600; }
+  .mobile-jump-bar { display: none; }
+  .workspace-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
+  .controls-col, .output-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .output-col { scroll-margin-top: 88px; }
+  .control-card { display: flex; flex-direction: column; gap: 0.9rem; }
+  .control-card h2 { margin: 0; font-size: 0.96rem; letter-spacing: -0.01em; }
+  .muted-xs { font-size: 0.76rem; color: var(--ink-muted); font-weight: 400; }
+  .helper-hint { margin: 0; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.4; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--ink-muted); }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; padding: 0.48rem 2rem 0.48rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 0.9rem; font-family: var(--font-mono); }
+  .unit-suffix { position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; color: var(--ink-muted); pointer-events: none; }
+  .range-label { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+  input[type='range'] { width: 100%; accent-color: var(--blueprint); }
+  .toggle-tri { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; }
+  .toggle-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0.5rem 0.55rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }
+  .toggle-card small { font-weight: 400; font-size: 0.68rem; }
+  .toggle-card.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .batten-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .hw-btn { padding: 0.45rem 0.4rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .hw-btn.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .validation-banner { padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-ink); font-size: 0.82rem; }
+  .validation-banner ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+  .validation-banner.is-critical { background: #fdecea; border-color: #e1836f; color: #8a2a16; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .kpi-card { padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 2px; }
+  .kpi-label { font-size: 0.74rem; color: var(--ink-muted); }
+  .kpi-val { font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
+  .kpi-sub { font-size: 0.73rem; color: var(--ink-muted); }
+  .blueprint-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .blueprint-stage { padding: 0.85rem; background: var(--surface-alt); overflow-x: auto; }
+  .blueprint-wrap { width: 100%; }
+  .blueprint-wrap svg { width: 100%; height: auto; }
+  .table-panel { padding: 1rem 1.15rem 1.25rem; }
+  .table-swipe-hint { font-size: 0.72rem; color: var(--ink-muted); margin-bottom: 0.4rem; }
+  .table-scroll { overflow-x: auto; max-height: 460px; overflow-y: auto; }
+  @media (max-width: 960px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mobile-jump-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      position: sticky; top: 84px; z-index: 20; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem; margin-bottom: 1rem; box-shadow: var(--shadow-md);
+      transition: opacity 0.18s ease;
+    }
+    .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+    .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  }
+  @media (max-width: 420px) {
+    .batten-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    .workspace-grid { display: block !important; }
+    .controls-col { display: none !important; }
+    .blueprint-stage { background: #ffffff !important; padding: 0.4rem !important; }
+    .table-scroll { max-height: none !important; overflow: visible !important; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

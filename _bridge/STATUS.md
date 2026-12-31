@@ -12,10 +12,10 @@
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；QA 通過（sitemap 全 .com 無 /404、引擎未動、beacon 0） | outbox/REQ-007-report.md | 2026-12-31 |
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
-| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | 🔧 派工中（引擎+測試+頁面+SVG+SEO/合規+5×4 互連；依 spec B 案） | outbox/REQ-009-report.md（待建） | 2026-12-31 |
+| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 關卡複核（72 綠／+15 新測／突變 7 抓紅／build 12 頁 0 錯／sitemap 收錄新頁／5 紅線 live 實渲 PASS） | outbox/REQ-009-report.md | 2026-12-31 |
 
 ## 進行中
-- **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：🔧 **已 dispatch 工程師**（完整單 `archive/REQ-009.md`，依 `docs/specs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md` B 案）。四塊：①引擎 `galleryWall.ts`＋Vitest（Grid/Salon/Linear 佈局、相框座標＋釘孔含 drop 扣減、US 1/16"＋mm 雙制、防呆）②工具頁＋即時 SVG 藍圖＋列印（暖米紙設計、SEO/合規依 REQ-006/007、BreadcrumbList/SoftwareApplication/FAQPage JSON-LD、Affiliate Disclosure）③全站入口（index＋nav＋4 工具頁補鏈＝5×4 互連）④自驗 npm test/build/dist sitemap 收錄。待 DONE → 橋梁 QA 關卡（記憶體守門、程式型比照 REQ-005：test/build/突變/5 紅線/SEO 抽驗）→ 上報主管。
+- **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：✅ **工程師完成**（`outbox/REQ-009-report.md`＋`inbox/REQ-009-DONE.md`，3 新檔＋7 改檔）。四塊全落實：①引擎 `galleryWall.ts`＋15 Vitest（Grid/Salon/Linear、外框座標＋釘孔 drop 扣減、sawtooth/1·2 D-ring/wire、US 1/16"＋mm 雙制、drop>框高·ring>框寬·低於地·超牆·中心高越界 防呆）②工具頁＋即時 SVG＋列印（暖米紙、中心標註置左 gutter 不重疊、SEO title52/desc147、SoftwareApplication+FAQPage+BreadcrumbList JSON-LD、FAQ 逐字一致、Affiliate Disclosure）③全站入口 5×4 互連（index 第5卡+Hero+RWD、nav、4 工具頁補鏈）④自驗。**自驗**：npm test 72/72（+15）、突變 4 處→7 抓紅還原 15 綠、build 12 頁 0 錯、dist/sitemap 收錄新頁全 .com 無 /404、5 紅線 live 實渲（375px 0 溢出／aria-pressed／單 h1／no-print／SVG 不重疊）PASS。未碰舊引擎、未重複埋 beacon。待 QA 關卡複核（建議：突變重跑、JSON-LD/FAQ/5 紅線抽驗）→ 上報主管。
 
 ## 已結案（近期）
 - **REQ-008（流量/收益/風險分析報告）**：✅ **已驗收結案**（老闆拍板）。橋梁逐格重算算式全對、務實不誇大；已提醒外部常數（Mediavine 5k/RPM）待官方確認、上線後以 GSC 回填重算。`outbox/REQ-008-report.md`。
