@@ -1,13 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Disclaimer', item: 'https://tapemarkdiy.com/disclaimer/' },
+  ],
+};
 ---
 
 <BaseLayout
   title="Planning & Construction Disclaimer — TapeMark DIY"
   description="Construction planning disclaimer for TapeMark DIY calculators, scaled drawings, and lumber cut lists."
   canonicalPath="/disclaimer/"
+  jsonLd={jsonLd}
 >
   <article class="prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span>Disclaimer</span>
+    </nav>
+
     <h1>Planning &amp; Construction Disclaimer</h1>
     <p class="mono" style="font-size: 0.8rem;">Last Updated: December 29, 2026</p>
     <p>
@@ -19,6 +33,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <li>Locate electrical wires, plumbing pipes, and wall studs before nailing or fastening trim to drywall.</li>
       <li>Follow manufacturer tool safety instructions and local building codes.</li>
     </ul>
+    <h2>Affiliate Disclosure</h2>
+    <p>
+      TapeMark DIY participates in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. <strong>As an Amazon Associate, TapeMark DIY earns from qualifying purchases.</strong> When a tool page suggests materials or supplies, those are independent editorial recommendations; if you buy through a link we provide, we may earn a small commission at no extra cost to you. Product availability, pricing, and specifications are set by the retailer, not by us — always confirm the current details on the retailer&rsquo;s page before purchasing.
+    </p>
     <p>
       Questions or corrections? Email <a href="mailto:hello@tapemarkdiy.com">hello@tapemarkdiy.com</a>.
     </p>

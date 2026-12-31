@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const pageTitle = 'Wood Slat & Acoustic Panel Wall Calculator | TapeMark DIY';
+const pageTitle = 'Wood Slat & Acoustic Panel Wall Calculator — Cut List';
 const pageDescription =
   'Free wood slat wall & acoustic panel calculator. Compare loose 1x2 slats vs 24"x96" felt panels with live 55"–85" TV overlay, 1/16" spacing, and cut lists.';
 
@@ -51,6 +51,14 @@ const jsonLd = [
           text: 'Plan roughly 15 black 1-5/8" drywall screws driven through the black acoustic felt backing per 24"×96" panel (5 rows of 3 screws), or roughly 1 tube of heavy-duty construction adhesive per 25–30 square feet of wall area.',
         },
       },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Wood Slat Wall Calculator', item: 'https://tapemarkdiy.com/tools/wood-slat-wall-calculator/' },
     ],
   },
 ];
@@ -361,6 +369,7 @@ const jsonLd = [
           <!-- Dynamic Mode-Specific Supplies Box (no cross-mode terminology bleed!) -->
           <div id="supplies-loose" class="supplies-box no-print">
             <h3>Essential Tools &amp; Supplies for Loose Wood Slats</h3>
+            <p class="affiliate-disclosure">As an Amazon Associate, TapeMark DIY may earn from qualifying purchases. Product suggestions below are editorial picks.</p>
             <ul class="supplies-list">
               <li><strong>Matte Black Wall Paint</strong> (paint wall flat black before nailing slats)</li>
               <li><strong>18-Gauge Brad Nailer</strong> &amp; 1-1/2&Prime;–2&Prime; finish brads</li>
@@ -373,6 +382,7 @@ const jsonLd = [
 
           <div id="supplies-panels" class="supplies-box no-print hidden">
             <h3>Essential Tools &amp; Supplies for Acoustic Slat Panels</h3>
+            <p class="affiliate-disclosure">As an Amazon Associate, TapeMark DIY may earn from qualifying purchases. Product suggestions below are editorial picks.</p>
             <ul class="supplies-list">
               <li><strong>Matte Black 1-5/8&Prime; Drywall Screws</strong> (approx. 15 per panel into studs/anchors)</li>
               <li><strong>Heavy-Duty Construction Adhesive</strong> (alternative or supplement to screws)</li>
@@ -444,7 +454,7 @@ const jsonLd = [
     </p>
 
     <p style="margin-top: 1.5rem;">
-      Explore our other wall planners: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a>
+      Explore our other DIY calculators: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a> · <a href="/tools/cabinet-hardware-drilling-template/">Cabinet Hardware Drilling Template</a>
     </p>
   </article>
 </BaseLayout>

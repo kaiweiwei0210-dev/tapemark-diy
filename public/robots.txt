@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tapemark-diy.pages.dev/sitemap-index.xml
+Sitemap: https://tapemarkdiy.com/sitemap-index.xml

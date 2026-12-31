@@ -445,6 +445,14 @@ a:hover {
   color: var(--ink);
 }
 
+.affiliate-disclosure {
+  margin: 0 0 0.6rem;
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
 .stock-card {
   border: 1px solid var(--border);
   background: var(--surface);

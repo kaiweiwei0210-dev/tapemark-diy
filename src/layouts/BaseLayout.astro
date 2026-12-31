@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { title, description, canonicalPath = '/', jsonLd } = Astro.props;
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://tapemark-preview.pages.dev';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://tapemarkdiy.com';
 const canonicalUrl = `${siteUrl}${canonicalPath}`;
 const ogImageUrl = `${siteUrl}/og-card.png`;
 const currentPath = Astro.url.pathname;
@@ -27,7 +27,7 @@ const siteGraph = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

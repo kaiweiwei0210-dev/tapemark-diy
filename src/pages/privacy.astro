@@ -1,21 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Privacy', item: 'https://tapemarkdiy.com/privacy/' },
+  ],
+};
 ---
 
 <BaseLayout
   title="Privacy Policy — TapeMark DIY"
   description="How TapeMark DIY protects your privacy: wall dimensions stay in your browser, with transparent analytics and advertising disclosures."
   canonicalPath="/privacy/"
+  jsonLd={jsonLd}
 >
   <article class="prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span>Privacy</span>
+    </nav>
+
     <h1>Privacy Policy</h1>
     <p class="mono" style="font-size: 0.8rem;">Last Updated: December 29, 2026</p>
     <p>
       <strong>Your project measurements never leave your browser.</strong> All wall dimensions, outlet coordinates, cut lists, and print sheets entered into TapeMark DIY tools are computed locally on your device using client-side JavaScript. We do not collect, store, or transmit your custom room inputs to our servers.
     </p>
-    <h2>Aggregate Analytics &amp; Advertising</h2>
+    <h2>Aggregate Analytics</h2>
     <p>
-      To understand which calculators are helpful and keep TapeMark DIY free, we may collect privacy-respecting aggregate pageview statistics and display third-party ads (such as Google AdSense). Third-party ad partners may use cookies or local identifiers to measure ad performance and serve relevant ads according to your regional privacy settings. You can adjust ad personalization anytime via your browser settings or Google Ad Settings.
+      To understand which calculators are helpful, we use <strong>Cloudflare Web Analytics</strong>, a privacy-first, <strong>cookieless</strong> measurement tool. It records aggregate page views and visit counts without using cookies, without fingerprinting, and without collecting any personally identifiable information — so no cookie-consent banner is required for it. We never tie these aggregate statistics to the measurements you enter into our tools.
+    </p>
+    <h2>Advertising &amp; Affiliate Links</h2>
+    <p>
+      To keep TapeMark DIY free, we may display third-party ads (such as Google AdSense) and include affiliate links. Third-party ad partners may use cookies or local identifiers to measure ad performance and serve relevant ads according to your regional privacy settings; you can adjust ad personalization anytime via your browser settings or Google Ad Settings. We also participate in the <strong>Amazon Services LLC Associates Program</strong>: some product suggestions are affiliate links, and as an Amazon Associate we earn from qualifying purchases at no extra cost to you. See our <a href="/disclaimer/">Affiliate Disclosure</a> for details.
     </p>
     <h2>Contact</h2>
     <p>

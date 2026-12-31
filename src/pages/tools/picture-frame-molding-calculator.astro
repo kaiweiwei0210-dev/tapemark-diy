@@ -53,6 +53,14 @@ const jsonLd = [
       },
     ],
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Picture Frame Molding Calculator', item: 'https://tapemarkdiy.com/tools/picture-frame-molding-calculator/' },
+    ],
+  },
 ];
 ---
 
@@ -384,6 +392,7 @@ const jsonLd = [
 
             <div class="supplies-box no-print">
               <h3>Essential Tools &amp; Supplies for Picture Frame Molding</h3>
+              <p class="affiliate-disclosure">As an Amazon Associate, TapeMark DIY may earn from qualifying purchases. Product suggestions below are editorial picks.</p>
               <ul class="supplies-list">
                 <li><strong>10&Prime; or 12&Prime; Compound Miter Saw</strong> (fine-tooth 80T finish blade)</li>
                 <li><strong>18-Gauge Brad Nailer</strong> &amp; 1-1/4&Prime; brads (<span id="pf-nails-est">~120</span> est.)</li>
@@ -456,7 +465,7 @@ const jsonLd = [
     </p>
 
     <p style="margin-top: 1.5rem;">
-      Explore our other wall planners: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a>
+      Explore our other DIY calculators: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a> · <a href="/tools/cabinet-hardware-drilling-template/">Cabinet Hardware Drilling Template</a>
     </p>
   </article>
 </BaseLayout>

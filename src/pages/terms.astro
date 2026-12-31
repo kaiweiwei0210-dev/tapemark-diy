@@ -1,11 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: 'https://tapemarkdiy.com/terms/' },
+  ],
+};
 ---
 
 <BaseLayout
   title="Terms of Use — TapeMark DIY"
   description="Terms of use for TapeMark DIY browser-based layout calculators, blueprints, and printable cut lists."
   canonicalPath="/terms/"
+  jsonLd={jsonLd}
 >
   <nav class="breadcrumb mono" style="font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.75rem;">
     <a href="/">Home</a> / <span>Terms of Use</span>

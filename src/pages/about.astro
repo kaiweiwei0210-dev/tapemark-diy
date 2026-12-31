@@ -1,13 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+    { '@type': 'ListItem', position: 2, name: 'About & Methodology', item: 'https://tapemarkdiy.com/about/' },
+  ],
+};
 ---
 
 <BaseLayout
   title="About & Methodology — TapeMark DIY"
   description="How TapeMark DIY computes 1/16 inch US tape-measure fractions, separates lumber widths, and verifies every calculator formula."
   canonicalPath="/about/"
+  jsonLd={jsonLd}
 >
   <article class="prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span>About &amp; Methodology</span>
+    </nav>
+
     <h1>About TapeMark DIY &amp; Our Measurement Methodology</h1>
     <p>
       TapeMark DIY is an independent trim-carpentry and home-layout tool studio. Every calculator is built to replace error-prone napkin math with scaled wall drawings, exact 1/16&Prime; cumulative tape-measure marks, and practical lumber shopping lists you can actually hand over at the lumber aisle.

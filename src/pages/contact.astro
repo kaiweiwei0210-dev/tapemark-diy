@@ -1,11 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://tapemarkdiy.com/contact/' },
+  ],
+};
 ---
 
 <BaseLayout
   title="Contact & Feedback — TapeMark DIY"
   description="Send wall layout tool requests, woodworking math feedback, or bug reports to the TapeMark DIY team."
   canonicalPath="/contact/"
+  jsonLd={jsonLd}
 >
   <article class="prose">
     <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.75rem;">
