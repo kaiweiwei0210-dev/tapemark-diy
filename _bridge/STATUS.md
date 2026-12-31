@@ -12,12 +12,17 @@
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；QA 通過（sitemap 全 .com 無 /404、引擎未動、beacon 0） | outbox/REQ-007-report.md | 2026-12-31 |
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
-| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 關卡複核（72 綠／+15 新測／突變 7 抓紅／build 12 頁 0 錯／sitemap 收錄新頁／5 紅線 live 實渲 PASS） | outbox/REQ-009-report.md | 2026-12-31 |
+| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
 
 ## 進行中
-- **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：✅ **工程師完成**（`outbox/REQ-009-report.md`＋`inbox/REQ-009-DONE.md`，3 新檔＋7 改檔）。四塊全落實：①引擎 `galleryWall.ts`＋15 Vitest（Grid/Salon/Linear、外框座標＋釘孔 drop 扣減、sawtooth/1·2 D-ring/wire、US 1/16"＋mm 雙制、drop>框高·ring>框寬·低於地·超牆·中心高越界 防呆）②工具頁＋即時 SVG＋列印（暖米紙、中心標註置左 gutter 不重疊、SEO title52/desc147、SoftwareApplication+FAQPage+BreadcrumbList JSON-LD、FAQ 逐字一致、Affiliate Disclosure）③全站入口 5×4 互連（index 第5卡+Hero+RWD、nav、4 工具頁補鏈）④自驗。**自驗**：npm test 72/72（+15）、突變 4 處→7 抓紅還原 15 綠、build 12 頁 0 錯、dist/sitemap 收錄新頁全 .com 無 /404、5 紅線 live 實渲（375px 0 溢出／aria-pressed／單 h1／no-print／SVG 不重疊）PASS。未碰舊引擎、未重複埋 beacon。待 QA 關卡複核（建議：突變重跑、JSON-LD/FAQ/5 紅線抽驗）→ 上報主管。
+- （目前無在製工單；等主管下一步 — Tool #6 或上線後 GSC 回填校正 REQ-008 數字）
 
 ## 已結案（近期）
+- **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：✅ **QA 通過，已上報主管**（`outbox/REQ-009-report.md` 頂部含橋梁 QA 簽核）。
+  - 橋梁獨立驗：`npm test` 72（+15）／`build` 12 頁 0 錯／dist sitemap 11 URL 全 `.com`＋收錄新頁、`/404` 僅 `dist/404.html`；`galleryWall.ts` 新檔、既有四引擎零改。
+  - **引擎**：15 測試真實幾何斷言（手算抽驗吻合）；**獨立突變** `yNail=topIn−dropIn`→`+` 得 5 抓紅、還原 15 綠（測試確綁公式）。
+  - **5 紅線 live 375px 實渲**：水平溢出 0px／單 h1／aria-pressed×9／no-print／SVG 標籤不重疊（實截 3×2 grid 清晰）。SEO：title 52／三 JSON-LD 各 1／canonical .com／Affiliate Disclosure；5×4 互連完整。
+  - 待後續（非阻擋）：Amazon 聯盟連結本體（待 Associates ID）、headless PDF 實印。
 - **REQ-008（流量/收益/風險分析報告）**：✅ **已驗收結案**（老闆拍板）。橋梁逐格重算算式全對、務實不誇大；已提醒外部常數（Mediavine 5k/RPM）待官方確認、上線後以 GSC 回填重算。`outbox/REQ-008-report.md`。
 - **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：✅ **已驗收結案**（老闆拍板）。QA：sitemap 全 `.com` 無 /404、引擎未動、beacon 0、全 P0+P1+P2 落地。**非 repo 端待老闆開通**：CF custom domain＋301、GSC DNS 驗證、Amazon Associates ID、AdSense pub-ID/ads.txt。`outbox/REQ-007-report.md`。
 

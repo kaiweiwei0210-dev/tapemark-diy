@@ -1,5 +1,17 @@
 # REQ-009 回報 — Tool #5：Gallery Wall 相框牆佈局計算器（B 案）開發
 
+> ───────────────────────────────────────────────
+> ### 【橋梁 QA 關卡複核：✅ PASS｜2026-12-31】
+> 橋梁獨立驗證（含引擎突變測試＋375px live 實渲，比照 Tool #4 標準）：
+> - **程式/建置**：`npm test` **72/72**（+15 Gallery Wall）、`npm run build` **12 頁 0 錯**；`dist/sitemap-0.xml` 11 URL 全 `https://tapemarkdiy.com`、**收錄 `/tools/gallery-wall-layout-calculator/`**、`/404` 僅存在於 `dist/404.html` 本身（sitemap 內 0）✅
+> - **引擎正確性（核心）**：`galleryWall.ts` 為新檔、既有四引擎零改動 ✅；15 條測試為**真實幾何斷言非套套邏輯**（linear nails `[4,60.5]/[14,60.5]`、grid 角 `[25,66.5]/[35,54.5]`、two-D-ring `±ringSpacing/2`、cluster 末排置中、drop 扣減、mm 雙制、5 邊界防呆），橋梁手算抽驗吻合；**獨立突變**：把核心 `yNail = topIn − dropIn` 改成 `+` → **5 條抓紅**，還原後 15 綠（測試確實綁公式）✅
+> - **UI/UX 5 紅線（橋梁 live localhost 375px 實渲）**：水平溢出 **0px**（scrollWidth=clientWidth=375）、單一 h1、`aria-pressed`×9 toggle、`.no-print` 列印分離、**SVG 藍圖標籤不重疊**（實截 3×2 grid：釘孔標 1–6＋中心線＋尺標皆清晰不疊、SVG 322px 不溢出）✅
+> - **SEO/合規**：title 52／三種 JSON-LD（SoftwareApplication＋FAQPage＋BreadcrumbList）各 1／canonical+breadcrumb `.com`／Affiliate Disclosure 存在；全站 5×4 互連（index 卡＋nav＋另 4 工具頁補鏈）✅
+> **判定：PASS，建議主管接受。** 記憶體守門：驗證全程 inline、單一 server＋單一瀏覽器分頁，用畢即停。
+> **未納入（非阻擋）**：Amazon 聯盟連結本體待 Associates ID；headless PDF 實印未做（@media print 型態已驗、SVG 不重疊已 live 確認）。
+> ───────────────────────────────────────────────
+
+
 - 分支：計算器與 SVG 工程師
 - 依據：`docs/specs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md` 的 **B 案**（Gallery Wall Frame Layout & Nail-Mark Blueprint）數學邏輯摘要
 - 嚴謹度：比照 Tool #4（真實幾何斷言＋突變自驗＋live 瀏覽器實渲）
