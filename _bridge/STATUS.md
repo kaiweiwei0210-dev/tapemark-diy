@@ -13,12 +13,19 @@
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；QA 通過（sitemap 全 .com 無 /404、引擎未動、beacon 0） | outbox/REQ-007-report.md | 2026-12-31 |
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
 | REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
-| REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 複核（72 綠／build 12 頁 0 錯／dist/ads.txt 逐字正確／全 12 頁 head 含 ca-pub-4147941357177914＋async＋在 head 內／CF beacon 未動） | outbox/REQ-010-report.md | 2026-12-31 |
+| REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
 
 ## 進行中
-- **REQ-010（埋 AdSense 驗證碼＋ads.txt）**：✅ **工程師完成**（`outbox/REQ-010-report.md`＋`inbox/REQ-010-DONE.md`）。2 最小改動落實：①`BaseLayout.astro` `<head>` 加 AdSense async script（全站共用、一次 12 頁生效）②新建 `public/ads.txt`（`google.com, pub-4147941357177914, DIRECT, f08c47fec0942fa0`＋結尾換行）。**自驗**：npm test 72/72、build 12 頁 0 錯、`dist/ads.txt` 逐字正確、全 12 個 dist 頁面 head 含 `ca-pub-4147941357177914`（async＋crossorigin，位置 ad@427<\/head>@4769 確在 head 內）、未碰 CF beacon、無 ad unit 故列印無影響。待 QA 複核 → 上報主管。
+- （目前無在製工單；等主管下一步）
+
+## 上線剩餘（老闆帳號端，非 repo／非分支）
+- ① Cloudflare 綁 custom domain（apex+www）＋www→apex 301＋SSL Full(strict)
+- ② Google Search Console DNS TXT 驗證＋提交 sitemap
+- ③ Amazon Associates ID 核准（才能把 5 支工具導購區純文字接成聯盟連結）
+- ✅ AdSense pub-ID 驗證碼＋ads.txt（REQ-010 已完成，待 Google 審查爬取）
 
 ## 已結案（近期）
+- **REQ-010（埋 AdSense 驗證碼＋ads.txt）**：✅ **QA 通過，已上報主管**。橋梁獨立驗：改動最小（BaseLayout+2、ads.txt+1）、`dist/ads.txt` 逐字＋換行、12/12 頁 head 含 `ca-pub-4147941357177914`（async＋在 head）、72 綠、CF beacon 未動。站台可供 Google AdSense 審查爬取。`outbox/REQ-010-report.md`。
 - **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：✅ **QA 通過，已上報主管**（`outbox/REQ-009-report.md` 頂部含橋梁 QA 簽核）。
   - 橋梁獨立驗：`npm test` 72（+15）／`build` 12 頁 0 錯／dist sitemap 11 URL 全 `.com`＋收錄新頁、`/404` 僅 `dist/404.html`；`galleryWall.ts` 新檔、既有四引擎零改。
   - **引擎**：15 測試真實幾何斷言（手算抽驗吻合）；**獨立突變** `yNail=topIn−dropIn`→`+` 得 5 抓紅、還原 15 綠（測試確綁公式）。

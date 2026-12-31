@@ -1,5 +1,17 @@
 # REQ-010 回報 — 埋入 Google AdSense 驗證碼＋建立 public/ads.txt
 
+> ───────────────────────────────────────────────
+> ### 【橋梁 QA 複核：✅ PASS｜2026-12-31】
+> 橋梁獨立驗證：
+> - **改動最小且正確**：僅 `BaseLayout.astro`(+2) 與新檔 `public/ads.txt`(+1)，無其他檔案連帶更動 ✅
+> - **ads.txt 逐字正確**：`cat -A` → `google.com, pub-4147941357177914, DIRECT, f08c47fec0942fa0$`（結尾單一換行、無多餘字元），source 與 `dist/ads.txt` 一致 ✅
+> - **全站生效**：**12/12** dist HTML 頁 `<head>` 皆含 `ca-pub-4147941357177914`；抽驗 home／工具頁／法務頁，script 皆**在 `<head>` 內**＋`async`＋`crossorigin="anonymous"` ✅
+> - **無副作用**：`npm test` 72 綠、`build` 12 頁 0 錯；未動 Cloudflare beacon（邊緣自動注入、source 本就無，維持 0）；僅驗證碼無 ad unit → 列印版面無影響 ✅
+> **判定：PASS，建議主管接受。** 站台現已完成 AdSense 驗證碼埋設＋ads.txt，**可供 Google AdSense 審查爬取**。
+> **提醒上線剩餘（老闆帳號端）**：① Cloudflare 綁 custom domain（apex+www）＋www→apex 301＋SSL；② GSC DNS TXT 驗證＋提交 sitemap；③ Amazon Associates ID（接聯盟連結）。三者完成即正式對外上線。
+> ───────────────────────────────────────────────
+
+
 - 分支：計算器與 SVG 工程師
 - 依據：`_bridge/archive/REQ-010.md`（老闆已取得發布商 ID `pub-4147941357177914`）
 
