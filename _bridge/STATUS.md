@@ -11,8 +11,11 @@
 | REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（主管確認）；QA 通過＋live 實渲全 PASS | outbox/REQ-005-report.md | 2026-12-31 |
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | 🔧 派工中（文案/設定/JSON-LD，不碰引擎、不重複埋 analytics） | outbox/REQ-007-report.md（待建） | 2026-12-31 |
+| REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | 🔧 派工中（純分析報告；三情境＋算式；與 REQ-007 並行） | outbox/REQ-008-report.md（待建） | 2026-12-31 |
 
 ## 進行中
+- **REQ-008（流量/收益/風險分析報告）**：🔧 已 dispatch SEO 專員（純分析，與 REQ-007 並行、不衝突）。要求三情境（保守/基準/樂觀）＋每個數字附假設與算式、風險附具體解法。待 DONE → 橋梁複核（抽驗算式與假設合理性，試算類用 Sonnet+／自己算）→ 上報主管。
+
 - **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：🔧 已 dispatch 工程師。主管裁示：apex `https://tapemarkdiy.com`、先 4 支工具送審、Cloudflare 邊緣已自動埋 Analytics（**不重複埋 beacon**）。範圍＝P0 網域/sitemap、P1 title/desc/四向內鏈、P1/P2 Affiliate Disclosure/privacy/麵包屑+BreadcrumbList/FAQ 一致——**只改文案設定，不碰計算引擎**。要求標 DONE 前自驗（npm test 57＋build 0＋實開 dist/sitemap 確認 .com 無 /404）。待 DONE → QA 關卡複核（含 memory 守門）→ 上報主管。
 
 - **REQ-006（上線前 SEO／AdSense 體檢）**：✅ **完成結案**（`outbox/REQ-006-report.md`，含橋梁 QA 複核）。主管已就 2 決策拍板（apex＋先 4 支送審），切 REQ-007 施工。
