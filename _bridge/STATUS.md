@@ -11,12 +11,12 @@
 | REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（主管確認）；QA 通過＋live 實渲全 PASS | outbox/REQ-005-report.md | 2026-12-31 |
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：57 綠／build 0／dist sitemap 全 .com 無 /404／pages.dev 殘留 0／beacon 0／引擎未動） | outbox/REQ-007-report.md | 2026-12-31 |
-| REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | 🔎 複核中（SEO 已交 report＋DONE；三情境＋算式；Opus 親算未用 Haiku） | outbox/REQ-008-report.md | 2026-12-31 |
+| REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **QA 通過，已上報主管**（橋梁逐格重算算式全對；務實不誇大；提醒 Mediavine/RPM 外部常數待官方確認） | outbox/REQ-008-report.md | 2026-12-31 |
 
 ## 進行中
-- **REQ-008（流量/收益/風險分析報告）**：🔎 **SEO 已交付**（`outbox/REQ-008-report.md`＋`inbox/REQ-008-DONE.md`），待橋梁複核→上報主管。
-  - 交付重點：三情境×M3/6/12 流量與收益全附算式；AdSense RPM $5–12、Amazon 3%、PV/session 1.5、Amazon 轉換 3.5%。基準 M12 ≈$83/月，跨 5k sessions 升 Journey 後 ≈$205/月。
-  - **三項查證修正（複核可抽驗）**：①Amazon Home Improvement/Tools 佣金 **3%**（非部落格謠傳 8%）；②**Journey 門檻已下修為 5,000 sessions/月＋網域≥4月**（工單假設 10k 已過時，對我方有利）；③純 AdSense DIY RPM 實測約 $5–10（原估偏高已下修）。
+- **REQ-008（流量/收益/風險分析報告）**：✅ **QA 通過，已上報主管**（`outbox/REQ-008-report.md` 頂部含橋梁 QA 簽核）。
+  - 橋梁逐格重算：流量 B.3（9 格）／AdSense C.1／Amazon C.2／合計 C.3／Journey 第二曲線算式**全對**；三情境保守<基準<樂觀一致；基準 M12 5,820 sessions≥Journey 5k 自洽。務實不誇大（Year1 基準 ~$83/月），Opus 親算未用 Haiku。
+  - ⚠ 提醒主管：外部常數（Mediavine 5k 門檻、RPM $5–10）為引用值、本機無法連線實證；收益第二曲線整條押在此門檻，承諾 Journey 時程前建議先上官方現頁確認。
   - 建議：30 天先 Pinterest 導流（非衝工具數）、Amazon 約 M2–3 再申請（對齊 180 天 3 單）、北極星＝5k sessions。
   - SEO 親算（Opus），未用 Haiku 子 agent；搜尋量/捕獲率為建模估計，待上線後 GSC 回填校正（報告已聲明、假設可替換重算）。
 
