@@ -36,3 +36,13 @@
 ## 本輪方法說明（透明交代）
 - 像素級實際渲染（列印兩態、標籤遮罩、空隙消失）由**工程師 headless PDF 自驗**（連續第 2 版主動自驗，已改掉前三版 overclaim）；橋梁本輪以**原始碼逐條核實 + 硬指標 + 突變複驗**獨立確認，因老闆記憶體守門規則未自行開瀏覽器伺服器重渲染。
 - 若需橋梁補一輪 live 瀏覽器實渲，待 RAM 充裕（≥2.5GB）可再跑，非阻斷結案。
+
+## 補充：live 瀏覽器實渲（2026-12-31，RAM 4.86GB 下補做）
+單一 http-server 服 dist＋單一瀏覽器分頁，實際渲染確認（全部 PASS，無新問題）：
+- **B1 空隙**：`.ch-live-region` 空時 computed `margin-bottom:-16px`、`offsetHeight:0`、role=status 常駐（非 display:none）→ 空隙消失且 P7 不破。✅
+- **B2 去重**：CC 18"（超尺寸）時全頁只有 **1** 個 leaf 節點含「Too big / larger than one sheet」，live region 不重複播報。✅
+- **B3c 公制**：切 Metric → bore KPI `4.8 mm`；切 US → `3/16"`。✅
+- **B4 標籤遮罩**：門版模板 SVG 有「Align to door corner」＋白底 rect；抽屜模板有「Align to drawer centerline」「Align to bottom edge」＋白底 rect（whiteRects 3~4）。✅
+- **B4 RWD 375px**：座標表 cell font 11.84px(=0.74rem)、padding 0.4/0.35rem、**水平 overflow 0**（Hole 欄不擠）。✅
+- 列印專屬（B3a 頁首兩欄、1" 校準方塊）分頁不易實印，仍以原始碼＋工程師 headless PDF 為準。
+實渲後已停伺服器、關分頁，RAM 回 4.95GB。
