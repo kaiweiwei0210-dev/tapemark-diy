@@ -10,19 +10,16 @@
 | REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
 | REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（主管確認）；QA 通過＋live 實渲全 PASS | outbox/REQ-005-report.md | 2026-12-31 |
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
-| REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：57 綠／build 0／dist sitemap 全 .com 無 /404／pages.dev 殘留 0／beacon 0／引擎未動） | outbox/REQ-007-report.md | 2026-12-31 |
-| REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **QA 通過，已上報主管**（橋梁逐格重算算式全對；務實不誇大；提醒 Mediavine/RPM 外部常數待官方確認） | outbox/REQ-008-report.md | 2026-12-31 |
+| REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；QA 通過（sitemap 全 .com 無 /404、引擎未動、beacon 0） | outbox/REQ-007-report.md | 2026-12-31 |
+| REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
+| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | 🔧 派工中（引擎+測試+頁面+SVG+SEO/合規+5×4 互連；依 spec B 案） | outbox/REQ-009-report.md（待建） | 2026-12-31 |
 
 ## 進行中
-- **REQ-008（流量/收益/風險分析報告）**：✅ **QA 通過，已上報主管**（`outbox/REQ-008-report.md` 頂部含橋梁 QA 簽核）。
-  - 橋梁逐格重算：流量 B.3（9 格）／AdSense C.1／Amazon C.2／合計 C.3／Journey 第二曲線算式**全對**；三情境保守<基準<樂觀一致；基準 M12 5,820 sessions≥Journey 5k 自洽。務實不誇大（Year1 基準 ~$83/月），Opus 親算未用 Haiku。
-  - ⚠ 提醒主管：外部常數（Mediavine 5k 門檻、RPM $5–10）為引用值、本機無法連線實證；收益第二曲線整條押在此門檻，承諾 Journey 時程前建議先上官方現頁確認。
-  - 建議：30 天先 Pinterest 導流（非衝工具數）、Amazon 約 M2–3 再申請（對齊 180 天 3 單）、北極星＝5k sessions。
-  - SEO 親算（Opus），未用 Haiku 子 agent；搜尋量/捕獲率為建模估計，待上線後 GSC 回填校正（報告已聲明、假設可替換重算）。
+- **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：🔧 **已 dispatch 工程師**（完整單 `archive/REQ-009.md`，依 `docs/specs/Tool4_Spec_Research_Cabinet-vs-GalleryWall.md` B 案）。四塊：①引擎 `galleryWall.ts`＋Vitest（Grid/Salon/Linear 佈局、相框座標＋釘孔含 drop 扣減、US 1/16"＋mm 雙制、防呆）②工具頁＋即時 SVG 藍圖＋列印（暖米紙設計、SEO/合規依 REQ-006/007、BreadcrumbList/SoftwareApplication/FAQPage JSON-LD、Affiliate Disclosure）③全站入口（index＋nav＋4 工具頁補鏈＝5×4 互連）④自驗 npm test/build/dist sitemap 收錄。待 DONE → 橋梁 QA 關卡（記憶體守門、程式型比照 REQ-005：test/build/突變/5 紅線/SEO 抽驗）→ 上報主管。
 
-- **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：✅ **QA 通過，已上報主管**（`outbox/REQ-007-report.md` 頂部含橋梁 QA 簽核）。
-  - 橋梁獨立複核：`npm test` 57／`build` 0 錯／`dist/sitemap-0.xml` 全 `https://tapemarkdiy.com` 且 `/404`=0；`dist` 內 `pages.dev`=0、`cloudflareinsights` beacon=0；`cabinetHardware.ts` 不在變更清單（引擎零改）；config/robots/BaseLayout/title/互連/BreadcrumbList(9)/Affiliate Disclosure/privacy 皆核實。全 P0+P1+P2 落地。
-  - ⚠ **仍待非 repo 端（老闆/帳號側）**：Cloudflare 綁 custom domain＋www→apex 301＋SSL、GSC DNS TXT 驗證＋提交 sitemap、Amazon Associates ID（接聯盟連結）、AdSense pub-ID 核准後補 ads.txt。已在報告列給主管轉老闆。
+## 已結案（近期）
+- **REQ-008（流量/收益/風險分析報告）**：✅ **已驗收結案**（老闆拍板）。橋梁逐格重算算式全對、務實不誇大；已提醒外部常數（Mediavine 5k/RPM）待官方確認、上線後以 GSC 回填重算。`outbox/REQ-008-report.md`。
+- **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：✅ **已驗收結案**（老闆拍板）。QA：sitemap 全 `.com` 無 /404、引擎未動、beacon 0、全 P0+P1+P2 落地。**非 repo 端待老闆開通**：CF custom domain＋301、GSC DNS 驗證、Amazon Associates ID、AdSense pub-ID/ads.txt。`outbox/REQ-007-report.md`。
 
 - **REQ-006（上線前 SEO／AdSense 體檢）**：✅ **完成結案**（`outbox/REQ-006-report.md`，含橋梁 QA 複核）。主管已就 2 決策拍板（apex＋先 4 支送審），切 REQ-007 施工。
   - 橋梁複核（報告型，抽查關鍵事實對 repo，全屬實）：P0 site/robots 指向 pages.dev、BaseLayout 無 analytics/GSC ✅；P1 cabinet title 68 字、查無 Affiliate Disclosure、cabinet 為互連孤兒 ✅；5 法務頁齊備 ✅。報告紮實、未改程式碼。
