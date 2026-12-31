@@ -1,5 +1,16 @@
 # REQ-006 回報 — 全站上線前 SEO／AdSense 合規與變現體檢
 
+> ───────────────────────────────────────────────
+> ### 【橋梁 QA 複核：✅ PASS｜2026-12-31】
+> 複核方式：對 repo 抽查報告關鍵事實，**全部屬實**——
+> - P0-1 `astro.config.mjs:5` `site='https://tapemark-diy.pages.dev'` ✅｜P0-2 `robots.txt` Sitemap 指向 pages.dev ✅｜P0-3 `BaseLayout.astro` 無任何 analytics/GSC 埋碼 ✅
+> - P1 cabinet `pageTitle` 實測 **68 字元** ✅｜全站 grep **查無 Affiliate Disclosure** ✅｜cabinet 為內文互連孤兒（3 支工具皆「Explore our other wall planners」未連 cabinet）✅
+> - 5 法務頁（about/contact/privacy/terms/disclaimer）齊備 ✅｜`BaseLayout.astro:12` fallback=`tapemark-preview.pages.dev`（第三個網域值）✅
+> 報告紮實、P0/P1/P2 分級清楚、範圍正確（未改任何程式碼）。**建議主管接受本體檢**；P0+P1 皆文案/設定層級，可「一次 deploy」收掉。
+> **待主管／老闆裁示 2 點**（SEO 專員與橋梁皆無法代決）：① 正式網域 **apex `tapemarkdiy.com`** vs **`www`**；② AdSense **先以現有 4 支工具送審**（深度足夠，建議）vs 補第 5 支工具再送。裁示後即可拆工單派工程師。
+> ───────────────────────────────────────────────
+
+
 - 分支：SEO 成長與變現營運專員
 - 對象：首頁 + 4 支工具頁 + 5 法務信任頁（about/contact/privacy/terms/disclaimer）＋ 404
 - 性質：**體檢＋規劃報告，未改動任何程式碼**（依工單要求，待主管／老闆確認清單後再派工程師）
