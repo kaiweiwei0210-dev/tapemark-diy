@@ -8,10 +8,14 @@
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
 | REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發＋驗收 | 計算器工程師 → UI/UX 設計師 | ✅ 完成（5 紅線 PASS）；⚠ 後續 QA 發現深層問題，併入 REQ-004 修 | outbox/REQ-003-FINAL-report.md | 2026-12-30 |
 | REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
-| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管驗收**（57 綠／build 0 錯／4 突變全抓紅／D-polish 四項原始碼核實） | outbox/REQ-005-report.md | 2026-12-31 |
+| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（主管確認）；QA 通過＋live 實渲全 PASS | outbox/REQ-005-report.md | 2026-12-31 |
+| REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | 🔧 派工中（已 dispatch，體檢報告單，不改程式碼） | outbox/REQ-006-report.md（待建） | 2026-12-31 |
 
 ## 進行中
-- **REQ-005（Tool #4 收尾）**：✅ **QA 關卡通過，已上報主管驗收**（`outbox/REQ-005-report.md`，findings `qa/REQ-005-QA-FINDINGS.md`）。
+- **REQ-006（上線前 SEO／AdSense 體檢）**：🔧 已 dispatch SEO 專員（體檢＋規劃報告，**不改程式碼**）。對象＝首頁＋4 工具頁＋5 法務頁；交付 `outbox/REQ-006-report.md`（P0/P1/P2＋Meta/內鏈/AdSense 合規/`.com` 切換清單）。完工走 `inbox/REQ-006-DONE.md`。待 DONE → 橋梁複核（報告型，審完整性/正確性）→ 上報主管。
+  - 背景：老闆確定買正式 `.com` 網域，進入 GSC 收錄＋Cloudflare Analytics＋AdSense/Amazon 變現階段。
+
+- **REQ-005（Tool #4 收尾）**：✅ **已驗收結案**（主管確認）。QA 關卡通過＋live 瀏覽器實渲全 PASS（`outbox/REQ-005-report.md`，findings `qa/REQ-005-QA-FINDINGS.md`）。
   - 橋梁複核：親跑 57 綠／build 11 頁 0 錯；**親自重跑 4 突變全抓紅**（回歸網真實）；D-polish 四項逐條對原始碼核實（B1 負 margin+`:has()` 不破 P7、B2 去重、B3a 右欄 44%、B3b 引擎僅改 bullet 文字、B3c 公制 mm、B4 白底遮罩+RWD）；引擎 diff 未動幾何。
   - 本輪因老闆記憶體守門規則，像素級實渲染採工程師 headless PDF 自驗＋橋梁原始碼核實，未自開瀏覽器伺服器；待 RAM 充裕可補 live 實渲（非阻斷）。
   - 殘留低度項（QA3 D-list 其餘）建議另開 low-polish 單，待主管裁示。
