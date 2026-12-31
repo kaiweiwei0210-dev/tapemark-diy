@@ -10,13 +10,15 @@
 | REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
 | REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（主管確認）；QA 通過＋live 實渲全 PASS | outbox/REQ-005-report.md | 2026-12-31 |
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
-| REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 關卡複核（57 綠／build 0 錯／dist sitemap 全 .com 無 /404、無 pages.dev 殘留、beacon=0） | outbox/REQ-007-report.md | 2026-12-31 |
+| REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：57 綠／build 0／dist sitemap 全 .com 無 /404／pages.dev 殘留 0／beacon 0／引擎未動） | outbox/REQ-007-report.md | 2026-12-31 |
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | 🔧 派工中（純分析報告；三情境＋算式；與 REQ-007 並行） | outbox/REQ-008-report.md（待建） | 2026-12-31 |
 
 ## 進行中
 - **REQ-008（流量/收益/風險分析報告）**：🔧 已 dispatch SEO 專員（純分析，與 REQ-007 並行、不衝突）。要求三情境（保守/基準/樂觀）＋每個數字附假設與算式、風險附具體解法。待 DONE → 橋梁複核（抽驗算式與假設合理性，試算類用 Sonnet+／自己算）→ 上報主管。
 
-- **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：✅ **工程師完成**（`outbox/REQ-007-report.md`＋`inbox/REQ-007-DONE.md`，13 檔）。全 P0+P1+P2 落實：網域/sitemap 切 apex＋排除 /404、cabinet/wood-slat title/desc 收斂、四支工具互連 4×3 全滿、Affiliate Disclosure（disclaimer＋4 工具頁 5 處）、privacy 明寫 cookieless Cloudflare Web Analytics＋affiliate、about/privacy/disclaimer 補麵包屑＋9 頁 BreadcrumbList JSON-LD、FAQ 一致性複驗（cabinet Q2 引號已對齊）。**未碰引擎、未重複埋 beacon**。自驗：57 綠／build 11 頁 0 錯／實開 `dist/sitemap-0.xml` 10 URL 全 `.com` 無 /404／全 dist 無 pages.dev／beacon=0。待 QA 關卡複核（建議抽查 dist sitemap/canonical/JSON-LD/揭露/FAQ）→ 上報主管。
+- **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：✅ **QA 通過，已上報主管**（`outbox/REQ-007-report.md` 頂部含橋梁 QA 簽核）。
+  - 橋梁獨立複核：`npm test` 57／`build` 0 錯／`dist/sitemap-0.xml` 全 `https://tapemarkdiy.com` 且 `/404`=0；`dist` 內 `pages.dev`=0、`cloudflareinsights` beacon=0；`cabinetHardware.ts` 不在變更清單（引擎零改）；config/robots/BaseLayout/title/互連/BreadcrumbList(9)/Affiliate Disclosure/privacy 皆核實。全 P0+P1+P2 落地。
+  - ⚠ **仍待非 repo 端（老闆/帳號側）**：Cloudflare 綁 custom domain＋www→apex 301＋SSL、GSC DNS TXT 驗證＋提交 sitemap、Amazon Associates ID（接聯盟連結）、AdSense pub-ID 核准後補 ads.txt。已在報告列給主管轉老闆。
 
 - **REQ-006（上線前 SEO／AdSense 體檢）**：✅ **完成結案**（`outbox/REQ-006-report.md`，含橋梁 QA 複核）。主管已就 2 決策拍板（apex＋先 4 支送審），切 REQ-007 施工。
   - 橋梁複核（報告型，抽查關鍵事實對 repo，全屬實）：P0 site/robots 指向 pages.dev、BaseLayout 無 analytics/GSC ✅；P1 cabinet title 68 字、查無 Affiliate Disclosure、cabinet 為互連孤兒 ✅；5 法務頁齊備 ✅。報告紮實、未改程式碼。

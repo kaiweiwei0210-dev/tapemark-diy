@@ -1,5 +1,16 @@
 # REQ-007 回報 — 正式上線切換 tapemarkdiy.com ＋ SEO／AdSense 合規修正
 
+> ───────────────────────────────────────────────
+> ### 【橋梁 QA 關卡複核：✅ PASS｜2026-12-31】
+> 橋梁親自獨立驗證（非採信工程師自驗）：
+> - **驗收標準全達**：`npm test` **57/57**、`npm run build` **11 頁 0 錯**；**`dist/sitemap-0.xml` 網域全 `https://tapemarkdiy.com`、`/404` 計數 0** ✅
+> - **鐵則遵守**：`cabinetHardware.ts` 未在變更清單（引擎零改動）✅；`dist` 內 `pages.dev` 殘留 **0**、`cloudflareinsights` beacon **0**（無重複埋 analytics）✅
+> - **逐項落地**：config `site`+`filter(/404)`、robots Sitemap、BaseLayout fallback+`lang="en-US"`、cabinet title **56 字**、board-batten→cabinet 互連補上、9 頁 BreadcrumbList JSON-LD、disclaimer Affiliate Disclosure、privacy cookieless Cloudflare 說明 — 皆原始碼/建置產物核實無誤 ✅
+> **判定：PASS，建議主管接受。** 工具站本體已可切正式網域上線。
+> **⚠ 仍待非 repo 端（老闆/帳號側，非工程師可做）**：① Cloudflare 綁 custom domain（apex+www）＋www→apex 301、SSL Full(strict)；② GSC Domain property DNS TXT 驗證＋提交 sitemap；③ Amazon Associates ID（才能把導購區純文字接成聯盟連結）；④ AdSense pub-ID 核准後補 `public/ads.txt`。建議主管把這 4 項整理給老闆逐一開通。
+> ───────────────────────────────────────────────
+
+
 - 分支：計算器與 SVG 工程師
 - 性質：**文案／設定／JSON-LD／互連修正**；依 `outbox/REQ-006-report.md` 體檢清單一次收掉 P0+P1+P2
 - 基準版本：`47013a9`（REQ-006 結案；派工 REQ-007）
