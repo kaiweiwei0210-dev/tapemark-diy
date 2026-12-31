@@ -8,10 +8,14 @@
 | REQ-002 | 彙整各分支未讀產出與待回覆提問 | （橋梁自處理） | ✅ 完成 | outbox/REQ-002-report.md | 2026-12-30 |
 | REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發＋驗收 | 計算器工程師 → UI/UX 設計師 | ✅ 完成（5 紅線 PASS）；⚠ 後續 QA 發現深層問題，併入 REQ-004 修 | outbox/REQ-003-FINAL-report.md | 2026-12-30 |
 | REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
-| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 關卡複核（57 綠／build 0 錯／自驗 PDF＋突變） | outbox/REQ-005-report.md | 2026-12-30 |
+| REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管驗收**（57 綠／build 0 錯／4 突變全抓紅／D-polish 四項原始碼核實） | outbox/REQ-005-report.md | 2026-12-31 |
 
 ## 進行中
-- **REQ-005（Tool #4 收尾）**：✅ 工程師已完成並 push（`outbox/REQ-005-report.md`）。3 回歸測試斷言補齊（5 條 it，4 突變皆抓紅）＋D-polish 四項（B1 負 margin 不破 P7、B2 去重＋措辭、B3 頁首/紅帶續行/公制 bore KPI、B4 SVG 標籤遮罩＋RWD）。工程師自驗 headless PDF 實印（可印＋超尺寸）＋突變複驗，57 綠／build 0 錯。**→ 待開 QA 關卡複核 → 過了上報主管。**
+- **REQ-005（Tool #4 收尾）**：✅ **QA 關卡通過，已上報主管驗收**（`outbox/REQ-005-report.md`，findings `qa/REQ-005-QA-FINDINGS.md`）。
+  - 橋梁複核：親跑 57 綠／build 11 頁 0 錯；**親自重跑 4 突變全抓紅**（回歸網真實）；D-polish 四項逐條對原始碼核實（B1 負 margin+`:has()` 不破 P7、B2 去重、B3a 右欄 44%、B3b 引擎僅改 bullet 文字、B3c 公制 mm、B4 白底遮罩+RWD）；引擎 diff 未動幾何。
+  - 本輪因老闆記憶體守門規則，像素級實渲染採工程師 headless PDF 自驗＋橋梁原始碼核實，未自開瀏覽器伺服器；待 RAM 充裕可補 live 實渲（非阻斷）。
+  - 殘留低度項（QA3 D-list 其餘）建議另開 low-polish 單，待主管裁示。
+  - ⚠ **流程事故已修**：工程師 12/30 21:31 完工，信號寫 outbox+STATUS 未落 inbox，舊監看只盯 inbox → 整晚沒喚醒橋梁、QA 延誤。監看已升 **v3**（觸發改為「非 bridge: 的新 commit」、基準線=上一個 bridge commit，監看關閉期間完工也補抓）。
   - ✅ **tiling 取向已裁示**（老闆拍板，`outbox/REQ-004-QA2-ASK.md` 收尾）：採 **(A) 座標為主**，超尺寸隱藏 1:1 模板、顯座標表＋提示；tiling 跨頁拼接未來另案。
   - ✅ **REQ-004 已驗收結案**（老闆同意）；第 4 版（91c8841）功能正確、1:1 列印忠實、嚴重警示與模板同頁、誠實 fit 判定皆達標。
 
