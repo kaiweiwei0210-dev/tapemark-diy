@@ -9,10 +9,13 @@
 | REQ-003 | Tool #4（A 案 櫥櫃鑽孔模板）開發＋驗收 | 計算器工程師 → UI/UX 設計師 | ✅ 完成（5 紅線 PASS）；⚠ 後續 QA 發現深層問題，併入 REQ-004 修 | outbox/REQ-003-FINAL-report.md | 2026-12-30 |
 | REQ-004 | Tool #4 收尾優化＋QA 退件修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；殘留 polish＋3 測試斷言切出 REQ-005 | outbox/REQ-004-report.md | 2026-12-30 |
 | REQ-005 | Tool #4 收尾 D-polish＋3 回歸測試斷言 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（主管確認）；QA 通過＋live 實渲全 PASS | outbox/REQ-005-report.md | 2026-12-31 |
-| REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **QA 通過，已上報主管**（P0×3/P1×4/P2×7；待裁示 apex/www、4/5 支送審） | outbox/REQ-006-report.md | 2026-12-31 |
+| REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
+| REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | 🔧 派工中（文案/設定/JSON-LD，不碰引擎、不重複埋 analytics） | outbox/REQ-007-report.md（待建） | 2026-12-31 |
 
 ## 進行中
-- **REQ-006（上線前 SEO／AdSense 體檢）**：✅ **QA 通過，已上報主管**（`outbox/REQ-006-report.md`，頂部含橋梁 QA 複核）。
+- **REQ-007（上線切 tapemarkdiy.com＋SEO/AdSense 修正）**：🔧 已 dispatch 工程師。主管裁示：apex `https://tapemarkdiy.com`、先 4 支工具送審、Cloudflare 邊緣已自動埋 Analytics（**不重複埋 beacon**）。範圍＝P0 網域/sitemap、P1 title/desc/四向內鏈、P1/P2 Affiliate Disclosure/privacy/麵包屑+BreadcrumbList/FAQ 一致——**只改文案設定，不碰計算引擎**。要求標 DONE 前自驗（npm test 57＋build 0＋實開 dist/sitemap 確認 .com 無 /404）。待 DONE → QA 關卡複核（含 memory 守門）→ 上報主管。
+
+- **REQ-006（上線前 SEO／AdSense 體檢）**：✅ **完成結案**（`outbox/REQ-006-report.md`，含橋梁 QA 複核）。主管已就 2 決策拍板（apex＋先 4 支送審），切 REQ-007 施工。
   - 橋梁複核（報告型，抽查關鍵事實對 repo，全屬實）：P0 site/robots 指向 pages.dev、BaseLayout 無 analytics/GSC ✅；P1 cabinet title 68 字、查無 Affiliate Disclosure、cabinet 為互連孤兒 ✅；5 法務頁齊備 ✅。報告紮實、未改程式碼。
   - ⚠ **待主管/老闆裁示 2 點**（橋梁/SEO 無法代決）：① 正式網域 apex `tapemarkdiy.com` vs www；② AdSense 先 4 支送審 vs 補第 5 支。裁示後拆工單派工程師「一次 deploy 收 P0+P1」。
   - 背景：老闆確定買正式 `.com` 網域，進入 GSC 收錄＋Cloudflare Analytics＋AdSense/Amazon 變現階段。
