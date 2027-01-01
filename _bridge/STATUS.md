@@ -15,10 +15,10 @@
 | REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
 | REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
 | REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ 工程師完成並推送（96f5ac6＋5ac000d，meta 已 live 可認領）；**待 QA**（因共用樹現有 REQ-012 未提交改動，QA 排在 REQ-012 完工後於乾淨樹一併做） | outbox/REQ-011-report.md | 2027-01-01 |
-| REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | 🔧 派工中（astro.config inlineStylesheets、index 5 卡均衡＋按鈕、5 工具頁字級統一抽 global.css） | outbox/REQ-012-report.md（待建） | 2027-01-01 |
+| REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 複核（72 綠／12 頁 0 錯／dist 外部 css=0／kpi-val 統一 1.15rem／5 工具頁 live computed fontSize 全同／首頁 3+2 置中無孤單＋按鈕不折行／375px 0 溢出／REQ-011 meta 保留） | outbox/REQ-012-report.md | 2027-01-01 |
 
 ## 進行中
-- **REQ-012（防快取＋5 卡排版＋字體統一）**：🔧 工程師施工中（`inbox/REQ-012.md`）。①`astro.config.mjs` 加 `build:{inlineStylesheets:'always'}`（CSS 全內嵌根治部署快取跑版）②`index.astro` 5 卡均衡排列（末排置中等寬/無孤單）＋修 Picture Frame 按鈕箭頭折行③5 工具頁 h1/lead/h2/h3/內文/KPI 字級統一抽進 global.css。保留 REQ-011 Pinterest meta。工作區已見 astro.config＋index.astro 未提交改動。
+- （REQ-011、REQ-012 工程師皆完成並推送，待橋梁 QA 於乾淨樹一併複核）
 
 ## ⚠ 監看事故（2027-01-01，已修）
 - **現象**：REQ-011、REQ-012 兩張單一度卡在 inbox 未被即時處理。

@@ -108,7 +108,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>8ft, 10ft, 12ft &amp; 16ft (or 2.4m–4.8m) stock comparison with kerf</li>
         </ul>
         <a href="/tools/board-and-batten-calculator/" class="btn btn-primary" style="margin-top:auto;">
-          Open Board &amp; Batten →
+          Open Board &amp; Batten&nbsp;→
         </a>
       </article>
 
@@ -124,7 +124,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>Smart tall-wall strip nesting, screw count &amp; adhesive tubes</li>
         </ul>
         <a href="/tools/wood-slat-wall-calculator/" class="btn btn-accent" style="margin-top:auto;">
-          Open Wood Slat Wall →
+          Open Wood Slat Wall&nbsp;→
         </a>
       </article>
 
@@ -140,7 +140,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>Exact 45° miter cut list + 8ft–16ft molding stick optimization</li>
         </ul>
         <a href="/tools/picture-frame-molding-calculator/" class="btn btn-primary" style="margin-top:auto;">
-          Open Picture Frame Molding →
+          Open Picture Frame Molding&nbsp;→
         </a>
       </article>
 
@@ -156,7 +156,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>Inch (1/16&Prime;) + mm dual marks — never equates 3&Prime; with 96 mm</li>
         </ul>
         <a href="/tools/cabinet-hardware-drilling-template/" class="btn btn-accent" style="margin-top:auto;">
-          Open Cabinet Hardware →
+          Open Cabinet Hardware&nbsp;→
         </a>
       </article>
 
@@ -172,7 +172,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>57&Prime;–60&Prime; center line, inch (1/16&Prime;) + mm nail coordinates</li>
         </ul>
         <a href="/tools/gallery-wall-layout-calculator/" class="btn btn-primary" style="margin-top:auto;">
-          Open Gallery Wall →
+          Open Gallery Wall&nbsp;→
         </a>
       </article>
     </div>
@@ -277,15 +277,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 0.84rem;
     color: var(--ink-muted);
   }
+  /* 6-column track so 5 cards read as a balanced 3 + centered-2, never a lonely 4+1 last row.
+     Each card spans 2 tracks (= 3 per row); the 4th & 5th shift inward to center the last row. */
   .tools-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(6, 1fr);
     gap: 1.15rem;
   }
   .tool-card {
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
+    grid-column: span 2;
+  }
+  .tool-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .tool-card:nth-child(5) {
+    grid-column: 4 / span 2;
   }
   .status-live {
     display: inline-block;
@@ -338,6 +347,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .hero-grid,
     .tools-grid {
       grid-template-columns: 1fr;
+    }
+    /* Clear the desktop centering spans so every card is a full-width single column. */
+    .tool-card,
+    .tool-card:nth-child(4),
+    .tool-card:nth-child(5) {
+      grid-column: auto;
     }
     .benefits-grid {
       grid-template-columns: 1fr;
