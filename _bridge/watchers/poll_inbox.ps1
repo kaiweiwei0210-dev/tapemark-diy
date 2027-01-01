@@ -52,8 +52,9 @@ while ($true) {
                     Select-Object -ExpandProperty Name)
     $stamp = (Get-Date -Format 'o')
     $inboxLine = if ($inboxFiles.Count -gt 0) { ($inboxFiles -join ', ') } else { '(none; 完工信號在 commit/outbox/STATUS，非 inbox 檔)' }
-    # durable sentinel：橋梁任何一輪都能靠這個檔判斷「有未處理的喚醒」，不必依賴通知層是否顯示 exit code。
-    # 橋梁處理完該喚醒後，會刪掉此檔再重啟本腳本。
+    # durable sentinel file: bridge can detect an unhandled wake from this file alone,
+    # without relying on whether the notification layer shows the exit code.
+    # bridge deletes this file after handling the wake, then relaunches this script.
     $flag = Join-Path $repo '_bridge\WAKE.flag'
     $flagBody = @("WAKE @ $stamp", "NEW_COMMITS:") + ($wake | ForEach-Object { "  - $_" }) + @("INBOX_FILES: $inboxLine")
     Set-Content -Path $flag -Value $flagBody -Encoding UTF8
@@ -61,7 +62,7 @@ while ($true) {
     Write-Output ("NEW_COMMITS:")
     foreach ($w in $wake) { Write-Output ("  - " + $w) }
     Write-Output ("INBOX_FILES: " + $inboxLine)
-    Write-Output ("SENTINEL: wrote _bridge\WAKE.flag — 橋梁處理完請刪除再重啟監看")
+    Write-Output ("SENTINEL: wrote _bridge\WAKE.flag (bridge: handle, delete flag, then relaunch watcher)")
     break
   }
 

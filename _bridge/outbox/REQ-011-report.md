@@ -1,3 +1,6 @@
+> ### 【橋梁 QA 複核：✅ PASS｜2027-01-01】
+> 獨立驗證：12/12 dist 頁 `<head>` 均含 `963aecf79496601996ecaf7b2ac17ae6`（抽驗首頁／工具頁／法務頁確在 head 內）；`npm test` 72 綠、`npm run build` 12 頁 0 錯；計算引擎 `src/lib/*.ts` 未動；meta 已推送 live 至 origin（CF 部署），老闆可於 Pinterest 商業帳號完成 tapemarkdiy.com 認領。→ 已上報主管驗收。
+
 # REQ-011 回報 — 埋入 Pinterest 網站認領驗證碼（p:domain_verify）
 
 - 分支：計算器與 SVG 工程師

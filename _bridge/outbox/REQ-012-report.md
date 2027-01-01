@@ -1,3 +1,6 @@
+> ### 【橋梁 QA 複核：✅ PASS｜2027-01-01】
+> 獨立 live 實測（localhost preview，1440 與 375）：① CSS 內嵌——dist 外部 stylesheet link=0、無 `/_astro/*.css`、dist 無殘留 .css，部署快取跑版根治；② 首頁桌機 5 卡 3+2 置中等寬（左右 gap 197=197、0 孤單、0 水平溢出），CTA 按鈕 `&nbsp;→` 防箭頭單獨折行；③ 字體統一——5 工具頁 h1(32)／.tool-subtitle(14.72)／.control-card h2(15.36)／.prose h2(20.8)／.prose h3(16.32)／.kpi-val(18.4，統一 1.15rem)／body(16) computed fontSize 全一致，h1 clamp 375=23.2·1440=32 五頁相同；④ 375px 首頁＋5 工具頁 0 水平溢出；⑤ 計算引擎 `src/lib/*.ts` 未動、72 綠、build 12 頁 0 錯。工程師「其餘標題本來就一致」之宣稱經實測屬實。→ 已上報主管驗收。
+
 # REQ-012 回報 — 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一
 
 - 分支：計算器與 SVG 工程師

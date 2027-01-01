@@ -14,11 +14,11 @@
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
 | REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
 | REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
-| REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ 工程師完成並推送（96f5ac6＋5ac000d，meta 已 live 可認領）；**待 QA**（因共用樹現有 REQ-012 未提交改動，QA 排在 REQ-012 完工後於乾淨樹一併做） | outbox/REQ-011-report.md | 2027-01-01 |
-| REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 複核（72 綠／12 頁 0 錯／dist 外部 css=0／kpi-val 統一 1.15rem／5 工具頁 live computed fontSize 全同／首頁 3+2 置中無孤單＋按鈕不折行／375px 0 溢出／REQ-011 meta 保留） | outbox/REQ-012-report.md | 2027-01-01 |
+| REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：12/12 頁 head 含 963aecf… meta、72 綠、build 12 頁 0 錯、引擎未動；meta 已 live 可供老闆在 Pinterest 認領） | outbox/REQ-011-report.md | 2027-01-01 |
+| REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
 
 ## 進行中
-- （REQ-011、REQ-012 工程師皆完成並推送，待橋梁 QA 於乾淨樹一併複核）
+- 目前無在製工單；REQ-011／REQ-012 皆 QA 通過上報主管，等主管下一步。
 
 ## ⚠ 監看事故（2027-01-01，已修）
 - **現象**：REQ-011、REQ-012 兩張單一度卡在 inbox 未被即時處理。
@@ -30,8 +30,11 @@
 - ② Google Search Console DNS TXT 驗證＋提交 sitemap
 - ③ Amazon Associates ID 核准（才能把 5 支工具導購區純文字接成聯盟連結）
 - ✅ AdSense pub-ID 驗證碼＋ads.txt（REQ-010 已完成，待 Google 審查爬取）
+- ✅ Pinterest p:domain_verify meta（REQ-011 已完成並 live，老闆可在 Pinterest 商業帳號點「認領網域」完成 tapemarkdiy.com 認領）
 
 ## 已結案（近期）
+- **REQ-012（防快取 CSS 內嵌＋首頁 5 卡 3+2＋全站字體統一）**：✅ **QA 通過，已上報主管**。橋梁獨立 live 實測：CSS 全內嵌（dist 外部 stylesheet link=0、無 `/_astro/*.css`、dist 無殘留 .css）根治部署快取跑版；首頁桌機 5 卡 3+2 置中等寬（左右 gap 197=197、0 孤單）、按鈕 `&nbsp;→` 防箭頭折行；5 工具頁 h1/subtitle/控制卡 h2/prose h2/prose h3/kpi-val/body computed fontSize 全一致（kpi 統一 1.15rem）、h1 clamp 兩端一致；375px 6 頁 0 水平溢出；引擎 `src/lib/*.ts` 未動、72 綠、build 12 頁 0 錯。`outbox/REQ-012-report.md`。
+- **REQ-011（埋 Pinterest p:domain_verify）**：✅ **QA 通過，已上報主管**。橋梁獨立驗：12/12 頁 `<head>` 含 `963aecf79496601996ecaf7b2ac17ae6`、72 綠、build 12 頁 0 錯、引擎未動；meta 已推送 live，老闆可認領網域。`outbox/REQ-011-report.md`。
 - **REQ-010（埋 AdSense 驗證碼＋ads.txt）**：✅ **QA 通過，已上報主管**。橋梁獨立驗：改動最小（BaseLayout+2、ads.txt+1）、`dist/ads.txt` 逐字＋換行、12/12 頁 head 含 `ca-pub-4147941357177914`（async＋在 head）、72 綠、CF beacon 未動。站台可供 Google AdSense 審查爬取。`outbox/REQ-010-report.md`。
 - **REQ-009（Tool #5 Gallery Wall 相框牆佈局計算器 開發）**：✅ **QA 通過，已上報主管**（`outbox/REQ-009-report.md` 頂部含橋梁 QA 簽核）。
   - 橋梁獨立驗：`npm test` 72（+15）／`build` 12 頁 0 錯／dist sitemap 11 URL 全 `.com`＋收錄新頁、`/404` 僅 `dist/404.html`；`galleryWall.ts` 新檔、既有四引擎零改。
