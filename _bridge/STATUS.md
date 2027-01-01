@@ -14,11 +14,16 @@
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
 | REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
 | REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
-| REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ 工程師完成，待 QA 複核（72 綠／build 12 頁 0 錯／全 12 頁 head 含 963aecf…＋在 head 內／REQ-010 未破壞） | outbox/REQ-011-report.md | 2027-01-01 |
+| REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ 工程師完成並推送（96f5ac6＋5ac000d，meta 已 live 可認領）；**待 QA**（因共用樹現有 REQ-012 未提交改動，QA 排在 REQ-012 完工後於乾淨樹一併做） | outbox/REQ-011-report.md | 2027-01-01 |
 | REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | 🔧 派工中（astro.config inlineStylesheets、index 5 卡均衡＋按鈕、5 工具頁字級統一抽 global.css） | outbox/REQ-012-report.md（待建） | 2027-01-01 |
 
 ## 進行中
-- **REQ-012（防快取＋5 卡排版＋字體統一）**：🔧 工程師施工中（`inbox/REQ-012.md`）。①`astro.config.mjs` 加 `build:{inlineStylesheets:'always'}`（CSS 全內嵌根治部署快取跑版）②`index.astro` 5 卡均衡排列（末排置中等寬/無孤單）＋修 Picture Frame 按鈕箭頭折行③5 工具頁 h1/lead/h2/h3/內文/KPI 字級統一抽進 global.css。保留 REQ-011 Pinterest meta。
+- **REQ-012（防快取＋5 卡排版＋字體統一）**：🔧 工程師施工中（`inbox/REQ-012.md`）。①`astro.config.mjs` 加 `build:{inlineStylesheets:'always'}`（CSS 全內嵌根治部署快取跑版）②`index.astro` 5 卡均衡排列（末排置中等寬/無孤單）＋修 Picture Frame 按鈕箭頭折行③5 工具頁 h1/lead/h2/h3/內文/KPI 字級統一抽進 global.css。保留 REQ-011 Pinterest meta。工作區已見 astro.config＋index.astro 未提交改動。
+
+## ⚠ 監看事故（2027-01-01，已修）
+- **現象**：REQ-011、REQ-012 兩張單一度卡在 inbox 未被即時處理。
+- **根因**：watcher v3 在 10:43 已正確偵測 REQ-011、印 WAKE、exit(0) 喚醒橋梁——運作正常；但「觸發喚醒的 exit」與「正常結束」在通知層都顯示 completed(exit 0)，橋梁**未開 output 檔**即誤判為「重啟完成、仍在輪詢」，既沒處理也沒重啟 → 自 10:43 起無 watcher 在跑 → REQ-012 跟著漏接。（非程序問題；期間「watcher 一直重生」是誤判，實為橋梁自身查詢指令含 poll_inbox 字串被自家濾器抓到。）
+- **修復**：①watcher 觸發時額外寫 durable sentinel `_bridge/WAKE.flag`（橋梁任何一輪可據此判斷有未處理喚醒）②固化規則：任何 watcher 背景工作結束（completed/failed 皆然）一律先 `git fetch`＋查 inbox＋讀 output/flag 再下結論，處理完立即重啟 ③收斂為單一 watcher。
 
 ## 上線剩餘（老闆帳號端，非 repo／非分支）
 - ① Cloudflare 綁 custom domain（apex+www）＋www→apex 301＋SSL Full(strict)
