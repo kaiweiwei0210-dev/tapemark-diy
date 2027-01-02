@@ -410,6 +410,23 @@ a:hover {
   outline-offset: -1px;
 }
 
+/* Floating Shelf (Tool #6) dynamic shelf-list selects — injected via innerHTML, so styled
+   globally (page-scoped rules never reach innerHTML nodes) per the TapeMark CSS rule. */
+.obs-inputs select {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+}
+.obs-inputs select:focus {
+  outline: 2px solid var(--blueprint);
+  outline-offset: -1px;
+}
+
 .stock-sku-block {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

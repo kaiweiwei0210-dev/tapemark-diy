@@ -1,0 +1,919 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pageTitle = 'Floating Shelf & Stud Layout Calculator';
+const pageDescription =
+  'Free floating shelf calculator: locate 16 or 24 in on-center studs, snap brackets to them, and mark each drill hole a stud screw or a wall anchor.';
+
+// Single source of truth for the FAQ so the visible copy and the FAQPage JSON-LD match verbatim.
+const faqs = [
+  {
+    q: 'Do floating shelves have to be screwed into studs?',
+    a: 'For anything that holds real weight — dishes, books, a row of plants — yes. At least one bracket point per shelf should hit a stud and be fastened with a lag or structural screw; into a stud that connection is far stronger than any drywall anchor. If a bracket can\u2019t reach a stud, use a rated heavy-duty toggle there and keep that spot for light items. A shelf mounted entirely in drywall will eventually sag or pull out.',
+  },
+  {
+    q: 'How far apart are studs, and how do I find them?',
+    a: 'Wall studs are almost always 16 inches on-center (center to center), and sometimes 24 inches on-center in newer homes and garages. The board you screw into is only about 1\u00bd inches wide, so being off by an inch means you miss it. Find one stud with a stud finder, mark its center, then measure 16 (or 24) inches left and right to find the rest — a nearby outlet is usually nailed to the side of a stud, too.',
+  },
+  {
+    q: 'Where should the brackets go on a floating shelf?',
+    a: 'Line the brackets up with studs whenever you can, set in a few inches from each end so you don\u2019t split the shelf. For shelves longer than about 36 inches, add a third bracket in the middle (on a stud) to stop it from bowing. This calculator snaps the bracket holes to your stud layout and tells you, hole by hole, whether it\u2019s a stud screw or an anchor.',
+  },
+  {
+    q: 'How high should floating shelves be above a counter or toilet?',
+    a: 'Leave about 15\u201318 inches of clearance above a kitchen counter so coffee makers and small appliances fit under the lowest shelf, and space stacked display shelves 10\u201312 inches apart. Above a toilet, start the lowest shelf roughly 24 inches above the tank so there\u2019s room to lift the lid and no head-bumping.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'TapeMark Floating Shelf & Stud Layout Calculator',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Web Browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: pageDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tapemarkdiy.com/' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Floating Shelf & Stud Layout Calculator',
+        item: 'https://tapemarkdiy.com/tools/floating-shelf-stud-calculator/',
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tools/floating-shelf-stud-calculator/"
+  jsonLd={jsonLd}
+>
+  <!-- Print-Only Title Block (div, never a second h1) -->
+  <div class="print-only print-header">
+    <div>
+      <div class="mono" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        TapeMark DIY · Floating Shelf Stud &amp; Bracket Blueprint
+      </div>
+      <div style="margin: 2px 0 0; font-size: 20px; font-weight: 700;">Floating Shelf Layout &amp; Drill Coordinates</div>
+    </div>
+    <div class="mono" style="text-align: right; font-size: 11px; color: #475569;">
+      <div id="fs-print-summary">16&Prime; OC · 0 shelves</div>
+      <div id="fs-print-date">Generated locally</div>
+    </div>
+  </div>
+
+  <!-- Screen Hero Header -->
+  <div class="no-print tool-header">
+    <div>
+      <nav class="breadcrumb mono" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <span>Floating Shelf &amp; Stud Layout Calculator</span>
+      </nav>
+      <h1>Floating Shelf &amp; Stud Layout Calculator</h1>
+      <p class="tool-subtitle">
+        Line your floating shelves up with the wall studs, then get the exact drill coordinate for every back-plate hole — measured from the floor and one reference line — with each hole flagged a <strong>stud screw</strong> or a <strong>wall anchor</strong> so nothing pulls out.
+      </p>
+    </div>
+    <div class="header-tools">
+      <div class="segmented" role="group" aria-label="Unit system">
+        <button id="fs-unit-imp" type="button" class="seg-btn active" aria-pressed="true">US (in)</button>
+        <button id="fs-unit-met" type="button" class="seg-btn" aria-pressed="false">Metric (mm)</button>
+      </div>
+      <button id="fs-btn-print" type="button" class="btn btn-primary">Print US Letter Plan</button>
+    </div>
+  </div>
+
+  <!-- Quick Presets -->
+  <div class="no-print preset-bar">
+    <span class="mono preset-label">Presets:</span>
+    <button type="button" class="chip" data-fs-preset="kitchen">Kitchen 2-Shelf (48&Prime;, 16&Prime; OC)</button>
+    <button type="button" class="chip" data-fs-preset="counter">Above Counter (60&Prime;, 3 brackets)</button>
+    <button type="button" class="chip" data-fs-preset="toilet">Above Toilet (30&Prime;)</button>
+  </div>
+
+  <!-- Mobile Sticky Live Summary -->
+  <div id="fs-mobile-jump" class="no-print mobile-jump-bar">
+    <div class="mobile-jump-stats mono">
+      <strong id="fs-mob-1">—</strong>
+      <span>·</span>
+      <strong id="fs-mob-2">—</strong>
+    </div>
+    <a href="#fs-output" class="btn btn-primary mobile-jump-btn">Blueprint ↓</a>
+  </div>
+
+  <div class="workspace-grid">
+    <!-- Controls -->
+    <aside class="no-print controls-col">
+      <section class="card card-pad control-card">
+        <h2>1. Wall &amp; Studs</h2>
+        <label class="field">
+          <span>Wall width <span class="muted-xs">(optional — centers &amp; checks fit)</span></span>
+          <div class="input-wrap">
+            <input id="fs-wall" type="number" step="0.5" min="0" value="96" class="mono" aria-label="Wall width" />
+            <span class="unit-suffix fs-unit mono">in</span>
+          </div>
+        </label>
+        <div class="field">
+          <span>Stud spacing (on-center)</span>
+          <div class="batten-grid" role="group" aria-label="Stud spacing">
+            <button type="button" class="hw-btn active" data-oc="16" aria-pressed="true">16&Prime; OC</button>
+            <button type="button" class="hw-btn" data-oc="24" aria-pressed="false">24&Prime; OC</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>First stud center X <span class="muted-xs">(from the reference line)</span></span>
+          <div class="input-wrap">
+            <input id="fs-firststud" type="number" step="0.25" min="0" value="16" class="mono" aria-label="First stud center X" />
+            <span class="unit-suffix fs-unit mono">in</span>
+          </div>
+        </label>
+        <label class="checkbox-row">
+          <input id="fs-measured" type="checkbox" />
+          <span>I measured this stud with a stud finder</span>
+        </label>
+        <p class="helper-hint">Studs are only ~1&frac12;&Prime; wide — find one with a finder, mark its center, and the rest follow at your OC spacing. A wall outlet is usually nailed to the side of a stud.</p>
+      </section>
+
+      <section class="card card-pad control-card">
+        <h2>2. Shelves</h2>
+        <div id="fs-shelf-list"></div>
+        <button id="fs-add-shelf" type="button" class="btn">+ Add shelf</button>
+      </section>
+
+      <section class="card card-pad control-card">
+        <h2>3. Brackets &amp; Holes</h2>
+        <div class="field">
+          <span>Bracket placement</span>
+          <div class="batten-grid" role="group" aria-label="Bracket placement mode">
+            <button type="button" class="hw-btn active" data-bm="snap-to-stud" aria-pressed="true">Snap to studs</button>
+            <button type="button" class="hw-btn" data-bm="manual-even" aria-pressed="false">Even spacing</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Bracket inset from ends <span class="muted-xs">(even spacing)</span></span>
+          <div class="input-wrap">
+            <input id="fs-inset" type="number" step="0.25" min="0" value="3" class="mono" aria-label="Bracket inset from ends" />
+            <span class="unit-suffix fs-unit mono">in</span>
+          </div>
+        </label>
+        <div class="field">
+          <span>Back-plate hole columns</span>
+          <div class="batten-grid" role="group" aria-label="Back-plate hole columns">
+            <button type="button" class="hw-btn active" data-hc="single" aria-pressed="true">Single</button>
+            <button type="button" class="hw-btn" data-hc="twin" aria-pressed="false">Twin</button>
+          </div>
+        </div>
+        <label id="fs-twin-field" class="field hidden">
+          <span>Twin-column spacing <span class="muted-xs">(left ↔ right holes)</span></span>
+          <div class="input-wrap">
+            <input id="fs-twin" type="number" step="0.25" min="0" value="2" class="mono" aria-label="Twin column spacing" />
+            <span class="unit-suffix fs-unit mono">in</span>
+          </div>
+        </label>
+        <label class="field">
+          <span>Top/bottom hole spacing <span class="muted-xs">(on the back plate)</span></span>
+          <div class="input-wrap">
+            <input id="fs-vhole" type="number" step="0.25" min="0" value="3" class="mono" aria-label="Vertical hole spacing" />
+            <span class="unit-suffix fs-unit mono">in</span>
+          </div>
+        </label>
+      </section>
+    </aside>
+
+    <!-- Outputs -->
+    <section id="fs-output" class="output-col">
+      <h2 class="sr-only">Calculated Floating Shelf Blueprint and Drill Coordinates</h2>
+
+      <div id="fs-warnings" class="no-print validation-banner hidden" role="status" aria-live="polite">
+        <strong id="fs-warnings-title">Layout Notice</strong>
+        <ul id="fs-warnings-list"></ul>
+      </div>
+
+      <div class="kpi-grid print-break-avoid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Shelves</span>
+          <strong id="fs-kpi-shelves" class="kpi-val mono">—</strong>
+          <span id="fs-kpi-shelves-sub" class="kpi-sub mono">—</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Drill Holes</span>
+          <strong id="fs-kpi-holes" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">to mark</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Into Studs</span>
+          <strong id="fs-kpi-lag" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">lag / structural</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Into Anchors</span>
+          <strong id="fs-kpi-anchor" class="kpi-val mono">—</strong>
+          <span class="kpi-sub">hollow-wall</span>
+        </div>
+      </div>
+
+      <div class="card blueprint-card print-break-avoid">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Scaled Wall Elevation</strong>
+          <span class="mono muted-xs"><span style="color:#2f855a;">●</span> stud screw&nbsp;&nbsp;<span style="color:#c05621;">■</span> anchor&nbsp;&nbsp;⋮ stud (dashed)</span>
+        </div>
+        <div class="blueprint-stage">
+          <div id="fs-svg-container" class="blueprint-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Drill Coordinates</strong>
+          <button id="fs-btn-copy" type="button" class="btn">Copy Coordinates</button>
+        </div>
+        <div class="table-panel">
+          <div class="table-swipe-hint no-print">Swipe table sideways to see all columns →</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Shelf</th>
+                  <th>Hole</th>
+                  <th>X from reference</th>
+                  <th>Y from floor</th>
+                  <th>Fastener</th>
+                  <th>Nearest stud</th>
+                </tr>
+              </thead>
+              <tbody id="fs-table-body" class="mono"></tbody>
+            </table>
+          </div>
+          <p class="helper-hint" style="margin-top:0.6rem;">
+            X is from a single vertical reference line (a corner or a laser/plumb line); Y is up from the floor. <strong>Stud screw</strong> = lag / structural screw into solid wood; <strong>anchor</strong> = rated heavy-duty toggle in hollow drywall.
+          </p>
+        </div>
+      </div>
+
+      <div class="card tables-card">
+        <div class="no-print blueprint-toolbar">
+          <strong style="font-size: 0.85rem;">Shopping List</strong>
+        </div>
+        <div class="table-panel">
+          <ul id="fs-materials" class="supplies-list" style="grid-template-columns: 1fr;"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DIY Guide & Visible FAQs (verbatim match to FAQPage JSON-LD) -->
+  <article class="prose no-print" style="margin-top: 2.5rem;">
+    <h2>Hang Floating Shelves on the Studs, Not the Drywall</h2>
+    <p>
+      The three field mistakes that drop a floating shelf are always the same: screwing the whole thing into drywall with no stud behind it, measuring the stud spacing from the wrong starting point so every hole slips past the ~1&frac12;&Prime; stud face, and putting only two end brackets under a long shelf so the middle bows. This planner fixes all three — it extrapolates every stud from one you measure, snaps the bracket holes onto those studs, and tells you hole by hole whether it lands in a stud or in hollow wall.
+    </p>
+
+    <h3>Essential Tools &amp; Supplies</h3>
+    <div class="supplies-box no-print">
+      <p class="affiliate-disclosure">As an Amazon Associate, TapeMark DIY may earn from qualifying purchases. Product suggestions below are editorial picks.</p>
+      <ul class="supplies-list">
+        <li><strong>Stud Finder</strong> (electronic or magnetic — to measure the first stud center)</li>
+        <li><strong>Heavy-Duty Floating Shelf Brackets</strong> (concealed rod / T-bracket)</li>
+        <li><strong>Structural / Lag Screws</strong> (GRK, SPAX, or lag) for holes that hit a stud</li>
+        <li><strong>Heavy-Duty Anchors</strong> (SnapToggle / rated toggles) for hollow-wall holes</li>
+        <li><strong>Laser or Long Level</strong> (plumb reference line + level shelves)</li>
+        <li><strong>Drill &amp; Bits</strong> (plus a spade/Forstner bit for rod holes)</li>
+        <li><strong>Tape Measure &amp; Pencil</strong> (mark each coordinate on the wall)</li>
+      </ul>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    {faqs.map((f) => (
+      <>
+        <h3>{f.q}</h3>
+        <p>{f.a}</p>
+      </>
+    ))}
+
+    <p style="margin-top: 1.5rem;">
+      Explore our other DIY calculators: <a href="/tools/board-and-batten-calculator/">Board &amp; Batten Wall Calculator</a> · <a href="/tools/wood-slat-wall-calculator/">Wood Slat &amp; Acoustic Panel Wall Calculator</a> · <a href="/tools/picture-frame-molding-calculator/">Picture Frame Molding Calculator</a> · <a href="/tools/cabinet-hardware-drilling-template/">Cabinet Hardware Drilling Template</a> · <a href="/tools/gallery-wall-layout-calculator/">Gallery Wall Layout Calculator</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<script>
+  import { IN_TO_MM, formatSixteenth, type UnitSystem } from '../../lib/imperial';
+  import {
+    calculateFloatingShelf,
+    SHELF_LENGTH_PRESETS_IN,
+    SHELF_THICKNESS_PRESETS_IN,
+    type FloatingShelfInput,
+    type BracketMode,
+    type ShelfPlacement,
+    type FloatingShelfResult,
+  } from '../../lib/floatingShelf';
+
+  interface UiShelf {
+    lengthIn: number;
+    depthIn: number;
+    thicknessIn: number;
+    bottomHeightIn: number;
+    placement: ShelfPlacement;
+    leftMarginIn: number;
+    bracketCount: number;
+  }
+
+  const state: {
+    unit: UnitSystem;
+    wallWidthIn: number;
+    studSpacingIn: number;
+    firstStudXIn: number;
+    firstStudMeasured: boolean;
+    bracketMode: BracketMode;
+    bracketInsetIn: number;
+    holeColumns: 'single' | 'twin';
+    twinSpacingIn: number;
+    vHoleSpacingIn: number;
+    shelves: UiShelf[];
+  } = {
+    unit: 'imperial',
+    wallWidthIn: 96,
+    studSpacingIn: 16,
+    firstStudXIn: 16,
+    firstStudMeasured: false,
+    bracketMode: 'snap-to-stud',
+    bracketInsetIn: 3,
+    holeColumns: 'single',
+    twinSpacingIn: 2,
+    vHoleSpacingIn: 3,
+    shelves: [
+      { lengthIn: 48, depthIn: 10, thicknessIn: 2, bottomHeightIn: 56, placement: 'centered', leftMarginIn: 0, bracketCount: 2 },
+      { lengthIn: 48, depthIn: 10, thicknessIn: 2, bottomHeightIn: 42, placement: 'centered', leftMarginIn: 0, bracketCount: 2 },
+    ],
+  };
+
+  let latest: FloatingShelfResult | null = null;
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const toDisp = (v: number) =>
+    state.unit === 'imperial' ? Number(v.toFixed(4)) : Number((v * IN_TO_MM).toFixed(1));
+  const fromDisp = (v: number) => (state.unit === 'imperial' ? v : v / IN_TO_MM);
+
+  function dim(v: number): string {
+    return state.unit === 'imperial'
+      ? formatSixteenth(v)
+      : `${(Math.round(v * IN_TO_MM * 10) / 10).toFixed(1)} mm`;
+  }
+
+  function holeOffsets(): number[] {
+    return state.holeColumns === 'twin' ? [-state.twinSpacingIn / 2, state.twinSpacingIn / 2] : [0];
+  }
+
+  function buildInput(): FloatingShelfInput {
+    return {
+      unit: state.unit,
+      wallWidthIn: state.wallWidthIn,
+      studSpacingIn: state.studSpacingIn,
+      firstStudXIn: state.firstStudXIn,
+      firstStudMeasured: state.firstStudMeasured,
+      studFaceWidthIn: 1.5,
+      bracketMode: state.bracketMode,
+      bracketInsetIn: state.bracketInsetIn,
+      bracketHoleOffsetsIn: holeOffsets(),
+      vHoleSpacingIn: state.vHoleSpacingIn,
+      minEdgeDistanceIn: 2,
+      shelves: state.shelves.map((s) => ({
+        lengthIn: s.lengthIn,
+        depthIn: s.depthIn,
+        thicknessIn: s.thicknessIn,
+        bottomHeightIn: s.bottomHeightIn,
+        placement: s.placement,
+        leftMarginIn: s.leftMarginIn,
+        bracketCount: s.bracketCount,
+      })),
+    };
+  }
+
+  // ---- Shelf list (dynamic; global .obs-* classes so innerHTML styling applies) ----
+  function renderShelfList() {
+    const list = $('fs-shelf-list');
+    const lenOpts = SHELF_LENGTH_PRESETS_IN.map((v) => `${v}`);
+    const thickOpts = SHELF_THICKNESS_PRESETS_IN.map((v) => `${v}`);
+    list.innerHTML = state.shelves
+      .map((s, i) => {
+        const lenMatch = SHELF_LENGTH_PRESETS_IN.some((v) => Math.abs(v - s.lengthIn) < 0.01);
+        const lenSelect = `<select class="fs-len-sel" aria-label="Shelf ${i + 1} length preset">
+            <option value="custom"${lenMatch ? '' : ' selected'}>Custom</option>
+            ${lenOpts.map((v) => `<option value="${v}"${Math.abs(Number(v) - s.lengthIn) < 0.01 ? ' selected' : ''}>${dim(Number(v))}</option>`).join('')}
+          </select>`;
+        const thickSelect = `<select class="fs-thick-sel" aria-label="Shelf ${i + 1} thickness">
+            ${thickOpts.map((v) => `<option value="${v}"${Math.abs(Number(v) - s.thicknessIn) < 0.01 ? ' selected' : ''}>${dim(Number(v))}</option>`).join('')}
+          </select>`;
+        const placeSelect = `<select class="fs-place-sel" aria-label="Shelf ${i + 1} placement">
+            <option value="centered"${s.placement === 'centered' ? ' selected' : ''}>Centered</option>
+            <option value="left-offset"${s.placement === 'left-offset' ? ' selected' : ''}>Left offset</option>
+          </select>`;
+        const marginRow =
+          s.placement === 'left-offset'
+            ? `<label>Left margin<input class="fs-margin mono" type="number" step="0.25" min="0" value="${toDisp(s.leftMarginIn)}" aria-label="Shelf ${i + 1} left margin" /></label>`
+            : '';
+        return `<div class="obs-item" data-i="${i}">
+          <div class="obs-head">
+            <span class="obs-badge">Shelf ${i + 1}</span>
+            <button type="button" class="obs-del fs-remove" aria-label="Remove shelf ${i + 1}" ${state.shelves.length <= 1 ? 'disabled' : ''}>Remove</button>
+          </div>
+          <div class="obs-inputs">
+            <label>Length<input class="fs-len mono" type="number" step="0.25" min="6" value="${toDisp(s.lengthIn)}" aria-label="Shelf ${i + 1} length" /></label>
+            <label>Length preset${lenSelect}</label>
+            <label>Thickness${thickSelect}</label>
+            <label>Bottom height<input class="fs-bottom mono" type="number" step="0.25" min="1" value="${toDisp(s.bottomHeightIn)}" aria-label="Shelf ${i + 1} bottom height" /></label>
+            <label>Brackets<input class="fs-brackets mono" type="number" step="1" min="1" max="8" value="${s.bracketCount}" aria-label="Shelf ${i + 1} bracket count" /></label>
+            <label>Placement${placeSelect}</label>
+            ${marginRow}
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    const idxOf = (e: Event) => Number(((e.target as HTMLElement).closest('.obs-item') as HTMLElement).dataset.i);
+    list.querySelectorAll<HTMLInputElement>('.fs-len').forEach((el) =>
+      el.addEventListener('input', (e) => {
+        const v = parseFloat((e.target as HTMLInputElement).value);
+        if (Number.isFinite(v) && v > 0) { state.shelves[idxOf(e)].lengthIn = fromDisp(v); updateAll(); }
+      }),
+    );
+    list.querySelectorAll<HTMLSelectElement>('.fs-len-sel').forEach((el) =>
+      el.addEventListener('change', (e) => {
+        const val = (e.target as HTMLSelectElement).value;
+        if (val !== 'custom') { state.shelves[idxOf(e)].lengthIn = Number(val); renderShelfList(); updateAll(); }
+      }),
+    );
+    list.querySelectorAll<HTMLSelectElement>('.fs-thick-sel').forEach((el) =>
+      el.addEventListener('change', (e) => { state.shelves[idxOf(e)].thicknessIn = Number((e.target as HTMLSelectElement).value); updateAll(); }),
+    );
+    list.querySelectorAll<HTMLInputElement>('.fs-bottom').forEach((el) =>
+      el.addEventListener('input', (e) => {
+        const v = parseFloat((e.target as HTMLInputElement).value);
+        if (Number.isFinite(v)) { state.shelves[idxOf(e)].bottomHeightIn = fromDisp(v); updateAll(); }
+      }),
+    );
+    list.querySelectorAll<HTMLInputElement>('.fs-brackets').forEach((el) =>
+      el.addEventListener('input', (e) => {
+        const v = parseInt((e.target as HTMLInputElement).value, 10);
+        if (Number.isFinite(v) && v >= 1) { state.shelves[idxOf(e)].bracketCount = v; updateAll(); }
+      }),
+    );
+    list.querySelectorAll<HTMLSelectElement>('.fs-place-sel').forEach((el) =>
+      el.addEventListener('change', (e) => { state.shelves[idxOf(e)].placement = (e.target as HTMLSelectElement).value as ShelfPlacement; renderShelfList(); updateAll(); }),
+    );
+    list.querySelectorAll<HTMLInputElement>('.fs-margin').forEach((el) =>
+      el.addEventListener('input', (e) => {
+        const v = parseFloat((e.target as HTMLInputElement).value);
+        if (Number.isFinite(v)) { state.shelves[idxOf(e)].leftMarginIn = fromDisp(v); updateAll(); }
+      }),
+    );
+    list.querySelectorAll<HTMLButtonElement>('.fs-remove').forEach((el) =>
+      el.addEventListener('click', (e) => {
+        const i = idxOf(e);
+        if (state.shelves.length > 1) { state.shelves.splice(i, 1); renderShelfList(); updateAll(); }
+      }),
+    );
+  }
+
+  // ---- Scaled wall elevation SVG ----
+  function renderSVG(res: FloatingShelfResult): string {
+    if (res.shelves.length === 0) {
+      return '<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="No shelves"><text x="200" y="95" text-anchor="middle" fill="#8a7f6e" font-size="13" font-family="sans-serif">Add a shelf to see the blueprint</text></svg>';
+    }
+    const padT = 26, padB = 34;
+    let padL = 50, padR = 26;
+    const maxRight = Math.max(...res.shelves.map((s) => s.rightIn));
+    const minLeft = Math.min(...res.shelves.map((s) => s.leftIn), 0);
+    const xStart = Math.min(0, minLeft);
+    const xMaxIn = Math.max(res.wallWidthIn, maxRight) + 4;
+    const contentWIn = Math.max(xMaxIn - xStart, 1);
+    const topFace = Math.max(...res.shelves.map((s) => s.yBottomIn + s.thicknessIn));
+    const yTopIn = topFace + 6;
+    const availW = 560, availH = 400;
+    const scale = Math.min(availW / contentWIn, availH / Math.max(yTopIn, 1));
+    const contentW = contentWIn * scale;
+    const contentH = yTopIn * scale;
+    const svgH = contentH + padT + padB;
+    let svgW = contentW + padL + padR;
+    // Tall/narrow guard (same as Tool #5 REQ-013 fix): widen the viewBox so a width:100% SVG
+    // never stretches to an excessive on-screen height / magnified text.
+    const MAX_RATIO = 0.72;
+    if (svgH / svgW > MAX_RATIO) {
+      const extra = (svgH / MAX_RATIO - svgW) / 2;
+      padL += extra;
+      padR += extra;
+      svgW = contentW + padL + padR;
+    }
+    const px = (x: number) => padL + (x - xStart) * scale;
+    const py = (y: number) => padT + (yTopIn - y) * scale;
+
+    let s = `<svg class="blueprint-svg" style="max-height: 580px;" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled floating shelf wall elevation with ${res.shelfCount} shelves and drill holes">`;
+
+    // Wall background (if known)
+    if (res.wallWidthIn > 0) {
+      s += `<rect x="${px(0).toFixed(1)}" y="${py(yTopIn).toFixed(1)}" width="${(res.wallWidthIn * scale).toFixed(1)}" height="${((yTopIn) * scale).toFixed(1)}" fill="#fbf9f5" stroke="#e3dccb" stroke-width="1"/>`;
+    }
+
+    // Studs (dashed verticals) + bottom X labels
+    const visStuds = res.studCentersIn.filter((c) => c >= xStart - 0.01 && c <= xMaxIn + 0.01);
+    visStuds.forEach((c) => {
+      s += `<line x1="${px(c).toFixed(1)}" y1="${py(yTopIn).toFixed(1)}" x2="${px(c).toFixed(1)}" y2="${py(0).toFixed(1)}" stroke="#1f4e79" stroke-width="1" stroke-dasharray="5 4" opacity="0.75"/>`;
+      s += `<text x="${px(c).toFixed(1)}" y="${(py(0) + 13).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="8.5" font-family="monospace">${dim(c)}</text>`;
+    });
+    if (visStuds.length >= 2) {
+      const midX = (px(visStuds[0]) + px(visStuds[1])) / 2;
+      s += `<text x="${midX.toFixed(1)}" y="${(py(yTopIn) + 11).toFixed(1)}" text-anchor="middle" fill="#1f4e79" font-size="8.5" font-family="monospace">${dim(res.studSpacingIn)} OC</text>`;
+    }
+
+    // Floor line
+    s += `<line x1="${px(xStart).toFixed(1)}" y1="${py(0).toFixed(1)}" x2="${px(xMaxIn).toFixed(1)}" y2="${py(0).toFixed(1)}" stroke="#1c242b" stroke-width="1.5"/>`;
+    s += `<text x="${px(xMaxIn).toFixed(1)}" y="${(py(0) - 5).toFixed(1)}" text-anchor="end" fill="#58636e" font-size="9" font-family="monospace">Floor</text>`;
+
+    // Shelves + holes
+    for (const sh of res.shelves) {
+      const bx = px(sh.leftIn);
+      const bw = (sh.rightIn - sh.leftIn) * scale;
+      const byTop = py(sh.yBottomIn + sh.thicknessIn);
+      const bh = Math.max(3, sh.thicknessIn * scale);
+      s += `<rect x="${bx.toFixed(1)}" y="${byTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="#efe3c8" stroke="#8a6d3b" stroke-width="1.2" rx="1"/>`;
+      // Length label below the board
+      s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(py(sh.yBottomIn) + 12).toFixed(1)}" text-anchor="middle" fill="#6b5b3e" font-size="9" font-family="monospace">S${sh.index} · ${dim(sh.lengthIn)}</text>`;
+      // Bottom-height label in the left gutter
+      s += `<text x="${(px(xStart) - 6).toFixed(1)}" y="${(py(sh.yBottomIn) + 3).toFixed(1)}" text-anchor="end" fill="#58636e" font-size="8.5" font-family="monospace">${dim(sh.yBottomIn)}</text>`;
+      // Holes
+      for (const b of sh.brackets) {
+        for (const h of b.holes) {
+          const hx = px(h.xIn);
+          const hy = py(h.yIn);
+          if (h.isHitStud) {
+            s += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3" fill="#2f855a" stroke="#ffffff" stroke-width="0.8"/>`;
+          } else {
+            s += `<rect x="${(hx - 2.6).toFixed(1)}" y="${(hy - 2.6).toFixed(1)}" width="5.2" height="5.2" fill="#c05621" stroke="#ffffff" stroke-width="0.8"/>`;
+          }
+        }
+      }
+    }
+
+    s += `</svg>`;
+    return s;
+  }
+
+  function updateAll() {
+    const res = calculateFloatingShelf(buildInput());
+    latest = res;
+
+    // KPIs
+    let lag = 0, anchor = 0;
+    for (const sh of res.shelves) for (const b of sh.brackets) for (const h of b.holes) (h.isHitStud ? lag++ : anchor++);
+    $('fs-kpi-shelves').textContent = `${res.shelfCount}`;
+    $('fs-kpi-shelves-sub').textContent = `${res.studSpacingIn}" OC`;
+    $('fs-kpi-holes').textContent = `${res.holeCount}`;
+    $('fs-kpi-lag').textContent = `${lag}`;
+    $('fs-kpi-anchor').textContent = `${anchor}`;
+
+    $('fs-mob-1').textContent = `${res.shelfCount} shelves`;
+    $('fs-mob-2').textContent = `${res.holeCount} holes`;
+
+    // Warnings
+    const box = $('fs-warnings');
+    const titleEl = $('fs-warnings-title');
+    if (res.warnings.length > 0 || res.criticalWarnings.length > 0) {
+      box.classList.remove('hidden');
+      const isCritical = res.criticalWarnings.length > 0;
+      box.setAttribute('role', isCritical ? 'alert' : 'status');
+      box.classList.toggle('is-critical', isCritical);
+      titleEl.textContent = isCritical ? 'Fix before drilling' : 'Layout Notice';
+      const ordered = [...res.criticalWarnings, ...res.warnings.filter((w) => !res.criticalWarnings.includes(w))];
+      $('fs-warnings-list').innerHTML = ordered.map((w) => `<li>${w}</li>`).join('');
+    } else {
+      box.classList.add('hidden');
+      box.classList.remove('is-critical');
+    }
+
+    // SVG
+    $('fs-svg-container').innerHTML = renderSVG(res);
+
+    // Coordinate table
+    const rows: string[] = [];
+    for (const sh of res.shelves) {
+      let first = true;
+      for (const b of sh.brackets) {
+        for (const h of b.holes) {
+          const fast = h.isHitStud
+            ? '<span class="mark-highlight nowrap">STUD SCREW</span>'
+            : '<span class="nowrap" style="color:#c05621;font-weight:600;">ANCHOR</span>';
+          rows.push(`<tr>
+            <td class="nowrap">${first ? `<strong>#${sh.index}</strong>` : ''}</td>
+            <td class="nowrap">${h.id}</td>
+            <td class="nowrap">${dim(h.xIn)}</td>
+            <td class="nowrap">${dim(h.yIn)}</td>
+            <td class="nowrap">${fast}</td>
+            <td class="nowrap">${h.isHitStud ? dim(h.nearestStudXIn) : '—'}</td>
+          </tr>`);
+          first = false;
+        }
+      }
+    }
+    $('fs-table-body').innerHTML =
+      rows.join('') || '<tr><td colspan="6" class="nowrap">Add a shelf to generate drill coordinates.</td></tr>';
+
+    // Shopping list
+    const totalBrackets = res.shelves.reduce((t, sh) => t + sh.brackets.length, 0);
+    const mats: string[] = [];
+    mats.push(`<li><strong>${totalBrackets}</strong> floating shelf bracket${totalBrackets === 1 ? '' : 's'} (heavy-duty concealed rod / T-bracket)</li>`);
+    if (lag > 0) mats.push(`<li><strong>${lag}</strong> lag / structural screw${lag === 1 ? '' : 's'} — for holes that hit a stud</li>`);
+    if (anchor > 0) mats.push(`<li><strong>${anchor}</strong> heavy-duty wall anchor${anchor === 1 ? '' : 's'} (SnapToggle / rated toggle) — for hollow-wall holes</li>`);
+    for (const sh of res.shelves) {
+      mats.push(`<li><strong>Shelf #${sh.index}</strong>: ${dim(sh.lengthIn)} × ${dim(sh.depthIn)} × ${dim(sh.thicknessIn)} board</li>`);
+    }
+    $('fs-materials').innerHTML = mats.join('');
+
+    // Print header
+    $('fs-print-summary').textContent = `${res.studSpacingIn}" OC · ${res.shelfCount} shelves · ${res.holeCount} holes · ${lag} stud / ${anchor} anchor`;
+    $('fs-print-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  // ---- Sync unit-dependent UI ----
+  function syncUnitUI() {
+    const isImp = state.unit === 'imperial';
+    document.querySelectorAll('.fs-unit').forEach((el) => { el.textContent = isImp ? 'in' : 'mm'; });
+    const setV = (id: string, v: number, stepImp: string, stepMet: string) => {
+      const el = $(id) as HTMLInputElement;
+      el.value = String(toDisp(v));
+      el.step = isImp ? stepImp : stepMet;
+    };
+    setV('fs-wall', state.wallWidthIn, '0.5', '5');
+    setV('fs-firststud', state.firstStudXIn, '0.25', '5');
+    setV('fs-inset', state.bracketInsetIn, '0.25', '5');
+    setV('fs-twin', state.twinSpacingIn, '0.25', '5');
+    setV('fs-vhole', state.vHoleSpacingIn, '0.25', '5');
+    $('fs-btn-print').textContent = isImp ? 'Print US Letter Plan' : 'Print A4 Plan';
+    renderShelfList();
+  }
+
+  // ---- Event wiring ----
+  document.querySelectorAll<HTMLButtonElement>('[data-oc]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.studSpacingIn = Number(b.dataset.oc);
+      document.querySelectorAll<HTMLButtonElement>('[data-oc]').forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      updateAll();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-bm]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.bracketMode = b.dataset.bm as BracketMode;
+      document.querySelectorAll<HTMLButtonElement>('[data-bm]').forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      updateAll();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-hc]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.holeColumns = b.dataset.hc as 'single' | 'twin';
+      document.querySelectorAll<HTMLButtonElement>('[data-hc]').forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      $('fs-twin-field').classList.toggle('hidden', state.holeColumns !== 'twin');
+      updateAll();
+    });
+  });
+
+  function setUnit(u: UnitSystem) {
+    state.unit = u;
+    $('fs-unit-imp').classList.toggle('active', u === 'imperial');
+    $('fs-unit-imp').setAttribute('aria-pressed', String(u === 'imperial'));
+    $('fs-unit-met').classList.toggle('active', u === 'metric');
+    $('fs-unit-met').setAttribute('aria-pressed', String(u === 'metric'));
+    syncUnitUI();
+    updateAll();
+  }
+  $('fs-unit-imp').addEventListener('click', () => setUnit('imperial'));
+  $('fs-unit-met').addEventListener('click', () => setUnit('metric'));
+
+  $('fs-wall').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    state.wallWidthIn = Number.isFinite(v) && v > 0 ? fromDisp(v) : 0;
+    updateAll();
+  });
+  $('fs-firststud').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.firstStudXIn = fromDisp(v); updateAll(); }
+  });
+  $('fs-measured').addEventListener('change', (e) => {
+    state.firstStudMeasured = (e.target as HTMLInputElement).checked;
+    updateAll();
+  });
+  $('fs-inset').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.bracketInsetIn = fromDisp(v); updateAll(); }
+  });
+  $('fs-twin').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.twinSpacingIn = fromDisp(v); updateAll(); }
+  });
+  $('fs-vhole').addEventListener('input', (e) => {
+    const v = parseFloat((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) { state.vHoleSpacingIn = fromDisp(v); updateAll(); }
+  });
+
+  $('fs-add-shelf').addEventListener('click', () => {
+    const last = state.shelves[state.shelves.length - 1];
+    const newBottom = last ? last.bottomHeightIn + last.thicknessIn + 12 : 50;
+    state.shelves.push({
+      lengthIn: last ? last.lengthIn : 48,
+      depthIn: last ? last.depthIn : 10,
+      thicknessIn: last ? last.thicknessIn : 2,
+      bottomHeightIn: newBottom,
+      placement: last ? last.placement : 'centered',
+      leftMarginIn: last ? last.leftMarginIn : 0,
+      bracketCount: last ? last.bracketCount : 2,
+    });
+    renderShelfList();
+    updateAll();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-fs-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.fsPreset;
+      if (p === 'kitchen') {
+        state.wallWidthIn = 96; state.studSpacingIn = 16; state.bracketMode = 'snap-to-stud';
+        state.holeColumns = 'single';
+        state.shelves = [
+          { lengthIn: 48, depthIn: 10, thicknessIn: 2, bottomHeightIn: 56, placement: 'centered', leftMarginIn: 0, bracketCount: 2 },
+          { lengthIn: 48, depthIn: 10, thicknessIn: 2, bottomHeightIn: 42, placement: 'centered', leftMarginIn: 0, bracketCount: 2 },
+        ];
+      } else if (p === 'counter') {
+        state.wallWidthIn = 120; state.studSpacingIn = 16; state.bracketMode = 'snap-to-stud';
+        state.holeColumns = 'twin'; state.twinSpacingIn = 2;
+        state.shelves = [
+          { lengthIn: 72, depthIn: 10, thicknessIn: 2.5, bottomHeightIn: 60, placement: 'centered', leftMarginIn: 0, bracketCount: 3 },
+        ];
+      } else if (p === 'toilet') {
+        state.wallWidthIn = 30; state.studSpacingIn = 16; state.bracketMode = 'snap-to-stud';
+        state.holeColumns = 'single';
+        state.shelves = [
+          { lengthIn: 24, depthIn: 8, thicknessIn: 1.5, bottomHeightIn: 52, placement: 'centered', leftMarginIn: 0, bracketCount: 2 },
+        ];
+      }
+      // reflect toggles
+      document.querySelectorAll<HTMLButtonElement>('[data-oc]').forEach((x) => {
+        const on = Number(x.dataset.oc) === state.studSpacingIn;
+        x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-bm]').forEach((x) => {
+        const on = x.dataset.bm === state.bracketMode;
+        x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
+      });
+      document.querySelectorAll<HTMLButtonElement>('[data-hc]').forEach((x) => {
+        const on = x.dataset.hc === state.holeColumns;
+        x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on));
+      });
+      $('fs-twin-field').classList.toggle('hidden', state.holeColumns !== 'twin');
+      syncUnitUI();
+      updateAll();
+    });
+  });
+
+  $('fs-btn-print').addEventListener('click', () => {
+    let ps = document.getElementById('dynamic-print-page');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'dynamic-print-page'; document.head.appendChild(ps); }
+    ps.textContent = state.unit === 'metric' ? '@page { size: A4 portrait; margin: 12mm; }' : '@page { size: letter portrait; margin: 0.5in; }';
+    window.print();
+  });
+
+  $('fs-btn-copy').addEventListener('click', () => {
+    if (!latest) return;
+    const lines = [
+      `TapeMark DIY — Floating Shelf Drill Coordinates`,
+      `${latest.studSpacingIn}" OC · ${latest.shelfCount} shelves · ${latest.holeCount} holes`,
+      `(X from reference line, Y from floor)`,
+      ...latest.shelves.flatMap((sh) =>
+        sh.brackets.flatMap((b) =>
+          b.holes.map((h) => `#${sh.index} ${h.id}: X ${dim(h.xIn)}, Y ${dim(h.yIn)} — ${h.isHitStud ? 'STUD SCREW' : 'ANCHOR'}`),
+        ),
+      ),
+    ];
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+      const b = $('fs-btn-copy');
+      b.textContent = 'Copied!';
+      setTimeout(() => { b.textContent = 'Copy Coordinates'; }, 1500);
+    });
+  });
+
+  // Hide mobile jump bar once the output scrolls into view
+  const out = document.getElementById('fs-output');
+  const bar = document.getElementById('fs-mobile-jump');
+  if (out && bar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        bar.style.opacity = entries[0].isIntersecting ? '0' : '1';
+        bar.style.pointerEvents = entries[0].isIntersecting ? 'none' : 'auto';
+      },
+      { threshold: 0.12 },
+    ).observe(out);
+  }
+
+  syncUnitUI();
+  updateAll();
+</script>
+
+<style>
+  .hidden { display: none !important; }
+  .print-header { display: none; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #1c242b; }
+  @media print { .print-header { display: flex !important; } }
+  .breadcrumb { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.35rem; }
+  .tool-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tool-header h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -0.025em; }
+  .tool-subtitle { margin: 0.35rem 0 0; max-width: 680px; font-size: 0.92rem; color: var(--ink-muted); }
+  .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+  .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--ink-muted); padding: 0.38rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 1.2rem; }
+  .preset-label { font-size: 0.78rem; color: var(--ink-muted); }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-height: 36px; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; font-family: inherit; cursor: pointer; }
+  .chip:hover { border-color: var(--blueprint); background: var(--blueprint-soft); font-weight: 600; }
+  .mobile-jump-bar { display: none; }
+  .workspace-grid { display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
+  .controls-col, .output-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .output-col { scroll-margin-top: 88px; }
+  .control-card { display: flex; flex-direction: column; gap: 0.9rem; }
+  .control-card h2 { margin: 0; font-size: 0.96rem; letter-spacing: -0.01em; }
+  .muted-xs { font-size: 0.76rem; color: var(--ink-muted); font-weight: 400; }
+  .helper-hint { margin: 0; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.4; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--ink-muted); }
+  .checkbox-row { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.8rem; color: var(--ink-muted); line-height: 1.35; }
+  .checkbox-row input { margin-top: 0.15rem; accent-color: var(--blueprint); width: 16px; height: 16px; flex: none; }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; padding: 0.48rem 2rem 0.48rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 0.9rem; font-family: var(--font-mono); }
+  .unit-suffix { position: absolute; right: 0.55rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; color: var(--ink-muted); pointer-events: none; }
+  input[type='range'] { width: 100%; accent-color: var(--blueprint); }
+  .batten-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .hw-btn { padding: 0.45rem 0.4rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .hw-btn.active { border-color: var(--blueprint); background: var(--blueprint-soft); color: var(--ink); }
+  .validation-banner { padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-ink); font-size: 0.82rem; }
+  .validation-banner ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+  .validation-banner.is-critical { background: #fdecea; border-color: #e1836f; color: #8a2a16; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .kpi-card { padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 2px; }
+  /* .kpi-label / .kpi-val / .kpi-sub centralized in global.css for cross-page size parity (REQ-012) */
+  .blueprint-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .blueprint-stage { padding: 0.85rem; background: var(--surface-alt); overflow-x: auto; }
+  .blueprint-wrap { width: 100%; }
+  .blueprint-wrap svg { width: 100%; height: auto; }
+  .table-panel { padding: 1rem 1.15rem 1.25rem; }
+  .table-swipe-hint { font-size: 0.72rem; color: var(--ink-muted); margin-bottom: 0.4rem; }
+  .table-scroll { overflow-x: auto; max-height: 460px; overflow-y: auto; }
+  @media (max-width: 960px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mobile-jump-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      position: sticky; top: 84px; z-index: 20; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem; margin-bottom: 1rem; box-shadow: var(--shadow-md);
+      transition: opacity 0.18s ease;
+    }
+    .mobile-jump-stats { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+    .mobile-jump-btn { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  }
+  @media (max-width: 420px) {
+    .batten-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    .workspace-grid { display: block !important; }
+    .controls-col { display: none !important; }
+    .blueprint-stage { background: #ffffff !important; padding: 0.4rem !important; }
+    .table-scroll { max-height: none !important; overflow: visible !important; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

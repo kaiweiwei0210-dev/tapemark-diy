@@ -31,6 +31,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a href="/tools/gallery-wall-layout-calculator/" class="btn">
           Gallery Wall Layout →
         </a>
+        <a href="/tools/floating-shelf-stud-calculator/" class="btn">
+          Floating Shelf &amp; Studs →
+        </a>
       </div>
       <p class="trust-note">Runs privately in your browser · Nothing uploaded · Prints on US Letter &amp; A4</p>
     </div>
@@ -175,6 +178,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           Open Gallery Wall&nbsp;→
         </a>
       </article>
+
+      <article class="card card-pad tool-card">
+        <span class="status-live mono">FLOATING SHELVES &amp; STUDS</span>
+        <h3>Floating Shelf &amp; Stud Layout Calculator</h3>
+        <p>
+          Line floating shelves up with the wall studs and get the exact drill coordinate for every back-plate hole — each one flagged a stud screw or a wall anchor — so a row of dishes or books never pulls the shelf out of the drywall.
+        </p>
+        <ul class="tool-bullets">
+          <li>16&Prime; / 24&Prime; on-center studs extrapolated from one you measure</li>
+          <li>Snap-to-stud or even bracket spacing, hole-by-hole HIT STUD vs ANCHOR</li>
+          <li>Counter / toilet clearance &amp; sag warnings, inch (1/16&Prime;) + mm coordinates</li>
+        </ul>
+        <a href="/tools/floating-shelf-stud-calculator/" class="btn btn-accent" style="margin-top:auto;">
+          Open Floating Shelf&nbsp;→
+        </a>
+      </article>
     </div>
   </section>
 
@@ -277,24 +296,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 0.84rem;
     color: var(--ink-muted);
   }
-  /* 6-column track so 5 cards read as a balanced 3 + centered-2, never a lonely 4+1 last row.
-     Each card spans 2 tracks (= 3 per row); the 4th & 5th shift inward to center the last row. */
+  /* 6 live tools fill a balanced 3 × 2 desktop grid — no lonely last row. */
   .tools-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.15rem;
   }
   .tool-card {
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
-    grid-column: span 2;
-  }
-  .tool-card:nth-child(4) {
-    grid-column: 2 / span 2;
-  }
-  .tool-card:nth-child(5) {
-    grid-column: 4 / span 2;
   }
   .status-live {
     display: inline-block;
@@ -343,18 +354,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-size: 0.88rem;
     color: var(--ink-muted);
   }
-  @media (max-width: 900px) {
-    .hero-grid,
+  @media (max-width: 960px) {
     .tools-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .hero-grid {
       grid-template-columns: 1fr;
     }
-    /* Clear the desktop centering spans so every card is a full-width single column. */
-    .tool-card,
-    .tool-card:nth-child(4),
-    .tool-card:nth-child(5) {
-      grid-column: auto;
-    }
     .benefits-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .tools-grid {
       grid-template-columns: 1fr;
     }
   }
