@@ -12,15 +12,15 @@
 | REQ-006 | 全站上線前 SEO／AdSense 合規與變現體檢 | SEO 成長與變現營運專員 | ✅ **完成結案**（主管裁示：apex＋先 4 支送審）→ 施工切 REQ-007 | outbox/REQ-006-report.md | 2026-12-31 |
 | REQ-007 | 正式上線切換 tapemarkdiy.com＋SEO／AdSense 合規修正 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆拍板）；QA 通過（sitemap 全 .com 無 /404、引擎未動、beacon 0） | outbox/REQ-007-report.md | 2026-12-31 |
 | REQ-008 | 流量預估、變現收益試算與營運風險評估報告 | SEO 成長與變現營運專員 | ✅ **已驗收結案**（老闆拍板）；QA 逐格重算算式全對；提醒外部常數待官方確認 | outbox/REQ-008-report.md | 2026-12-31 |
-| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
-| REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
-| REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：12/12 頁 head 含 963aecf… meta、72 綠、build 12 頁 0 錯、引擎未動；meta 已 live 可供老闆在 Pinterest 認領） | outbox/REQ-011-report.md | 2027-01-01 |
-| REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
-| REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | 🔧 **派工中**（橋梁 2027-01-02 已派工程師；並請其把 REQ-009~012 標已驗收結案）；完工待橋梁 QA | outbox/REQ-013-report.md | 2027-01-02 |
+| REQ-009 | Tool #5（B 案：Gallery Wall 相框牆佈局計算器）開發實作 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立驗：72 綠／獨立突變 5 抓紅／build 12／sitemap 收錄新頁／舊引擎未動／5 紅線 live 375px PASS） | outbox/REQ-009-report.md | 2026-12-31 |
+| REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
+| REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立驗：12/12 頁 head 含 963aecf… meta、72 綠、build 12 頁 0 錯、引擎未動；meta 已 live 可供老闆在 Pinterest 認領） | outbox/REQ-011-report.md | 2027-01-01 |
+| REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
+| REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | ✅ **複核中／待 QA**（工程師完工已 push：#1 pill 依字串動態寬＋窄框縮字／#2 Gallery `W=0` viewBox 長寬比夾制 0.72＋inline max-height 580（1387→403px、字恢復 9–11px）／#3 Footer 查為舊部署殘影、碼/build/live 本乾淨故未改；72 綠、build 12、引擎未動、375px 0 溢出；已將 REQ-009~012 標已驗收結案）| outbox/REQ-013-report.md | 2027-01-02 |
 | REQ-014 | Tool #6（A 案：懸浮層板＋牆柱對齊計算器）規格與數學公式研究 | 美國木工與產品研究員 | ✅ **QA 通過，已上報主管**（橋梁逐條核：stud 命中窗 0.75−0.25=0.5、manual-even 端點 leftIn+inset／rightIn−inset、shelvesFromSpacing 淨距鏈、16"=406.4/24"=609.6mm、criticalWarnings 分級皆自洽；引用 imperial.ts/IN_TO_MM/formatSixteenth/galleryCenterFromFurniture 皆實存；2 非阻擋小提醒留工程師） | outbox/REQ-014-report.md | 2027-01-02 |
 
 ## 進行中
-- **REQ-013**（工程師）：修現有 5 工具 3 處視覺瑕疵，派工中（尚未完工）。
+- **REQ-013**（工程師）：3 處視覺瑕疵已修完並 push，待橋梁 QA（#1 Picture Frame pill／#2 Gallery `W=0` SVG 過高／#3 Footer 查為舊部署殘影、未改碼）。
 - REQ-014（研究員，Tool #6 規格書）✅ QA 通過已上報主管、結案。
 
 ## ⚠ 監看事故（2027-01-01，已修）

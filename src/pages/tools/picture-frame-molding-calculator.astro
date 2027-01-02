@@ -566,14 +566,25 @@ const jsonLd = [
         svg += `<line x1="${(bx + bw).toFixed(1)}" y1="${(by + bh).toFixed(1)}" x2="${(bx + bw - mwPx).toFixed(1)}" y2="${(by + bh - mwPx).toFixed(1)}" stroke="${strokeCol}" stroke-width="0.7"/>`;
       }
 
-      // Dimension callout inside Column #1 boxes
+      // Dimension callout inside Column #1 boxes. Size the white pill to the label
+      // (plus padding) and shrink the font when the box is narrow, so long 1/16" and
+      // mm labels never spill past the pill / box edges. (REQ-013)
       if (box.col === 1 && !box.isInner && bw >= 54 && bh >= 32) {
         const lbl = `${formatDimensionCompact(box.widthIn, state.unit)} × ${formatDimensionCompact(box.heightIn, state.unit)}`;
-        const pw = Math.min(bw - 8, Math.max(54, lbl.length * 6.4 + 10));
-        const px = bx + bw / 2 - pw / 2;
-        const py = by + bh / 2 - 9;
-        svg += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="18" rx="3" fill="#ffffff" stroke="#a34d2b" stroke-width="0.8"/>`;
-        svg += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(py + 12.5).toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="10" font-family="monospace" font-weight="700">${lbl}</text>`;
+        const padX = 7; // left/right padding inside the pill
+        const charW = 0.62; // monospace advance as a fraction of font size (generous)
+        const maxPw = bw - 6; // keep the pill fully inside the box
+        const fitFont = (maxPw - padX * 2) / (lbl.length * charW);
+        if (fitFont >= 7) {
+          // render only when still readable; otherwise skip (box too small for a callout)
+          const fontPx = Math.min(10, fitFont);
+          const pw = lbl.length * fontPx * charW + padX * 2; // ≤ maxPw by construction
+          const ph = fontPx + 8;
+          const px = bx + bw / 2 - pw / 2;
+          const py = by + bh / 2 - ph / 2;
+          svg += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="3" fill="#ffffff" stroke="#a34d2b" stroke-width="0.8"/>`;
+          svg += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(py + ph / 2 + fontPx * 0.34).toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="${fontPx.toFixed(1)}" font-family="monospace" font-weight="700">${lbl}</text>`;
+        }
       }
     }
 

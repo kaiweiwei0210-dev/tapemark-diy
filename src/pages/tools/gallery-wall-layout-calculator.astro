@@ -443,17 +443,29 @@ const jsonLd = [
     if (res.frames.length === 0) {
       return '<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="No frames"><text x="200" y="95" text-anchor="middle" fill="#8a7f6e" font-size="13" font-family="sans-serif">Add a frame to see the blueprint</text></svg>';
     }
-    const padL = 54, padR = 26, padT = 26, padB = 34;
+    let padL = 54, padR = 26;
+    const padT = 26, padB = 34;
     const xMaxIn = Math.max(res.arrangementRightIn, res.wallWidthIn || 0) + 2;
     const yTopIn = res.arrangementTopIn + 3; // from floor up to just above the top edge
     const availW = 560, availH = 400;
     const scale = Math.min(availW / Math.max(xMaxIn, 1), availH / Math.max(yTopIn, 1));
-    const svgW = xMaxIn * scale + padL + padR;
     const svgH = yTopIn * scale + padT + padB;
+    let svgW = xMaxIn * scale + padL + padR;
+    // When no wall width is given the drawn content is tall but very narrow, so a
+    // width:100% SVG stretches to an excessive on-screen height and magnifies the text.
+    // Widen the viewBox with symmetric background-wall margin until height/width is in
+    // line with the other tools (~0.72), which also normalizes the text size. (REQ-013)
+    const MAX_RATIO = 0.72;
+    if (svgH / svgW > MAX_RATIO) {
+      const extra = (svgH / MAX_RATIO - svgW) / 2;
+      padL += extra;
+      padR += extra;
+      svgW = xMaxIn * scale + padL + padR;
+    }
     const px = (xIn: number) => padL + xIn * scale;
     const py = (yIn: number) => padT + (yTopIn - yIn) * scale;
 
-    let s = `<svg class="blueprint-svg" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled gallery wall elevation with ${res.frameCount} frames and nail positions">`;
+    let s = `<svg class="blueprint-svg" style="max-height: 580px;" viewBox="0 0 ${svgW.toFixed(1)} ${svgH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled gallery wall elevation with ${res.frameCount} frames and nail positions">`;
 
     // Wall bounds (if given)
     if (res.wallWidthIn > 0) {
@@ -472,7 +484,8 @@ const jsonLd = [
     // rotated, so it never overlaps the frames the center line passes through.
     const cy = py(res.centerHeightIn);
     s += `<line x1="${px(0).toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(svgW - padR).toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#a34d2b" stroke-width="1" stroke-dasharray="6 4"/>`;
-    s += `<text x="13" y="${cy.toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="9.5" font-family="monospace" font-weight="700" transform="rotate(-90 13 ${cy.toFixed(1)})">Center ${dim(res.centerHeightIn)}</text>`;
+    const clx = (px(0) - 16).toFixed(1);
+    s += `<text x="${clx}" y="${cy.toFixed(1)}" text-anchor="middle" fill="#a34d2b" font-size="9.5" font-family="monospace" font-weight="700" transform="rotate(-90 ${clx} ${cy.toFixed(1)})">Center ${dim(res.centerHeightIn)}</text>`;
 
     // Frames
     for (const f of res.frames) {
