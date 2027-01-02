@@ -18,9 +18,10 @@
 | REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
 | REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立 live 實測：#1 pill 帝國`30¾×47½`/公制/375px 三情境 textW<pillW overflow=false、字自動縮 7.5–8.5／#2 Gallery W=0 桌機 403px·max-height580·比0.72·字9–11（修前1387px/34px）、375px svg322×232 0溢出／#3 footer 碼+build+dist 皆乾淨無`·`（`DIY·`命中全係列印頁首、與footer無關），判舊部署殘影、redeploy修；72綠/build12/引擎未動。⚠ #3 待主管 redeploy 後複驗 live）| outbox/REQ-013-report.md | 2027-01-02 |
 | REQ-014 | Tool #6（A 案：懸浮層板＋牆柱對齊計算器）規格與數學公式研究 | 美國木工與產品研究員 | ✅ **QA 通過，已上報主管**（橋梁逐條核：stud 命中窗 0.75−0.25=0.5、manual-even 端點 leftIn+inset／rightIn−inset、shelvesFromSpacing 淨距鏈、16"=406.4/24"=609.6mm、criticalWarnings 分級皆自洽；引用 imperial.ts/IN_TO_MM/formatSixteenth/galleryCenterFromFurniture 皆實存；2 非阻擋小提醒留工程師） | outbox/REQ-014-report.md | 2027-01-02 |
+| REQ-015 | Tool #6 Floating Shelf & Stud Layout Calculator 開發實作（引擎＋測試＋工具頁 SVG／列印／SEO＋首頁第 6 卡 3×2＋全站 6×5 內鏈） | 計算器與 SVG 工程師 | 🔧 **派工中**（橋梁 2027-01-02 已派；依 docs/specs/Tool6_Spec_FloatingShelf.md＋含 REQ-014 QA 2 提醒）；完工待橋梁 QA | outbox/REQ-015-report.md | 2027-01-02 |
 
 ## 進行中
-- 目前無在製工單。REQ-013（5 工具 3 瑕疵）、REQ-014（Tool #6 規格書）皆 QA 通過、已上報主管、結案，等主管下一步（預期：依 REQ-014 規格書派工程師實作 Tool #6）。
+- **REQ-015**（工程師）：Tool #6 Floating Shelf 全實作（引擎 floatingShelf.ts＋測試＋工具頁 SVG/列印/SEO＋首頁第 6 卡 3×2＋全站 6×5 內鏈），派工中；完工待橋梁 QA（含 live 實測）。
 - ⚠ **待主管端動作**：REQ-013 #3（footer `· —`）判為舊部署殘影、本次 push 重建已乾淨，請主管在 Cloudflare 重部署後複驗線上 footer；若仍見 `· —` 再退工程師深掘部署管線。
 
 ## ⚠ 監看事故（2027-01-01，已修）
