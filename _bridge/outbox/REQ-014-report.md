@@ -1,3 +1,6 @@
+> ### 【橋梁 QA 複核：✅ PASS｜2027-01-02】
+> 規格／文件一致性複核（非跑站）：§2 座標公式逐條自洽——stud 生成、最近 stud 命中窗 `0.75−0.25=0.5`、每層 X 起訖、Y（背板上下孔 `yBracket±vHole/2`）、manual-even 端點恰 `leftIn+inset`／`rightIn−inset`、snap-to-stud 備援、shelvesFromSpacing 淨距鏈；單位 16"=406.4mm／24"=609.6mm 無矛盾；criticalWarnings（0 命中／超牆寬／離端劈裂）與 warnings 分級正確；§2.8 自查齊。引用慣例查核屬實：`imperial.ts`、`IN_TO_MM`、`formatSixteenth`、`galleryCenterFromFurniture`、`galleryWall.ts` 皆實存。**2 非阻擋小提醒交工程師**：①`edgeSafetyIn`(0.25) 未列進 input 介面；②`formatDual` 與 `formatDualLength` 兩名並存、實作時確認採用哪個（規格採 `formatDual`，與所比照的 `galleryWall.ts` 一致）。規格可直接據以建 `src/lib/floatingShelf.ts`。已上報主管。
+
 # REQ-014 回報 — Tool #6（A 案 懸浮層板＋牆柱對齊計算器）規格與數學公式研究
 
 - 分支：美國木工與產品研究員（Domain & Spec Researcher）
