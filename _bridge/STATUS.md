@@ -17,11 +17,11 @@
 | REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：12/12 頁 head 含 963aecf… meta、72 綠、build 12 頁 0 錯、引擎未動；meta 已 live 可供老闆在 Pinterest 認領） | outbox/REQ-011-report.md | 2027-01-01 |
 | REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
 | REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | 🔧 **派工中**（橋梁 2027-01-02 已派工程師；並請其把 REQ-009~012 標已驗收結案）；完工待橋梁 QA | outbox/REQ-013-report.md | 2027-01-02 |
-| REQ-014 | Tool #6（A 案：懸浮層板＋牆柱對齊計算器）規格與數學公式研究 | 美國木工與產品研究員 | 🔧 **派工中**（橋梁 2027-01-02 已派研究員；產出 docs/specs/Tool6_Spec_FloatingShelf.md）；完工待橋梁 QA | outbox/REQ-014-report.md | 2027-01-02 |
+| REQ-014 | Tool #6（A 案：懸浮層板＋牆柱對齊計算器）規格與數學公式研究 | 美國木工與產品研究員 | ✅ **完工待橋梁 QA**（研究員 2027-01-02 交付 docs/specs/Tool6_Spec_FloatingShelf.md：§1 實務標準／§2 座標公式＋防呆／§3 SEO 導購，已對齊 galleryWall.ts/imperial.ts） | outbox/REQ-014-report.md | 2027-01-02 |
 
 ## 進行中
 - **REQ-013**（工程師）：修現有 5 工具 3 處視覺瑕疵，派工中。
-- **REQ-014**（研究員）：Tool #6 A 案規格書研究，派工中。
+- **REQ-014**（研究員）：Tool #6 A 案規格書研究，✅ 完工待橋梁 QA（docs/specs/Tool6_Spec_FloatingShelf.md）。
 - 兩單互不重疊（工程師動 src/＋BaseLayout；研究員僅新增 docs/specs/），平行進行；完工各自 push → 橋梁 QA → 上報主管。
 
 ## ⚠ 監看事故（2027-01-01，已修）
