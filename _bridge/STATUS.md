@@ -16,12 +16,12 @@
 | REQ-010 | 埋入 Google AdSense 驗證碼＋建立 public/ads.txt | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立驗：改動最小／ads.txt 逐字＋換行／12 頁 head 含 ca-pub async＋在 head／72 綠／可供 AdSense 審查爬取） | outbox/REQ-010-report.md | 2026-12-31 |
 | REQ-011 | 埋入 Pinterest 網站認領驗證碼（p:domain_verify） | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立驗：12/12 頁 head 含 963aecf… meta、72 綠、build 12 頁 0 錯、引擎未動；meta 已 live 可供老闆在 Pinterest 認領） | outbox/REQ-011-report.md | 2027-01-01 |
 | REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
-| REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | ✅ **複核中／待 QA**（工程師完工已 push：#1 pill 依字串動態寬＋窄框縮字／#2 Gallery `W=0` viewBox 長寬比夾制 0.72＋inline max-height 580（1387→403px、字恢復 9–11px）／#3 Footer 查為舊部署殘影、碼/build/live 本乾淨故未改；72 綠、build 12、引擎未動、375px 0 溢出；已將 REQ-009~012 標已驗收結案）| outbox/REQ-013-report.md | 2027-01-02 |
+| REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立 live 實測：#1 pill 帝國`30¾×47½`/公制/375px 三情境 textW<pillW overflow=false、字自動縮 7.5–8.5／#2 Gallery W=0 桌機 403px·max-height580·比0.72·字9–11（修前1387px/34px）、375px svg322×232 0溢出／#3 footer 碼+build+dist 皆乾淨無`·`（`DIY·`命中全係列印頁首、與footer無關），判舊部署殘影、redeploy修；72綠/build12/引擎未動。⚠ #3 待主管 redeploy 後複驗 live）| outbox/REQ-013-report.md | 2027-01-02 |
 | REQ-014 | Tool #6（A 案：懸浮層板＋牆柱對齊計算器）規格與數學公式研究 | 美國木工與產品研究員 | ✅ **QA 通過，已上報主管**（橋梁逐條核：stud 命中窗 0.75−0.25=0.5、manual-even 端點 leftIn+inset／rightIn−inset、shelvesFromSpacing 淨距鏈、16"=406.4/24"=609.6mm、criticalWarnings 分級皆自洽；引用 imperial.ts/IN_TO_MM/formatSixteenth/galleryCenterFromFurniture 皆實存；2 非阻擋小提醒留工程師） | outbox/REQ-014-report.md | 2027-01-02 |
 
 ## 進行中
-- **REQ-013**（工程師）：3 處視覺瑕疵已修完並 push，待橋梁 QA（#1 Picture Frame pill／#2 Gallery `W=0` SVG 過高／#3 Footer 查為舊部署殘影、未改碼）。
-- REQ-014（研究員，Tool #6 規格書）✅ QA 通過已上報主管、結案。
+- 目前無在製工單。REQ-013（5 工具 3 瑕疵）、REQ-014（Tool #6 規格書）皆 QA 通過、已上報主管、結案，等主管下一步（預期：依 REQ-014 規格書派工程師實作 Tool #6）。
+- ⚠ **待主管端動作**：REQ-013 #3（footer `· —`）判為舊部署殘影、本次 push 重建已乾淨，請主管在 Cloudflare 重部署後複驗線上 footer；若仍見 `· —` 再退工程師深掘部署管線。
 
 ## ⚠ 監看事故（2027-01-01，已修）
 - **現象**：REQ-011、REQ-012 兩張單一度卡在 inbox 未被即時處理。
@@ -36,6 +36,11 @@
 - ✅ Pinterest p:domain_verify meta（REQ-011 已完成並 live，老闆可在 Pinterest 商業帳號點「認領網域」完成 tapemarkdiy.com 認領）
 
 ## 已結案（近期）
+- **REQ-013（既有 5 工具 3 處視覺瑕疵修正）**：✅ **QA 通過，已上報主管**。工程師改 2 支工具頁（未動引擎、未動 BaseLayout）。橋梁**獨立 live 實測**（localhost:4321，單一 server+tab，量 DOM/bbox 非截圖）：
+  - **#1 Picture Frame pill**：帝國預設 `30¾"×47½"` pillW 93.3 > textW 70.3、左右 pad 11.7/11.4、字自動縮 7.5；公制 `78.1cm×120.7cm`/`78.1cm×54.6cm` 字 8.0/8.5 overflow=false；375px 手機 overflow=false。窄框縮字（≥7px 才畫、否則略過）為構造保證。
+  - **#2 Gallery Wall W=0**：桌機實渲 **403px**（修前 1387px）、inline `max-height:580px` 在、viewBox `0 0 638.9 460` 長寬比 0.72（夾 MAX_RATIO）、字 9–11px（修前 ~34px）；375px svg 322×232、0 水平溢出。
+  - **#3 Footer `· —`**：原始碼/build/**dist 全 12 頁** footer 皆 `TapeMark DIY — Visual…` 乾淨無 `·`；dist 內 `DIY·` 命中全係**列印頁首**（`TapeMark DIY · Gallery Wall Nail-Mark Blueprint` 等）與 footer 無關；git 全史 footer 從無 `· —`。判定主管雲端 live 測到**舊部署殘影**，未改碼（改碼=假修），本次 push 重建已乾淨。**⚠ 待主管 Cloudflare 重部署後複驗線上 footer**；仍見則退工程師掘部署管線。
+  - 72/72 綠、build 12 頁 0 錯、引擎 `src/lib/*.ts` 未動、375px 兩頁 0 溢出（橋梁自跑確認）。工程師並已把 REQ-009~012 標已驗收結案。`outbox/REQ-013-report.md`。
 - **REQ-014（Tool #6 A 案 懸浮層板＋牆柱對齊計算器 規格與數學公式研究）**：✅ **QA 通過，已上報主管**。研究員交付 `docs/specs/Tool6_Spec_FloatingShelf.md`（287 行，未動 src/、public/）＋`outbox/REQ-014-report.md`。橋梁 QA（規格／文件一致性複核，非跑站）：§2 座標公式逐條核自洽——stud 生成 `firstStudX+k·OC`、最近 stud `round((x−firstStudX)/OC)·OC`＋命中窗 `studFace/2−edgeSafety=0.75−0.25=0.5`、每層 X 起訖（centered/left-offset）、Y（含背板上下孔 yBracket±vHole/2）、manual-even 端點恰 leftIn+inset／rightIn−inset、snap-to-stud 備援、shelvesFromSpacing 淨距鏈、單位 16"=406.4mm／24"=609.6mm 無矛盾、criticalWarnings（0 命中／超牆寬／離端劈裂）與 warnings 分級正確；§2.8 自查清單齊。引用慣例查核屬實（imperial.ts、IN_TO_MM、formatSixteenth、galleryCenterFromFurniture、galleryWall.ts 皆實存）。2 非阻擋小提醒交工程師：①edgeSafetyIn(0.25) 未列進 input 介面 ②formatDual vs formatDualLength 兩名並存、實作時確認。規格可直接據以建 `src/lib/floatingShelf.ts`。
 - **REQ-012（防快取 CSS 內嵌＋首頁 5 卡 3+2＋全站字體統一）**：✅ **QA 通過，已上報主管**。橋梁獨立 live 實測：CSS 全內嵌（dist 外部 stylesheet link=0、無 `/_astro/*.css`、dist 無殘留 .css）根治部署快取跑版；首頁桌機 5 卡 3+2 置中等寬（左右 gap 197=197、0 孤單）、按鈕 `&nbsp;→` 防箭頭折行；5 工具頁 h1/subtitle/控制卡 h2/prose h2/prose h3/kpi-val/body computed fontSize 全一致（kpi 統一 1.15rem）、h1 clamp 兩端一致；375px 6 頁 0 水平溢出；引擎 `src/lib/*.ts` 未動、72 綠、build 12 頁 0 錯。`outbox/REQ-012-report.md`。
 - **REQ-011（埋 Pinterest p:domain_verify）**：✅ **QA 通過，已上報主管**。橋梁獨立驗：12/12 頁 `<head>` 含 `963aecf79496601996ecaf7b2ac17ae6`、72 綠、build 12 頁 0 錯、引擎未動；meta 已推送 live，老闆可認領網域。`outbox/REQ-011-report.md`。

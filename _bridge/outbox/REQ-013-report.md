@@ -1,3 +1,10 @@
+> ### 【橋梁 QA 複核：✅ PASS｜2027-01-02】
+> 橋梁**獨立 live 實測**（localhost:4321，單一 server+tab，量 DOM rect/getBBox 非截圖）三項皆過：
+> - **#1 Picture Frame pill**：帝國 `30¾"×47½"` pillW93.3>textW70.3·pad11.7/11.4·字縮7.5；公制 `78.1cm×120.7cm`/`78.1cm×54.6cm` 字8.0/8.5；375px 手機——**三情境 overflow=false**。
+> - **#2 Gallery Wall W=0**：桌機 **403px**（修前1387）、`max-height:580px` 在、viewBox 長寬比 **0.72**、字 **9–11px**（修前~34）；375px svg 322×232、**0 溢出**。
+> - **#3 Footer**：碼/build/**dist 全12頁** footer 皆乾淨無 `·`；dist `DIY·` 命中全係**列印頁首**（與 footer 無關）；判舊部署殘影、redeploy 修。**⚠ 待主管 Cloudflare 重部署後複驗線上 footer**。
+> - 橋梁自跑 72/72 綠、build 12 頁 0 錯、引擎 `src/lib/*.ts` 未動。**已上報主管**；#3 依賴 redeploy 的事實已明確標示。
+
 # REQ-013 完工回報 — 既有 5 支工具 live 實測 3 處視覺瑕疵修正
 
 - 分支：計算器與 SVG 工程師
