@@ -18,11 +18,11 @@
 | REQ-012 | 永久防快取跑版（CSS 內嵌）＋首頁 5 卡排版＋全站字體統一 | 計算器與 SVG 工程師 | ✅ **已驗收結案**（老闆於 REQ-013 派工時一併結案；原 QA：橋梁獨立 live 實測：dist 外部 css link=0／_astro css=0、首頁 1440 卡 3+2 置中等寬 gap197=197 無孤單、按鈕 &nbsp;防箭頭折行、5 工具頁 h1/sub/h2/proseH2/proseH3/kpi/body computed fontSize 全同、h1 clamp 375=23.2/1440=32 一致、375px 6 頁 0 溢出、引擎未動、72 綠） | outbox/REQ-012-report.md | 2027-01-01 |
 | REQ-013 | 既有 5 支工具 live 實測 3 處視覺瑕疵修正（Picture Frame pill／Gallery Wall W=0 SVG 過高／Footer `· —`） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立 live 實測：#1 pill 帝國`30¾×47½`/公制/375px 三情境 textW<pillW overflow=false、字自動縮 7.5–8.5／#2 Gallery W=0 桌機 403px·max-height580·比0.72·字9–11（修前1387px/34px）、375px svg322×232 0溢出／#3 footer 碼+build+dist 皆乾淨無`·`（`DIY·`命中全係列印頁首、與footer無關），判舊部署殘影、redeploy修；72綠/build12/引擎未動。⚠ #3 待主管 redeploy 後複驗 live）| outbox/REQ-013-report.md | 2027-01-02 |
 | REQ-014 | Tool #6（A 案：懸浮層板＋牆柱對齊計算器）規格與數學公式研究 | 美國木工與產品研究員 | ✅ **QA 通過，已上報主管**（橋梁逐條核：stud 命中窗 0.75−0.25=0.5、manual-even 端點 leftIn+inset／rightIn−inset、shelvesFromSpacing 淨距鏈、16"=406.4/24"=609.6mm、criticalWarnings 分級皆自洽；引用 imperial.ts/IN_TO_MM/formatSixteenth/galleryCenterFromFurniture 皆實存；2 非阻擋小提醒留工程師） | outbox/REQ-014-report.md | 2027-01-02 |
-| REQ-015 | Tool #6 Floating Shelf & Stud Layout Calculator 開發實作（引擎＋測試＋工具頁 SVG／列印／SEO＋首頁第 6 卡 3×2＋全站 6×5 內鏈） | 計算器與 SVG 工程師 | 🔍 **複核中／待 QA**（工程師 2027-01-02 完工：引擎 30 綠＋突變自檢／全站 102 綠／build 13 頁 0 錯／sitemap 收錄／CSS 內嵌／title43 desc146／JSON-LD 3 型／FAQ 單源逐字／live 預設 8 綠·even轉 8 琥珀＋紅橫幅·公制 SVG 全 mm·桌機+375px 英制/公制 0 重疊 0 溢出／h1 30.72·kpi 18.4 跨頁一致／首頁 3×2 等寬／6×5 內鏈閉合）；待橋梁 live QA | outbox/REQ-015-report.md | 2027-01-02 |
+| REQ-015 | Tool #6 Floating Shelf & Stud Layout Calculator 開發實作（引擎＋測試＋工具頁 SVG／列印／SEO＋首頁第 6 卡 3×2＋全站 6×5 內鏈） | 計算器與 SVG 工程師 | ✅ **QA 通過，已上報主管**（橋梁獨立驗：5 舊引擎未動·4 頁僅加內鏈／自跑 102 綠＋獨立突變命中窗±抓紅／build 13 頁·sitemap 收錄·CSS 內嵌·title43·desc146·canonical.com·JSON-LD 3 型各1·FAQ 4 題 JSON-LD↔可見各2次逐字／live：預設 8 綠孔 X落stud·KPI2/8/8/0·座標表Y58½/55½·44½/41½、ANCHOR轉 4 琥珀＋紅critical橫幅、公制SVG全mm無英制洩漏、桌機+375px×英制/公制 0重疊0溢出、h1 30.72/kpi18.4 同其他5頁、首頁6卡3×2等寬311px·6×5內鏈） | outbox/REQ-015-report.md | 2027-01-02 |
 
 ## 進行中
-- **REQ-015**（工程師）：Tool #6 Floating Shelf 全實作，✅ **工程師完工，複核中／待橋梁 QA**。自驗：102 綠（新 30＋突變自檢）／build 13 頁 0 錯／sitemap 收錄／CSS 內嵌／JSON-LD 3 型＋FAQ 單源逐字；live 預設 8 綠孔、even spacing 轉 8 琥珀＋紅 critical、公制 SVG 標籤全 mm、桌機+375px×英制/公制 4 情境 0 標籤重疊 0 溢出、h1 30.72/kpi 18.4 跨頁字體一致、首頁 6 卡 3×2 等寬、6×5 內鏈閉合。詳見 outbox/REQ-015-report.md。
-- ⚠ **待主管端動作**：REQ-013 #3（footer `· —`）判為舊部署殘影、本次 push 重建已乾淨，請主管在 Cloudflare 重部署後複驗線上 footer；若仍見 `· —` 再退工程師深掘部署管線。
+- 目前無在製工單。REQ-013／014／015（含 Tool #6 全套：現已 6 支工具上線）皆 QA 通過、已上報主管、結案，等主管下一步。
+- ⚠ **待主管端動作**：①REQ-013 #3（footer `· —`）判為舊部署殘影、本次 push 重建已乾淨，請主管在 Cloudflare 重部署後複驗線上 footer；仍見再退工程師掘部署管線。②Tool #6 為第 6 支工具，若先前 SEO 是「先 N 支送審」，可評估是否納入送審清單。
 
 ## ⚠ 監看事故（2027-01-01，已修）
 - **現象**：REQ-011、REQ-012 兩張單一度卡在 inbox 未被即時處理。
@@ -37,6 +37,11 @@
 - ✅ Pinterest p:domain_verify meta（REQ-011 已完成並 live，老闆可在 Pinterest 商業帳號點「認領網域」完成 tapemarkdiy.com 認領）
 
 ## 已結案（近期）
+- **REQ-015（Tool #6 Floating Shelf & Stud Layout Calculator 全實作）**：✅ **QA 通過，已上報主管**。工程師新增引擎 `floatingShelf.ts`(438)＋測試(305)＋工具頁 `floating-shelf-stud-calculator.astro`(919)、首頁第 6 卡、BaseLayout nav、5 既有頁 footer 內鏈、global.css。**全站現 6 支工具上線。** 橋梁 QA：
+  - **靜態**：5 舊引擎 `src/lib/*.ts` 零改、4+1 工具頁僅在 Explore 行尾加 Tool #6 連結（無邏輯變動）；我自跑 `npm test` **102 綠**（72+30）、`build` **13 頁 0 錯**、sitemap 收錄新頁、新頁外部 CSS link=0（內嵌）、`<title>`43≤60、desc146≤155、canonical `https://tapemarkdiy.com/...`、JSON-LD SoftwareApplication/FAQPage/BreadcrumbList 各 1、FAQ 4 題 JSON-LD↔可見 prose 各出現 2 次（逐字一致、即 spec §3.3 原題）。
+  - **引擎正確性**：公式對規格 §2（命中窗 `max(0,face/2−EDGE_SAFETY)=0.5`、nearestStud 四捨五入、span centered、yBracket±vHole/2、manualEven 端點、studsHit 去重、critical/warning 分級）；REQ-014 2 提醒已處理（`EDGE_SAFETY_IN=0.25` 具名常數、確認 imperial 不匯出 formatDual 而檔末自定比照 galleryWall）；**獨立突變**把命中窗 `−→+` 抓 1 紅＋工程師 nearestStud `+→−` 抓 6 紅＝測試綁公式。
+  - **live 實測**（localhost，單 server+tab，量 DOM/bbox）：預設盤 8 綠孔全命中·KPI 2層/8孔/8lag/0anchor·7 虛線 stud·座標表 X 落 stud(32/64)·Y 58½/55½·44½/41½·STUD SCREW；切 firstStudX=8+窄板 → 4 綠+4 ANCHOR 方塊＋**紅 critical 橫幅** `validation-banner is-critical`「catches no stud」；公制 SVG 標籤全 mm（0/406.4/…/2438.4 mm、406.4 mm OC）**無英制洩漏**；桌機+375px×英制/公制 4 情境 **0 標籤重疊·0 水平溢出**（svg 375px=322×212）；**字體跨頁一致** h1 30.72/kpi-val 18.4（同另 5 頁）；首頁桌機 6 卡 **3×2 等寬 311px**（gridCols 3 等欄、舊置中 hack 已除）、導覽列第 6 連結、5 既有頁 footer 皆含 Tool #6（6×5 內鏈閉合）。
+  - 非阻擋觀察：有 critical 時單一 banner 連同 warnings 一起以紅「Fix before drilling」列出（軟提醒也變紅），誠實、無文字重複、非缺陷。`outbox/REQ-015-report.md`。
 - **REQ-013（既有 5 工具 3 處視覺瑕疵修正）**：✅ **QA 通過，已上報主管**。工程師改 2 支工具頁（未動引擎、未動 BaseLayout）。橋梁**獨立 live 實測**（localhost:4321，單一 server+tab，量 DOM/bbox 非截圖）：
   - **#1 Picture Frame pill**：帝國預設 `30¾"×47½"` pillW 93.3 > textW 70.3、左右 pad 11.7/11.4、字自動縮 7.5；公制 `78.1cm×120.7cm`/`78.1cm×54.6cm` 字 8.0/8.5 overflow=false；375px 手機 overflow=false。窄框縮字（≥7px 才畫、否則略過）為構造保證。
   - **#2 Gallery Wall W=0**：桌機實渲 **403px**（修前 1387px）、inline `max-height:580px` 在、viewBox `0 0 638.9 460` 長寬比 0.72（夾 MAX_RATIO）、字 9–11px（修前 ~34px）；375px svg 322×232、0 水平溢出。

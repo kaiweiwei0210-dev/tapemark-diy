@@ -1,3 +1,9 @@
+> ### 【橋梁 QA 複核：✅ PASS｜2027-01-02】全站現 6 支工具上線
+> **靜態**：5 舊引擎 `src/lib/*.ts` 零改、4+1 工具頁僅加 Tool #6 內鏈；橋梁自跑 102 綠（72+30）、build 13 頁 0 錯、sitemap 收錄、外部 CSS link=0、title43/desc146、canonical `.com`、JSON-LD 3 型各1、FAQ 4 題 JSON-LD↔可見各 2 次逐字。
+> **引擎**：公式對規格 §2；REQ-014 2 提醒已處理（`EDGE_SAFETY_IN=0.25` 具名、formatDual 檔末自定比照 galleryWall）；**獨立突變**命中窗 `−→+` 抓 1 紅＋工程師 nearestStud 抓 6 紅＝測試綁公式。
+> **live**（量 DOM/bbox）：預設 8 綠孔·KPI2/8/8/0·座標表 X落stud·Y58½/55½·44½/41½；firstStudX=8+窄板→4 ANCHOR 方塊＋紅 critical 橫幅「catches no stud」；公制 SVG 全 mm 無英制洩漏；桌機+375px×英制/公制 4 情境 0 重疊 0 溢出；h1 30.72/kpi 18.4 跨頁一致；首頁 6 卡 3×2 等寬 311px、6×5 內鏈閉合。
+> 非阻擋觀察：有 critical 時單一 banner 連 warnings 一起以紅列出（誠實、無重複、非缺陷）。**已上報主管。**
+
 # REQ-015 完工報告 — Tool #6 Floating Shelf & Stud Layout Calculator
 
 **角色**：計算器與 SVG 工程師
